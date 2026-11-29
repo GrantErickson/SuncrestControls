@@ -144923,7 +144923,18 @@
   }
  ],
  "imageLibraryCollections": [],
- "surfaces": {},
+ "surfaces": {
+  "streamdeck:A5Z5A6341IF9BC": {
+   "enabled": true,
+   "groupId": "group:rack",
+   "config": {
+    "brightness": 100,
+    "rotation": 0,
+    "xOffset": 0,
+    "yOffset": 0
+   }
+  }
+ },
  "surfaceGroups": {
   "group:rack": {
    "name": "Rack",
@@ -145022,7 +145033,22 @@
    ]
   }
  },
- "surfacesRemote": {},
+ "surfacesRemote": {
+  "dock-bench": {
+   "id": "dock-bench",
+   "type": "plugin",
+   "enabled": true,
+   "displayName": "Stream Deck Network Dock 03BE32",
+   "moduleId": "elgato-stream-deck",
+   "instanceId": "elgato",
+   "config": {
+    "address": "192.168.0.138",
+    "port": 5343
+   },
+   "sortOrder": 0,
+   "collectionId": null
+  }
+ },
  "surfaceInstances": {
   "elgato": {
    "label": "elgato",
@@ -145233,7 +145259,7 @@
    "sortOrder": 11,
    "updatePolicy": "stable",
    "config": {
-    "host": "192.168.50.85",
+    "host": "192.168.0.60",
     "port": 20060,
     "prot": "tcp",
     "broadcast": false,

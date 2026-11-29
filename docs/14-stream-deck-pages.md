@@ -4,7 +4,7 @@ This is every Stream Deck page, key by key, with what runs behind each one. It i
 
 Import [lobby.companionconfig](../config/stream-deck/lobby.companionconfig) into Companion instead of building these by hand. [Companion setup](07-companion-setup.md) has the steps.
 
-**Status:** The file has 404 buttons and has not yet been imported into a real Companion. Its format, every action and every button element were checked against the Companion 5.1.3 and module source, every expression in it was parsed and run, and its logic passed 277 simulated checks. [Bench test 13](09-testing.md) is the real proof.
+**Status:** The file has 404 buttons and has not yet been imported into a real Companion. Its format, every action and every button element were checked against the Companion 5.1.3 and module source, every expression in it was parsed and run, and its logic passed 278 simulated checks. [Bench test 13](09-testing.md) is the real proof.
 
 ## How a press reaches the hardware
 
@@ -17,7 +17,7 @@ Real keys don't talk to hardware directly. Each one runs a block on a Library pa
 | WiiM | `wiim`, https://192.168.50.40/ | HTTPS GET to `httpapi.asp?command=` | `MCUKeyShortClick:1` |
 | Rack power | `power`, 192.168.50.45, UDP 30333 | Console commands to a Juice Goose iP-1520 through the generic TCP/UDP module, each ended with a carriage return | `DEACTIVATE`, then `SEQUP1` |
 | Powered speakers | `speaker1`, 192.168.50.46, `speaker2`, 192.168.50.47 | On and off through the TP-Link Kasa Smart Plug module, one connection a plug | Power On |
-| TVs | `tv1` to `tv7`, 192.168.50.81 to .87, TCP 20060 | Sony's Simple IP control through the generic TCP/UDP module: 24-byte messages, each ended with a line feed | `*SCPOWR0000000000000001`, then `*SCINPT0000000100000001` for HDMI 1 |
+| TVs | `tv1` to `tv7`, 192.168.50.81 to .87, except `tv5` at 192.168.0.60, TCP 20060 | Sony's Simple IP control through the generic TCP/UDP module: 24-byte messages, each ended with a line feed | `*SCPOWR0000000000000001`, then `*SCINPT0000000100000001` for HDMI 1 |
 | Samsung TV on test | `tv1`, 192.168.0.126, port 8002 | Samsung's home-TV remote API through the Samsung Smart TV module, paired once on the TV, and Wake-on-LAN to turn it on | Set Power State, then the `KEY_HDMI1` button |
 | ATEM | `atem`, 192.168.10.240 (a placeholder, the factory address), 4 M/E Constellation HD | An output's source through the Blackmagic ATEM module | Output 18 takes `$(custom:atem_stream)` |
 
@@ -273,7 +273,7 @@ Each of the 7 TVs keeps its state in one variable, `tv1_src` to `tv7_src`: what 
 | Right Lobby | Announcements | `tv2`, 192.168.50.82 | 19 | `25/2` and `25/3` |
 | Cafe | Announcements | `tv3`, 192.168.50.83 | 20 | `26/0` and `26/1` |
 | Entry Hall | Announcements | `tv4`, 192.168.50.84 | 21 | `26/2` and `26/3` |
-| Kitchen | Stream | `tv5`, 192.168.50.85 | 22 | `27/0` and `27/1` |
+| Kitchen | Stream | `tv5`, 192.168.0.60 | 22 | `27/0` and `27/1` |
 | Meeting Room | Announcements | `tv6`, 192.168.50.86 | 23 | `27/2` and `27/3` |
 | Back Stage | Stream | `tv7`, 192.168.50.87 | 24 | `28/0` and `28/1` |
 

@@ -20,9 +20,9 @@ The church's broader music license settles the licensing question, so these rema
 - [ ] Decide what goes on Juice Goose pod 1, if anything
 - [ ] Confirm which zone the powered speakers serve, and that the AV Wi-Fi reaches their Kasa plugs
 - [ ] Run the Samsung home TV test on the Main Lobby TV, a UN50U8000FDXZA at 192.168.0.126: pairing, power from standby and from fully off, and the HDMI 1 and 2 keys. Then decide Samsung or Sony for the lobby. See [TVs](15-tvs.md#trying-a-samsung-home-tv)
-- [ ] Set up one BRAVIA 3 II on the bench and check Remote start and Simple IP control turn it on and switch its inputs, before ordering the other six. See [TVs](15-tvs.md#setting-up-each-bravia-3-ii)
+- [ ] Finish trying the Kitchen TV, a BRAVIA 3 II at 192.168.0.60, before ordering the rest: it answers Simple IP control and took HDMI 1, so check Remote start turns it on from standby and that it takes HDMI 2. See [TVs](15-tvs.md#setting-up-each-bravia-3-ii)
 - [ ] Fill in the [TV sheet](../config/network/tvs.csv) as the TVs go up: location, size, serial, MAC address and firmware
-- [ ] Decide how Companion and the Wing app iPad reach the Wing at 192.168.0.30, outside the planned 192.168.50 network: move the AV VLAN to 192.168.0, or route UDP 2223 to the Wing. See [Network plan](04-network-plan.md)
+- [ ] Decide how Companion and the Wing app iPad reach the Wing at 192.168.0.30, and Companion the Kitchen TV at 192.168.0.60, outside the planned 192.168.50 network: move the AV VLAN to 192.168.0, or route UDP 2223 to the Wing and TCP 20060 to the TV. See [Network plan](04-network-plan.md)
 - [ ] Get the ATEM's real address and route UDP 9910 to it from the Companion host, then replace the placeholder, 192.168.10.240, in the `atem` connection
 - [ ] Choose the ATEM source for the SDI key, now Black, and whether to give the key a friendlier name
 - [ ] Count the ATEM's control connections with production, since Companion adds one

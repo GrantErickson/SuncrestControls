@@ -23,9 +23,11 @@ The ATEM outputs are confirmed. The defaults are proposals, so confirm or change
 | Right Lobby | 9 | 192.168.50.82 | 19 | Announcements | Same |
 | Cafe | 10 | 192.168.50.83 | 20 | Announcements | Same |
 | Entry Hall | 11 | 192.168.50.84 | 21 | Announcements | First thing people see coming in |
-| Kitchen | 12 | 192.168.50.85 | 22 | Stream | Volunteers working through the service can follow it |
+| Kitchen | 12 | 192.168.0.60, installed | 22 | Stream | Volunteers working through the service can follow it |
 | Meeting Room | 13 | 192.168.50.86 | 23 | Announcements | A meeting picks Local HDMI for a laptop. Announcements avoids a blank "No signal" screen in the morning |
 | Back Stage | 14 | 192.168.50.87 | 24 | Stream | The team waiting to go on can see where the service is |
+
+The Kitchen TV is up: a 55" BRAVIA 3 II, K-55XR30M2, at 192.168.0.60. It's on the 192.168.0 network like the Wing, not the planned 192.168.50.85, so `TV_IPS` in build.py holds its address. On 2026-11-28 it answered Simple IP control from the dev PC and switched to HDMI 1 on command. Turning it on from standby, which needs Remote start, is still to try. Its HDMI inputs aren't wired yet.
 
 The outputs are the last seven of the Constellation's 24, which leaves the low numbers to production. To change a default after import, edit that TV's On block in the Library, the second block on its first row on pages 25 to 28, and point it at another Show block on its second row. Before the first import, change `TVS` in [build.py](../config/stream-deck/build.py). Keep the TV sheet the same as `build.py`, because `build.py` doesn't read it.
 
@@ -53,7 +55,7 @@ Each `tv` connection holds a TCP connection to its TV's Simple IP control port, 
 | `*SCINPT0000000100000001` | HDMI 1, the ATEM |
 | `*SCINPT0000000100000002` | HDMI 2, the wall plate |
 
-Companion's Sony Bravia module isn't used. It sends Sony's REST API over plain HTTP only. Sony requires HTTPS on TVs released since August 1, 2025 to meet Europe's radio rules, and owners of newer models report the module's kind of HTTP control failing. It isn't clear whether US models are affected, and the BRAVIA 3 II is newer than that date. Simple IP control works either way and needs no key, so there's nothing secret to keep out of the repo. The cost is that anything on the control network can command the TVs, so keep them on it and off the guest Wi-Fi, as [Network plan](04-network-plan.md) already does.
+Companion's Sony Bravia module isn't used. It sends Sony's REST API over plain HTTP only. Sony requires HTTPS on TVs released since August 1, 2025 to meet Europe's radio rules, and owners of newer models report the module's kind of HTTP control failing. It isn't clear whether US models are affected, and the BRAVIA 3 II is newer than that date, though the Kitchen TV, a BRAVIA 3 II, still answers REST over plain HTTP on its firmware. Simple IP control works either way and needs no key, so there's nothing secret to keep out of the repo. The cost is that anything on the control network can command the TVs, so keep them on it and off the guest Wi-Fi, as [Network plan](04-network-plan.md) already does.
 
 A `tv` connection is green once its TCP connection is open. That shows the TV is reachable, not that it obeyed. The TV's last reply shows on Companion's Variables page as `$(tv1:tcp_response)` for TV 1, and so on: `*SA` and sixteen zeros means it obeyed, `*SA` and sixteen F's means it refused, and `*SN` is the TV reporting a change, such as `*SNPOWR0000000000000001` when it comes on. If the TV drops the connection, the module opens it again by itself.
 
@@ -151,17 +153,20 @@ USB is the one key that doesn't reach the TV. It turns the TV on and lights the 
 
 The key stays. For content that has to start without the remote, the SDI key brings in another ATEM source.
 
+Sony's REST API doesn't reach the stick either. The Kitchen TV's REST API offers only TV and HDMI sources, with no storage, and Sony documents that its play command doesn't play USB media files. It can open an app, such as Media Player, and press remote keys, so a key could run open Media Player, then a fixed run of arrow presses to the folder, then the green button. That needs the TV's pre-shared key turned on, and it breaks when the stick, its folders or the TV's software differ. A slideshow a key can start reliably comes from a player that starts by itself on HDMI 2 (the Local HDMI key) or from the ATEM (Announcements, Custom or SDI).
+
 The Samsung on test is no different. Its Companion module can only press remote keys, the remote has no USB key, and the TV has no command to open a folder or start a slideshow. A run of key presses that walks the Source menu to the stick might work, but it breaks whenever the menu or the TV's state differs. Samsung's home TVs also don't start a USB slideshow when they turn on. A slideshow that a key can start needs a player that starts one by itself, feeding the TV's HDMI 2, so the key is Local HDMI, or slides fed through the ATEM, so the key is Announcements, Custom or SDI.
 
 ### Putting photos on a stick
 
-For a slideshow started with the TV's remote, on the Samsung or any TV:
+For a slideshow started with the TV's remote, on the Sony BRAVIA 3 II or the Samsung:
 
-1. **Format.** exFAT, or FAT32 for the widest support. Samsung's recent TVs also read NTFS. Plug the stick straight into the TV, not through a hub.
-2. **Images.** JPEG, 16:9, at 3840 x 2160 for a 4K TV or 1920 x 1080. PNG and BMP work too. Slides from PowerPoint, Keynote or Canva export straight to JPEG at that size.
+1. **Format.** exFAT, or FAT32 for the widest support. Sony lists FAT16, FAT32 and exFAT, and its newer TVs and Samsung's also read NTFS. Plug the stick straight into the TV, not through a hub, which Sony doesn't support.
+2. **Images.** JPEG (`.jpg`), 16:9, at 3840 x 2160 for these 4K TVs. JPEG is the one photo format Sony lists everywhere, so use it even though other formats may play. Slides from PowerPoint, Keynote or Canva export straight to JPEG at that size.
 3. **One folder.** Put them all in one folder at the top of the stick, such as `Slides`, with nothing else in it and no folders inside. Samsung's TVs show up to 1,000 files in a folder.
-4. **Order.** Number the names with leading zeros, such as `01 Welcome.jpg`, `02 Events.jpg`, and sort by name on the TV. A Mac leaves hidden `._` files on a stick, which can show up as blank photos, so eject it properly.
-5. **On the TV.** Choose the stick from **Source**, open the folder, open the first photo, and start the slideshow from the controls on screen. Set the speed, and turn **Repeat** on so it loops. It stops when the TV turns off.
+4. **Order.** Number the names with leading zeros, such as `01 Welcome.jpg`, `02 Events.jpg`, up to `99`. PowerPoint names its exports `Slide1.JPG`, `Slide2.JPG` and so on, which put `Slide10` before `Slide2`, so rename them. Copy them onto the stick in that order too, in case the TV sorts by date rather than name. A Mac leaves hidden `._` files on a stick, which can show up as blank photos, so eject it properly.
+5. **On the Sony.** Press **HOME**, then plug in the stick and choose **Media Player**, the BRAVIA 3 II's photo and video app (it has no Album app). On some BRAVIAs, **Input** lists the stick as **USB** instead. Open the `Slides` folder, and in the thumbnails press the green button to start the slideshow. **OPTIONS**, then the playback options, set its speed and effect, and **BACK** stops it. It also stops when the TV turns off or the deck picks another input.
+6. **On the Samsung.** Choose the stick from **Source**, open the folder, open the first photo, and start the slideshow from the controls on screen. Set the speed, and turn **Repeat** on so it loops. It stops when the TV turns off.
 
 ## Still to decide
 
@@ -180,3 +185,5 @@ These are in [Open items](12-open-items.md):
 - [The Sony Bravia module's HTTP-only client](https://github.com/bitfocus/companion-module-sony-bravia/blob/master/src/api.js), the [generic TCP/UDP module](https://github.com/bitfocus/companion-module-generic-tcp-udp) and the [ATEM module](https://github.com/bitfocus/companion-module-bmd-atem)
 - [Samsung Display module](https://github.com/bitfocus/companion-module-samsung-display) and [Samsung Smart TV module](https://github.com/bitfocus/companion-module-samsung-smarttv)
 - [ATEM connection limits on the Blackmagic forum](https://forum.blackmagicdesign.com/viewtopic.php?p=777096)
+- [The K-55XR30M2 is a BRAVIA 3 II, Sony support](https://www.sony.ca/en/electronics/support/lcd-tvs-android-bravia-3-ii-xr30m2-/k-55xr30m2)
+- [Playing photos from USB on a BRAVIA, Sony support article 00114478](https://www.sony.co.th/en/electronics/support/televisions-projectors/articles/00114478) and [USB file systems on BRAVIA TVs](https://www.sony.ca/en/electronics/support/articles/00117502)

@@ -18,7 +18,7 @@ Companion holds the button layouts, the logic and the lights. Every page, artwor
 ## Import the configuration
 
 1. Open [Import/Export](https://github.com/bitfocus/companion/blob/main/docs/user-guide/3_config/import-export.md) and choose [lobby.companionconfig](../config/stream-deck/lobby.companionconfig).
-2. On the **Full import** tab, leave every available category selected, including the **Image Library**, and choose **Full Reset then Import**. Only do this on a new install, because it replaces what is there.
+2. On the **Full Import** tab, leave every available category selected, including the **Image Library** and all three under **Surfaces**, and choose **Full Reset & Import**. It replaces everything in Companion with the file, so do the same each time you load a rebuilt file. See [Loading a rebuilt file](#loading-a-rebuilt-file).
 3. Open Connections and confirm the fourteen below. Companion uses the newest installed version of each module, so if one reports a missing module, install it from the Modules page.
 4. Run [bench test 13](09-testing.md).
 
@@ -30,7 +30,7 @@ Companion holds the button layouts, the logic and the lights. Every page, artwor
 | `power` | [generic-tcp-udp](https://github.com/bitfocus/companion-module-generic-tcp-udp) | UDP to 192.168.50.45, port 30333, the Juice Goose iP-1520 that sequences the rack's switched outlets |
 | `speaker1`, `speaker2` | [tplink-kasasmartplug](https://github.com/bitfocus/companion-module-tplink-kasasmartplug) | Plug IP 192.168.50.46 and 192.168.50.47, network scan off, polling on. The Kasa plugs on the powered speakers |
 | `atem` | [bmd-atem](https://github.com/bitfocus/companion-module-bmd-atem) | Placeholder address 192.168.10.240, the ATEM's factory address, model 4 M/E Constellation HD. The production ATEM, which feeds each TV from its own output |
-| `tv2` to `tv7` | [generic-tcp-udp](https://github.com/bitfocus/companion-module-generic-tcp-udp) | TCP to 192.168.50.82 to .87, port 20060, Sony's Simple IP control. The Sony BRAVIA 3 II TVs |
+| `tv2` to `tv7` | [generic-tcp-udp](https://github.com/bitfocus/companion-module-generic-tcp-udp) | TCP to 192.168.50.82 to .87, but `tv5`, the Kitchen, at 192.168.0.60, port 20060, Sony's Simple IP control. The Sony BRAVIA 3 II TVs |
 | `tv1`, for now | [samsung-smarttv](https://github.com/bitfocus/companion-module-samsung-smarttv) | 192.168.0.126, port 8002, Limit TLS to 1.2, MAC b0:f2:f6:38:9b:73. A Samsung home TV on test as the Main Lobby TV. The first time, choose **Allow** on the TV. See [TVs](15-tvs.md#trying-a-samsung-home-tv) |
 
 The Wing module's stable releases can't take expressions in their options, so every dial sets its fader from a variable instead: the level box's **Use Variables** is ticked, with a variable such as `$(custom:mic_level)`. Leave it that way. Version 2.4 converts these by itself when it's installed.
@@ -85,12 +85,23 @@ You can try the whole file at a desk before the church hardware exists. Lights a
 2. Import the file as above.
 3. Connect the deck:
    - **On USB:** open **Surfaces**. If the + shows **Offline**, check the right-hand panel (**Show Settings** on a narrow window): **Elgato Stream Deck** must be listed under surface integrations and turned on. If it's missing, choose **Add Surface Integration** and add it. Then press **Rescan USB**.
-   - **On a Network Dock:** open **Surfaces, then Remote Surfaces**, find the dock in **Discover Surfaces**, and click **Add Connection**. A full reset clears these connections, so add it again after every full import.
-4. On the Surfaces page, click the + and set **Surface Group** to **Rack**. It shows page 1, Home.
+   - **On a Network Dock:** the file connects to the bench dock at 192.168.0.138 by itself and puts its + in the **Rack** group, so there's nothing to do. For another dock, open **Surfaces, then Remote Surfaces**, find it in **Discover Surfaces**, and click **Add Connection**, then add it to `NETWORK_DOCKS` in build.py so the next import keeps it.
+4. On the Surfaces page, check the + is in the **Rack** group, or set its **Surface Group** to **Rack**. It shows page 1, Home.
 
 A deck outside any group also starts on page 1, so it shows Home before you assign it.
 
 To try a door's group, set the +'s **Surface Group** to **Door 1**. It works exactly like the rack until you take pages out of that group. Set it back to **Rack** when you finish.
+
+## Loading a rebuilt file
+
+Each time build.py changes the file, load it with **Full Reset & Import**, as in [Import the configuration](#import-the-configuration). Don't use **Import Preserving Unselected** for this. It never resets connections, so an existing connection keeps its old settings, such as an old address, and a connection whose module changed comes in again as a copy (`tv1_2`, `tv1_3` and so on).
+
+A full reset clears the rest of Companion as well, so the file carries what would otherwise be lost:
+
+- **Connections** come from the file, so a change you made in Companion's Connections page is lost unless it's also in build.py.
+- **Network Docks** are in the file (`NETWORK_DOCKS` in build.py) with the group each one's deck joins. Resetting surfaces also deletes remote surface connections, so a dock that isn't listed there has to be added again.
+- **Settings** go back to Companion's defaults, and the file can't carry them. This install uses the defaults, so nothing changes, though the first-run wizard may open once. Once the church install has an admin password or protocol changes, note them so they can be set again.
+- **The Samsung on test** asks to allow Companion again, because its pairing token isn't in the file.
 
 ## How the pages are arranged
 

@@ -55,7 +55,10 @@ ARTNET_UNIVERSE = 0
 ATEM_IP = "192.168.10.240"
 ATEM_IP_PLACEHOLDER = True  # set False once ATEM_IP is the real address
 ATEM_MODEL = 20    # the 4 M/E Constellation HD in the ATEM module's list (atem-connection's Model 0x14): 24 outputs
-TV_IP = "192.168.50.8{}"  # TV n is at .8n: .81 to .87
+TV_IP = "192.168.50.8{}"  # a planned address: TV n at .8n, .81 to .87, until its real one is in TV_IPS
+# Real addresses of the Sonys that are up, by TV number. TV 5, the Kitchen, is a BRAVIA 3 II (K-55XR30M2) on the
+# 192.168.0 network like the Wing (the user, 2026-11-28). It answered Simple IP and took HDMI 1 from the dev PC
+TV_IPS = {5: "192.168.0.60"}
 TV_PORT = 20060    # Sony's Simple IP control: plain TCP, no key. Sony's REST API can require HTTPS on TVs launched
                    # since August 2025, which the Sony Bravia module can't speak. Simple IP works either way
 TV_ATEM_HDMI = 1   # the TV input the ATEM feeds, through the converter
@@ -394,7 +397,7 @@ def sony(n, command):
 
 
 def tv_ip(n):
-    return SAMSUNG_TVS[n][0] if n in SAMSUNG_TVS else TV_IP.format(n)
+    return SAMSUNG_TVS[n][0] if n in SAMSUNG_TVS else TV_IPS.get(n, TV_IP.format(n))
 
 
 def tv_wake_ms(n):
@@ -2154,12 +2157,37 @@ SURFACE_GROUPS = {  # group id: (name, startup page, pages it may use). One grou
     "group:rack": ("Rack", 1, DECK_PAGES),
     **{f"group:door{n}": (f"Door {n}", 1, DECK_PAGES) for n in (1, 2, 3)},
 }
+# The Network Docks Companion connects to, and the group each one's deck joins. In Companion 5.1.3, resetting
+# surfaces also deletes its remote surface connections, so a full reset import used to drop every dock. The file
+# carries them now: the dock comes back by itself, and its deck lands in its group when it connects. The bench
+# dock (the user's, 2026-11-28) holds the Stream Deck + whose serial is below. Add each door's dock as it goes up,
+# with the serial the Surfaces page shows for its deck (Companion calls it streamdeck:<serial>)
+NETWORK_DOCKS = [  # id, name, address, serial of the Stream Deck on it, its group
+    ("bench", "Stream Deck Network Dock 03BE32", "192.168.0.138", "A5Z5A6341IF9BC", "group:rack"),
+]
+DOCK_PORT = 5343  # the port a Network Dock listens on for Companion
 
 
 def surface_groups():
     return {gid: {"name": name, "use_last_page": False, "startup_page": start, "last_page": start,
                   "never_lock": False, "restrict_pages": True, "allowed_pages": pages}
             for gid, (name, start, pages) in SURFACE_GROUPS.items()}
+
+
+def dock_decks():
+    """Each dock's deck by serial, in its group. Companion keeps this until the deck connects, then applies it and
+    fills in the rest."""
+    return {f"streamdeck:{serial}": {"enabled": True, "groupId": group,
+                                     "config": {"brightness": 100, "rotation": 0, "xOffset": 0, "yOffset": 0}}
+            for _, _, _, serial, group in NETWORK_DOCKS}
+
+
+def dock_connections():
+    """Companion's connection out to each Network Dock, through the Elgato integration the file also carries."""
+    return {f"dock-{key}": {"id": f"dock-{key}", "type": "plugin", "enabled": True, "displayName": name,
+                            "moduleId": "elgato-stream-deck", "instanceId": "elgato",
+                            "config": {"address": ip, "port": DOCK_PORT}, "sortOrder": i, "collectionId": None}
+            for i, (key, name, ip, _, _) in enumerate(NETWORK_DOCKS)}
 
 
 LIBRARY_TIME = 1794787200000  # 2026-11-15, fixed so rebuilds only change what really changed
@@ -2196,9 +2224,9 @@ def export():
                                     "sortOrder": i} for i, (name, (d, v)) in enumerate(VARIABLES.items())},
         "customVariablesCollections": [], "connectionCollections": [],
         "imageLibrary": image_library(), "imageLibraryCollections": [],
-        # Surfaces: no decks (they are matched by serial number when plugged in), but the groups they join,
-        # and the Elgato integration, so a full reset still leaves USB Stream Decks working
-        "surfaces": {}, "surfaceGroups": surface_groups(), "surfacesRemote": {},
+        # Surfaces: the groups, the decks on Network Docks (matched by serial when they connect) and the docks
+        # themselves, and the Elgato integration, so a full reset still leaves USB and docked Stream Decks working
+        "surfaces": dock_decks(), "surfaceGroups": surface_groups(), "surfacesRemote": dock_connections(),
         "surfaceInstances": {"elgato": {"label": "elgato", "moduleId": "elgato-stream-deck", "enabled": True,
                                         "isFirstInit": False, "lastUpgradeIndex": -1, "updatePolicy": "stable",
                                         "sortOrder": 0}},
@@ -2246,7 +2274,7 @@ def export():
                       "sortOrder": 5 + len(SPEAKER_PLUGS) + i, "updatePolicy": "stable",
                       "config": ({"host": SAMSUNG_TVS[n][0], "macAddress": SAMSUNG_TVS[n][1], "port": SAMSUNG_PORT,
                                   "limitTls": True} if n in SAMSUNG_TVS else
-                                 {"host": TV_IP.format(n), "port": TV_PORT, "prot": "tcp", "broadcast": False,
+                                 {"host": tv_ip(n), "port": TV_PORT, "prot": "tcp", "broadcast": False,
                                   "saveresponse": True, "convertresponse": "string"})}
                for i, (conn, n) in enumerate(TV_CONNS.items())},
         },
@@ -3639,6 +3667,10 @@ def tests():
         e[0] == "tv5" or e == ("atem", TV_AUX[5], s.vars["atem_stream"])
         for e in s.log if e[0] in TV_CONNS or e[0] == "atem"))
     ok("every TV has its own ATEM output", len(set(TV_AUX.values())) == len(TVS))
+    ok("every Network Dock's deck joins a surface group that exists, and the docks use the integration the file has",
+       all(group in SURFACE_GROUPS for *_, group in NETWORK_DOCKS)
+       and len({key for key, *_ in NETWORK_DOCKS}) == len(NETWORK_DOCKS)
+       and all(d["instanceId"] in export()["surfaceInstances"] for d in dock_connections().values()))
     sony_tv = next(n for n, *_ in TVS if n not in SAMSUNG_TVS)
     sent = [tv_input(sony_tv, p) for p in (TV_ATEM_HDMI, TV_LOCAL_HDMI)] + [sony(sony_tv, c) for c in TV_POWER.values()]
     ok("every TV message is Sony's Simple IP form: 24 bytes, *S, C for control, ending in a line feed",
@@ -3862,7 +3894,9 @@ def write_doc(count, checks):
       f"the generic TCP/UDP module, each ended with a carriage return | `DEACTIVATE`, then `SEQUP{SEQ_SECONDS}` |\n"
       f"| Powered speakers | {', '.join(f'`{c}`, {ip}' for c, ip in SPEAKER_PLUGS)} | On and off through the "
       "TP-Link Kasa Smart Plug module, one connection a plug | Power On |\n"
-      f"| TVs | `tv1` to `tv{len(TVS)}`, {TV_IP.format(1)} to .8{len(TVS)}, TCP {TV_PORT} | Sony's Simple IP "
+      f"| TVs | `tv1` to `tv{len(TVS)}`, {TV_IP.format(1)} to .8{len(TVS)}"
+      + "".join(f", except `tv{n}` at {ip}" for n, ip in TV_IPS.items())
+      + f", TCP {TV_PORT} | Sony's Simple IP "
       "control through the generic TCP/UDP module: 24-byte messages, each ended with a line feed | "
       f"`{TV_POWER['power_on']}`, then `*SCINPT00000001{TV_ATEM_HDMI:08d}` for HDMI {TV_ATEM_HDMI} |\n"
       + "".join(f"| Samsung TV on test | `tv{n}`, {ip}, port {SAMSUNG_PORT} | Samsung's home-TV remote API through "
