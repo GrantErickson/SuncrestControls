@@ -15,6 +15,7 @@ The design is proposed, not final, until the bench tests in [Testing](09-testing
 | [Companion setup](07-companion-setup.md) | Install, import, surfaces, iPad Mode and schedule | Technical team |
 | [Stream Deck pages](14-stream-deck-pages.md) | Every page and key, with what runs behind it | Technical team |
 | [TVs](15-tvs.md) | The seven TVs, their defaults, and what connecting them needs | Technical team |
+| [USB slideshow on a Sony](16-sony-usb-control.md) | Every way to control a Sony TV, and whether a key can start its USB slideshow | Technical team |
 | [Door stations](08-door-stations.md) | Deck choice, mounting, height and covers | Installers |
 | [Testing](09-testing.md) | Bench tests, build order and commissioning | Technical team |
 | [Everyday use](10-everyday-use.md) | Printable guide for people using the system | Volunteers and staff |

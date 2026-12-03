@@ -30,8 +30,7 @@ Companion holds the button layouts, the logic and the lights. Every page, artwor
 | `power` | [generic-tcp-udp](https://github.com/bitfocus/companion-module-generic-tcp-udp) | UDP to 192.168.50.45, port 30333, the Juice Goose iP-1520 that sequences the rack's switched outlets |
 | `speaker1`, `speaker2` | [tplink-kasasmartplug](https://github.com/bitfocus/companion-module-tplink-kasasmartplug) | Plug IP 192.168.50.46 and 192.168.50.47, network scan off, polling on. The Kasa plugs on the powered speakers |
 | `atem` | [bmd-atem](https://github.com/bitfocus/companion-module-bmd-atem) | Placeholder address 192.168.10.240, the ATEM's factory address, model 4 M/E Constellation HD. The production ATEM, which feeds each TV from its own output |
-| `tv2` to `tv7` | [generic-tcp-udp](https://github.com/bitfocus/companion-module-generic-tcp-udp) | TCP to 192.168.50.82 to .87, but `tv5`, the Kitchen, at 192.168.0.60, port 20060, Sony's Simple IP control. The Sony BRAVIA 3 II TVs |
-| `tv1`, for now | [samsung-smarttv](https://github.com/bitfocus/companion-module-samsung-smarttv) | 192.168.0.126, port 8002, Limit TLS to 1.2, MAC b0:f2:f6:38:9b:73. A Samsung home TV on test as the Main Lobby TV. The first time, choose **Allow** on the TV. See [TVs](15-tvs.md#trying-a-samsung-home-tv) |
+| `tv1` to `tv7` | [generic-tcp-udp](https://github.com/bitfocus/companion-module-generic-tcp-udp) | TCP to 192.168.50.81 to .87, but `tv5`, the Kitchen, at 192.168.0.60, port 20060, Sony's Simple IP control. The Sony BRAVIA 3 II TVs |
 
 The Wing module's stable releases can't take expressions in their options, so every dial sets its fader from a variable instead: the level box's **Use Variables** is ticked, with a variable such as `$(custom:mic_level)`. Leave it that way. Version 2.4 converts these by itself when it's installed.
 
@@ -101,7 +100,6 @@ A full reset clears the rest of Companion as well, so the file carries what woul
 - **Connections** come from the file, so a change you made in Companion's Connections page is lost unless it's also in build.py.
 - **Network Docks** are in the file (`NETWORK_DOCKS` in build.py) with the group each one's deck joins. Resetting surfaces also deletes remote surface connections, so a dock that isn't listed there has to be added again.
 - **Settings** go back to Companion's defaults, and the file can't carry them. This install uses the defaults, so nothing changes, though the first-run wizard may open once. Once the church install has an admin password or protocol changes, note them so they can be set again.
-- **The Samsung on test** asks to allow Companion again, because its pairing token isn't in the file.
 
 ## How the pages are arranged
 

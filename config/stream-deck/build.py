@@ -65,15 +65,7 @@ TV_ATEM_HDMI = 1   # the TV input the ATEM feeds, through the converter
 TV_LOCAL_HDMI = 2  # the TV input the HDMI wall plate beside it feeds
 TV_WAKE_MS = 3000  # a TV that was off may ignore an input change while it wakes, so its input is sent again this
                    # long after it's told to come on
-# TVs on Samsung's home-TV remote API, through the samsung-smarttv module, instead of Sony's Simple IP: number, then
-# address and MAC address for Wake-on-LAN. TV 1 is a test (the user, 2026-11-23): a Samsung UN50U8000FDXZA, a 2025
-# Crystal UHD U8000F on Tizen, named Office TV, wired, on the 192.168.0 network like the Wing. Its MAC is the one it
-# reports and the one the network sees. Take a TV out of here to put it back on Sony's Simple IP
-SAMSUNG_TVS = {1: ("192.168.0.126", "b0:f2:f6:38:9b:73")}
-SAMSUNG_PORT = 8002      # the TV's secure remote socket. The first time, the TV asks to allow Companion, then gives a
-                         # token, which the module keeps in its connection's Pairing Token
-SAMSUNG_WAKE_MS = 8000   # a Samsung fully off wakes by Wake-on-LAN and boots before it takes keys, so its input is
-                         # sent again this long after it's told to come on
+# Every TV is a Sony on Simple IP control (the user, 2026-12-02). The Samsung home TV tried as TV 1 was dropped
 
 ZONES = [  # number, name, matrix, normal fader in dB, icon. Audio Zones shows them in this order
     (1, "Lobby", 1, -6, "lobby"),
@@ -397,36 +389,22 @@ def sony(n, command):
 
 
 def tv_ip(n):
-    return SAMSUNG_TVS[n][0] if n in SAMSUNG_TVS else TV_IPS.get(n, TV_IP.format(n))
-
-
-def tv_wake_ms(n):
-    return SAMSUNG_WAKE_MS if n in SAMSUNG_TVS else TV_WAKE_MS
+    return TV_IPS.get(n, TV_IP.format(n))
 
 
 def tv_power(n, on):
-    """Turns TV n on or off. A Samsung's module checks first: it wakes a TV that's fully off by Wake-on-LAN, presses
-    Power on one in standby, and does nothing if the TV is already that way, since its Power key toggles."""
-    if n in SAMSUNG_TVS:
-        return action(f"tv{n}", "power", power="powerOn" if on else "powerOff")
+    """Turns TV n on or off."""
     return sony(n, TV_POWER["power_on" if on else "power_off"])
 
 
 def tv_input(n, port):
-    """Sony: HDMI is input type 1, then the port in four digits. Samsung: the remote's key for that HDMI input."""
-    if n in SAMSUNG_TVS:
-        return action(f"tv{n}", "sendButton", remoteButton=f"KEY_HDMI{port}")
+    """HDMI is input type 1, then the port, each in eight digits."""
     return sony(n, f"*SCINPT00000001{port:08d}")
 
 
 def tv_said(options):
     """What a TV action tells a TV, in words: power_on, power_off or hdmi<port>. Anything else, or a Simple IP message
     that isn't 24 bytes with its line feed, comes back as itself so a check fails."""
-    if "power" in options:  # Samsung
-        return {"powerOn": "power_on", "powerOff": "power_off"}.get(options["power"], options["power"])
-    if "remoteButton" in options:
-        key = options["remoteButton"]
-        return f"hdmi{key[8:]}" if re.fullmatch(r"KEY_HDMI\d", key) else key
     cmd, end = options["id_send"], options["id_end"]
     if len(cmd + end) != 24 or end != "\n":
         return cmd
@@ -457,7 +435,7 @@ def tv_send(n):
     """Everything TV n's Send block does: off, or on and showing what tv<n>_src says, then the picture again once
     a TV that was off has woken."""
     return [when(f"$(custom:tv{n}_src) == 'Off'", [tv_power(n, False)],
-                 [tv_power(n, True), tv_picture(n), wait(tv_wake_ms(n)), tv_picture(n)])]
+                 [tv_power(n, True), tv_picture(n), wait(TV_WAKE_MS), tv_picture(n)])]
 
 
 # ---------------------------------------------------------------- expressions
@@ -1013,9 +991,8 @@ def build_library():
         lib(TV_SEND[n], f"TV{n}\nSend", tv_send(n),
             f"Sends the {name} TV what `tv{n}_src` says. Off turns it off. Anything else turns it on: Stream, "
             f"Announcements and Custom set ATEM output {TV_AUX[n]} to that source and the TV to HDMI {TV_ATEM_HDMI}, "
-            f"and Local HDMI sets the TV to HDMI {TV_LOCAL_HDMI}. {tv_wake_ms(n) / 1000:g} s later it sends the "
-            "picture again, for a TV that was waking up. USB only turns it on: there's no USB input to pick"
-            + (". A Samsung on test: power through its module, and inputs as remote keys" if n in SAMSUNG_TVS else ""))
+            f"and Local HDMI sets the TV to HDMI {TV_LOCAL_HDMI}. {TV_WAKE_MS / 1000:g} s later it sends the "
+            "picture again, for a TV that was waking up. USB only turns it on: there's no USB input to pick")
         lib(TV_ON_LOC[n], f"TV{n}\nOn", [press(TV_SHOW[n][default])],
             f"Turns the {name} TV on showing its default, {content_noun[default]}. To change the default, point "
             "this at another Show block on the same row")
@@ -2266,16 +2243,11 @@ def export():
                      "config": {"bonjourHost": None, "host": ATEM_IP, "modelID": ATEM_MODEL, "presets": 0,
                                 "fadeFps": 10, "enableCameraControl": False, "pollTimecode": False}},
             # generic-tcp-udp 2.3.0 again, holding a TCP connection to each TV's Simple IP control port. It
-            # reconnects by itself if the TV drops it. The TV's last reply shows as $(tvN:tcp_response).
-            # A Samsung uses samsung-smarttv 1.0.0 instead: its secure socket, with Limit TLS to 1.2 on as its help
-            # advises, and no upgrade scripts. The pairing token isn't in the file: the TV gives it when allowed
-            **{conn: {"label": conn, "moduleId": "samsung-smarttv" if n in SAMSUNG_TVS else "generic-tcp-udp",
-                      "enabled": True, "isFirstInit": False, "lastUpgradeIndex": -1,
-                      "sortOrder": 5 + len(SPEAKER_PLUGS) + i, "updatePolicy": "stable",
-                      "config": ({"host": SAMSUNG_TVS[n][0], "macAddress": SAMSUNG_TVS[n][1], "port": SAMSUNG_PORT,
-                                  "limitTls": True} if n in SAMSUNG_TVS else
-                                 {"host": tv_ip(n), "port": TV_PORT, "prot": "tcp", "broadcast": False,
-                                  "saveresponse": True, "convertresponse": "string"})}
+            # reconnects by itself if the TV drops it. The TV's last reply shows as $(tvN:tcp_response)
+            **{conn: {"label": conn, "moduleId": "generic-tcp-udp", "enabled": True, "isFirstInit": False,
+                      "lastUpgradeIndex": -1, "sortOrder": 5 + len(SPEAKER_PLUGS) + i, "updatePolicy": "stable",
+                      "config": {"host": tv_ip(n), "port": TV_PORT, "prot": "tcp", "broadcast": False,
+                                 "saveresponse": True, "convertresponse": "string"}}
                for i, (conn, n) in enumerate(TV_CONNS.items())},
         },
     }
@@ -2604,9 +2576,7 @@ ALLOWED = {  # (connection, definition): option names, taken from the module and
     ("wiim", "get"): {"url", "header", "jsonResultDataVariable", "result_stringify", "statusCodeVariable"},
     ("power", "send"): {"id_send", "id_end"},
     **{(conn, d): set() for conn, _ in SPEAKER_PLUGS for d in ("on", "off")},  # single-plug mode, no options
-    **{(conn, "send"): {"id_send", "id_end"} for conn, n in TV_CONNS.items() if n not in SAMSUNG_TVS},
-    **{(conn, "power"): {"power"} for conn, n in TV_CONNS.items() if n in SAMSUNG_TVS},
-    **{(conn, "sendButton"): {"remoteButton"} for conn, n in TV_CONNS.items() if n in SAMSUNG_TVS},
+    **{(conn, "send"): {"id_send", "id_end"} for conn in TV_CONNS},
     ("atem", "aux"): {"aux", "input"},
 }
 ELEMENT_PROPS = {  # from Companion 5.1.3 StyleLayersModel
@@ -3671,32 +3641,18 @@ def tests():
        all(group in SURFACE_GROUPS for *_, group in NETWORK_DOCKS)
        and len({key for key, *_ in NETWORK_DOCKS}) == len(NETWORK_DOCKS)
        and all(d["instanceId"] in export()["surfaceInstances"] for d in dock_connections().values()))
-    sony_tv = next(n for n, *_ in TVS if n not in SAMSUNG_TVS)
-    sent = [tv_input(sony_tv, p) for p in (TV_ATEM_HDMI, TV_LOCAL_HDMI)] + [sony(sony_tv, c) for c in TV_POWER.values()]
+    sent = [tv_input(1, p) for p in (TV_ATEM_HDMI, TV_LOCAL_HDMI)] + [sony(1, c) for c in TV_POWER.values()]
     ok("every TV message is Sony's Simple IP form: 24 bytes, *S, C for control, ending in a line feed",
        all(len(m["options"]["id_send"]["value"] + m["options"]["id_end"]["value"]) == 24
            and m["options"]["id_send"]["value"].startswith("*SC") for m in sent)
        and sent[0]["options"]["id_send"]["value"] == "*SCINPT0000000100000001")
-    for n in SAMSUNG_TVS:
-        s = Sim()
-        s.press(content_key(n, "Stream"))
-        ok(f"the Samsung on test as TV {n} comes on, gets its ATEM output and HDMI {TV_ATEM_HDMI}, then the picture "
-           "again", hw(s, n) == [(f"tv{n}", "power_on")] + picture(s, n, "Stream") * 2)
-        s.log.clear()
-        s.press(content_key(n, "Local HDMI"))
-        ok(f"and Local HDMI is its HDMI {TV_LOCAL_HDMI} key", hw(s, n) == [(f"tv{n}", "power_on")]
-           + [(f"tv{n}", f"hdmi{TV_LOCAL_HDMI}")] * 2)
-        s.log.clear()
-        s.press(f"{TV_PAGE[n]}/0/0")
-        ok("and its switch turns it off", hw(s, n) == [(f"tv{n}", "power_off")])
-        acts = [a for a in walk(KEYS[TV_SEND[n]].down) if a["connectionId"] == f"tv{n}"]
-        ok(f"TV {n} gets only the Samsung module's actions, with its HDMI keys",
-           {(a["definitionId"], next(iter(a["options"].values()))["value"]) for a in acts}
-           == {("power", "powerOn"), ("power", "powerOff"), ("sendButton", f"KEY_HDMI{TV_ATEM_HDMI}"),
-               ("sendButton", f"KEY_HDMI{TV_LOCAL_HDMI}")})
-        ok(f"TV {n} waits {SAMSUNG_WAKE_MS / 1000:g} s before sending the picture again",
-           any(a["definitionId"] == "wait" and a["options"]["time"]["value"] == str(SAMSUNG_WAKE_MS)
-               for a in walk(KEYS[TV_SEND[n]].down)))
+    tv_conns = [c for conn, c in export()["instances"].items() if conn in TV_CONNS]
+    ok("every TV is a Sony on Simple IP control, through the generic TCP/UDP module on TCP port 20060",
+       len(tv_conns) == len(TVS)
+       and all(c["moduleId"] == "generic-tcp-udp" and c["config"]["port"] == TV_PORT and c["config"]["prot"] == "tcp"
+               for c in tv_conns)
+       and all(a["definitionId"] == "send" for n, *_ in TVS for a in walk(KEYS[TV_SEND[n]].down)
+               if a["connectionId"] == f"tv{n}"))
     s = Sim()
     ok("Stream starts as M/E 1 Program, Announcements as input 20, Custom as input 19 and SDI as Black",
        {c: s.vars[v] for c, (v, *_) in ATEM_SOURCES.items()}
@@ -3899,9 +3855,6 @@ def write_doc(count, checks):
       + f", TCP {TV_PORT} | Sony's Simple IP "
       "control through the generic TCP/UDP module: 24-byte messages, each ended with a line feed | "
       f"`{TV_POWER['power_on']}`, then `*SCINPT00000001{TV_ATEM_HDMI:08d}` for HDMI {TV_ATEM_HDMI} |\n"
-      + "".join(f"| Samsung TV on test | `tv{n}`, {ip}, port {SAMSUNG_PORT} | Samsung's home-TV remote API through "
-                "the Samsung Smart TV module, paired once on the TV, and Wake-on-LAN to turn it on | Set Power State, "
-                f"then the `KEY_HDMI{TV_ATEM_HDMI}` button |\n" for n, (ip, _) in SAMSUNG_TVS.items())
       + f"| ATEM | `atem`, {ATEM_IP}{' (a placeholder, the factory address)' if ATEM_IP_PLACEHOLDER else ''}, "
       "4 M/E Constellation HD | An output's source through "
       f"the Blackmagic ATEM module | Output {TV_AUX[1]} takes `$(custom:atem_stream)` |\n")
@@ -4021,7 +3974,7 @@ def write_doc(count, checks):
     a("| TV | Default | Connection | ATEM output | Its rows in the Library |\n| --- | --- | --- | --- | --- |")
     for tn, name, _, default in TVS:
         pg, row = tv_rows(tn)
-        a(f"| {name} | {default} | `tv{tn}`, {tv_ip(tn)}{', a Samsung on test' if tn in SAMSUNG_TVS else ''} | "
+        a(f"| {name} | {default} | `tv{tn}`, {tv_ip(tn)} | "
           f"{TV_AUX[tn]} | `{pg}/{row}` and `{pg}/{row + 1}` |")
     a("")
     a("Every block that changes a TV sets its variable, then runs that TV's Send block, the first on its first row. "
@@ -4033,8 +3986,8 @@ def write_doc(count, checks):
     a(f"| Local HDMI | Nothing | HDMI {TV_LOCAL_HDMI}, the wall plate beside it |")
     a("| USB | Nothing | Nothing. Simple IP control has no USB input, so someone picks the USB player with the TV's "
       "remote |\n")
-    a(f"{TV_WAKE_MS / 1000:g} s later, {SAMSUNG_WAKE_MS / 1000:g} s for a Samsung, each Send block sends the picture "
-      "again, because a TV that was off may ignore an input change while it wakes. The source numbers are custom variables, so a technician can change them in "
+    a(f"{TV_WAKE_MS / 1000:g} s later, each Send block sends the picture again, because a TV that was off may ignore an "
+      "input change while it wakes. The source numbers are custom variables, so a technician can change them in "
       "Companion without touching a block. An ATEM numbers its inputs from 1, and 10010 is M/E 1 Program, 10020 M/E 2 "
       "Program, and so on. [TVs](15-tvs.md) has the settings each TV needs, and the TV sheet, "
       "[config/network/tvs.csv](../config/network/tvs.csv), lists each TV's address, model and cabling.\n")

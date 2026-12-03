@@ -123802,7 +123802,7 @@
        "stepProgression": "auto",
        "rotaryActions": false,
        "canModifyStyleInApis": false,
-       "notes": "Sends the Main Lobby TV what `tv1_src` says. Off turns it off. Anything else turns it on: Stream, Announcements and Custom set ATEM output 18 to that source and the TV to HDMI 1, and Local HDMI sets the TV to HDMI 2. 8 s later it sends the picture again, for a TV that was waking up. USB only turns it on: there's no USB input to pick. A Samsung on test: power through its module, and inputs as remote keys"
+       "notes": "Sends the Main Lobby TV what `tv1_src` says. Off turns it off. Anything else turns it on: Stream, Announcements and Custom set ATEM output 18 to that source and the TV to HDMI 1, and Local HDMI sets the TV to HDMI 2. 3 s later it sends the picture again, for a TV that was waking up. USB only turns it on: there's no USB input to pick"
       },
       "style": {
        "layers": [
@@ -123991,12 +123991,16 @@
              {
               "type": "action",
               "id": "e01105",
-              "definitionId": "power",
+              "definitionId": "send",
               "connectionId": "tv1",
               "options": {
-               "power": {
+               "id_send": {
                 "isExpression": false,
-                "value": "powerOff"
+                "value": "*SCPOWR0000000000000000"
+               },
+               "id_end": {
+                "isExpression": false,
+                "value": "\n"
                }
               }
              }
@@ -124005,12 +124009,16 @@
              {
               "type": "action",
               "id": "e01106",
-              "definitionId": "power",
+              "definitionId": "send",
               "connectionId": "tv1",
               "options": {
-               "power": {
+               "id_send": {
                 "isExpression": false,
-                "value": "powerOn"
+                "value": "*SCPOWR0000000000000001"
+               },
+               "id_end": {
+                "isExpression": false,
+                "value": "\n"
                }
               }
              },
@@ -124039,12 +124047,16 @@
                 {
                  "type": "action",
                  "id": "e01107",
-                 "definitionId": "sendButton",
+                 "definitionId": "send",
                  "connectionId": "tv1",
                  "options": {
-                  "remoteButton": {
+                  "id_send": {
                    "isExpression": false,
-                   "value": "KEY_HDMI2"
+                   "value": "*SCINPT0000000100000002"
+                  },
+                  "id_end": {
+                   "isExpression": false,
+                   "value": "\n"
                   }
                  }
                 }
@@ -124092,12 +124104,16 @@
                    {
                     "type": "action",
                     "id": "e01109",
-                    "definitionId": "sendButton",
+                    "definitionId": "send",
                     "connectionId": "tv1",
                     "options": {
-                     "remoteButton": {
+                     "id_send": {
                       "isExpression": false,
-                      "value": "KEY_HDMI1"
+                      "value": "*SCINPT0000000100000001"
+                     },
+                     "id_end": {
+                      "isExpression": false,
+                      "value": "\n"
                      }
                     }
                    }
@@ -124116,7 +124132,7 @@
               "options": {
                "time": {
                 "isExpression": true,
-                "value": "8000"
+                "value": "3000"
                }
               }
              },
@@ -124145,12 +124161,16 @@
                 {
                  "type": "action",
                  "id": "e01115",
-                 "definitionId": "sendButton",
+                 "definitionId": "send",
                  "connectionId": "tv1",
                  "options": {
-                  "remoteButton": {
+                  "id_send": {
                    "isExpression": false,
-                   "value": "KEY_HDMI2"
+                   "value": "*SCINPT0000000100000002"
+                  },
+                  "id_end": {
+                   "isExpression": false,
+                   "value": "\n"
                   }
                  }
                 }
@@ -124198,12 +124218,16 @@
                    {
                     "type": "action",
                     "id": "e01117",
-                    "definitionId": "sendButton",
+                    "definitionId": "send",
                     "connectionId": "tv1",
                     "options": {
-                     "remoteButton": {
+                     "id_send": {
                       "isExpression": false,
-                      "value": "KEY_HDMI1"
+                      "value": "*SCINPT0000000100000001"
+                     },
+                     "id_end": {
+                      "isExpression": false,
+                      "value": "\n"
                      }
                     }
                    }
@@ -145186,17 +145210,19 @@
   },
   "tv1": {
    "label": "tv1",
-   "moduleId": "samsung-smarttv",
+   "moduleId": "generic-tcp-udp",
    "enabled": true,
    "isFirstInit": false,
    "lastUpgradeIndex": -1,
    "sortOrder": 7,
    "updatePolicy": "stable",
    "config": {
-    "host": "192.168.0.126",
-    "macAddress": "b0:f2:f6:38:9b:73",
-    "port": 8002,
-    "limitTls": true
+    "host": "192.168.50.81",
+    "port": 20060,
+    "prot": "tcp",
+    "broadcast": false,
+    "saveresponse": true,
+    "convertresponse": "string"
    }
   },
   "tv2": {

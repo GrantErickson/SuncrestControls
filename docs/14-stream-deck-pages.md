@@ -4,7 +4,7 @@ This is every Stream Deck page, key by key, with what runs behind each one. It i
 
 Import [lobby.companionconfig](../config/stream-deck/lobby.companionconfig) into Companion instead of building these by hand. [Companion setup](07-companion-setup.md) has the steps.
 
-**Status:** The file has 404 buttons and has not yet been imported into a real Companion. Its format, every action and every button element were checked against the Companion 5.1.3 and module source, every expression in it was parsed and run, and its logic passed 278 simulated checks. [Bench test 13](09-testing.md) is the real proof.
+**Status:** The file has 404 buttons and has not yet been imported into a real Companion. Its format, every action and every button element were checked against the Companion 5.1.3 and module source, every expression in it was parsed and run, and its logic passed 274 simulated checks. [Bench test 13](09-testing.md) is the real proof.
 
 ## How a press reaches the hardware
 
@@ -18,7 +18,6 @@ Real keys don't talk to hardware directly. Each one runs a block on a Library pa
 | Rack power | `power`, 192.168.50.45, UDP 30333 | Console commands to a Juice Goose iP-1520 through the generic TCP/UDP module, each ended with a carriage return | `DEACTIVATE`, then `SEQUP1` |
 | Powered speakers | `speaker1`, 192.168.50.46, `speaker2`, 192.168.50.47 | On and off through the TP-Link Kasa Smart Plug module, one connection a plug | Power On |
 | TVs | `tv1` to `tv7`, 192.168.50.81 to .87, except `tv5` at 192.168.0.60, TCP 20060 | Sony's Simple IP control through the generic TCP/UDP module: 24-byte messages, each ended with a line feed | `*SCPOWR0000000000000001`, then `*SCINPT0000000100000001` for HDMI 1 |
-| Samsung TV on test | `tv1`, 192.168.0.126, port 8002 | Samsung's home-TV remote API through the Samsung Smart TV module, paired once on the TV, and Wake-on-LAN to turn it on | Set Power State, then the `KEY_HDMI1` button |
 | ATEM | `atem`, 192.168.10.240 (a placeholder, the factory address), 4 M/E Constellation HD | An output's source through the Blackmagic ATEM module | Output 18 takes `$(custom:atem_stream)` |
 
 Key addresses read page/row/column from 0, the same form Companion uses. Rows and columns start at the top left.
@@ -269,7 +268,7 @@ Each of the 7 TVs keeps its state in one variable, `tv1_src` to `tv7_src`: what 
 
 | TV | Default | Connection | ATEM output | Its rows in the Library |
 | --- | --- | --- | --- | --- |
-| Main Lobby | Announcements | `tv1`, 192.168.0.126, a Samsung on test | 18 | `25/0` and `25/1` |
+| Main Lobby | Announcements | `tv1`, 192.168.50.81 | 18 | `25/0` and `25/1` |
 | Right Lobby | Announcements | `tv2`, 192.168.50.82 | 19 | `25/2` and `25/3` |
 | Cafe | Announcements | `tv3`, 192.168.50.83 | 20 | `26/0` and `26/1` |
 | Entry Hall | Announcements | `tv4`, 192.168.50.84 | 21 | `26/2` and `26/3` |
@@ -288,7 +287,7 @@ Every block that changes a TV sets its variable, then runs that TV's Send block,
 | Local HDMI | Nothing | HDMI 2, the wall plate beside it |
 | USB | Nothing | Nothing. Simple IP control has no USB input, so someone picks the USB player with the TV's remote |
 
-3 s later, 8 s for a Samsung, each Send block sends the picture again, because a TV that was off may ignore an input change while it wakes. The source numbers are custom variables, so a technician can change them in Companion without touching a block. An ATEM numbers its inputs from 1, and 10010 is M/E 1 Program, 10020 M/E 2 Program, and so on. [TVs](15-tvs.md) has the settings each TV needs, and the TV sheet, [config/network/tvs.csv](../config/network/tvs.csv), lists each TV's address, model and cabling.
+3 s later, each Send block sends the picture again, because a TV that was off may ignore an input change while it wakes. The source numbers are custom variables, so a technician can change them in Companion without touching a block. An ATEM numbers its inputs from 1, and 10010 is M/E 1 Program, 10020 M/E 2 Program, and so on. [TVs](15-tvs.md) has the settings each TV needs, and the TV sheet, [config/network/tvs.csv](../config/network/tvs.csv), lists each TV's address, model and cabling.
 
 Turn TVs On, on More, turns on every TV that's off with its default. Turn TVs Off turns them all off. The night schedule turns every TV off with the lights and the audio, and the startup trigger sends every TV its state again.
 
@@ -484,7 +483,7 @@ Two rows for each TV, two TVs to a page: Send, On and Off, then a Show block for
 
 | Key | Block | Does | Sends |
 | --- | --- | --- | --- |
-| `25/0/0` | TV1 Send | Sends the Main Lobby TV what `tv1_src` says. Off turns it off. Anything else turns it on: Stream, Announcements and Custom set ATEM output 18 to that source and the TV to HDMI 1, and Local HDMI sets the TV to HDMI 2. 8 s later it sends the picture again, for a TV that was waking up. USB only turns it on: there's no USB input to pick. A Samsung on test: power through its module, and inputs as remote keys | If the Main Lobby TV is off:<br>&nbsp;&nbsp;TV `tv1` turns off<br>Otherwise:<br>&nbsp;&nbsp;TV `tv1` turns on<br>&nbsp;&nbsp;If the Main Lobby TV shows Local HDMI:<br>&nbsp;&nbsp;&nbsp;&nbsp;TV `tv1` switches to HDMI 2<br>&nbsp;&nbsp;Otherwise:<br>&nbsp;&nbsp;&nbsp;&nbsp;If the Main Lobby TV shows Stream, Announcements, Custom or SDI:<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ATEM output 18 takes the source in `atem_stream`, `atem_announcements`, `atem_custom` or `atem_sdi`, for what `tv1_src` says<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TV `tv1` switches to HDMI 1<br>&nbsp;&nbsp;Wait 8 s<br>&nbsp;&nbsp;If the Main Lobby TV shows Local HDMI:<br>&nbsp;&nbsp;&nbsp;&nbsp;TV `tv1` switches to HDMI 2<br>&nbsp;&nbsp;Otherwise:<br>&nbsp;&nbsp;&nbsp;&nbsp;If the Main Lobby TV shows Stream, Announcements, Custom or SDI:<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ATEM output 18 takes the source in `atem_stream`, `atem_announcements`, `atem_custom` or `atem_sdi`, for what `tv1_src` says<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TV `tv1` switches to HDMI 1 |
+| `25/0/0` | TV1 Send | Sends the Main Lobby TV what `tv1_src` says. Off turns it off. Anything else turns it on: Stream, Announcements and Custom set ATEM output 18 to that source and the TV to HDMI 1, and Local HDMI sets the TV to HDMI 2. 3 s later it sends the picture again, for a TV that was waking up. USB only turns it on: there's no USB input to pick | If the Main Lobby TV is off:<br>&nbsp;&nbsp;TV `tv1` turns off<br>Otherwise:<br>&nbsp;&nbsp;TV `tv1` turns on<br>&nbsp;&nbsp;If the Main Lobby TV shows Local HDMI:<br>&nbsp;&nbsp;&nbsp;&nbsp;TV `tv1` switches to HDMI 2<br>&nbsp;&nbsp;Otherwise:<br>&nbsp;&nbsp;&nbsp;&nbsp;If the Main Lobby TV shows Stream, Announcements, Custom or SDI:<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ATEM output 18 takes the source in `atem_stream`, `atem_announcements`, `atem_custom` or `atem_sdi`, for what `tv1_src` says<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TV `tv1` switches to HDMI 1<br>&nbsp;&nbsp;Wait 3 s<br>&nbsp;&nbsp;If the Main Lobby TV shows Local HDMI:<br>&nbsp;&nbsp;&nbsp;&nbsp;TV `tv1` switches to HDMI 2<br>&nbsp;&nbsp;Otherwise:<br>&nbsp;&nbsp;&nbsp;&nbsp;If the Main Lobby TV shows Stream, Announcements, Custom or SDI:<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ATEM output 18 takes the source in `atem_stream`, `atem_announcements`, `atem_custom` or `atem_sdi`, for what `tv1_src` says<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TV `tv1` switches to HDMI 1 |
 | `25/0/1` | TV1 On | Turns the Main Lobby TV on showing its default, the announcement slides. To change the default, point this at another Show block on the same row | Run `25/1/1` TV1 Announcements |
 | `25/0/2` | TV1 Off | Turns the Main Lobby TV off | Set `tv1_src` to `Off`<br>Wait 0.02 s<br>Run `25/0/0` TV1 Send |
 | `25/1/0` | TV1 Stream | The Main Lobby TV shows the live stream, turning on if it's off | Set `tv1_src` to `Stream`<br>Wait 0.02 s<br>Run `25/0/0` TV1 Send |
