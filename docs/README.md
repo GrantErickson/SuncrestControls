@@ -18,6 +18,7 @@ The design is proposed, not final, until the bench tests in [Testing](09-testing
 | [Stream Deck pages](14-stream-deck-pages.md) | Every page and key, with what runs behind it | Technical team |
 | [TVs](15-tvs.md) | The ten TVs on the Page, the six installed first, their defaults, and what connecting them needs | Technical team |
 | [USB slideshow on a Sony](16-sony-usb-control.md) | Every way to control a Sony TV, and whether a key can start its USB slideshow | Technical team |
+| [Screen flow proposals](17-screen-flow-proposals.md) | Changes to the deck's page flow, waiting for Grant's approval, none built yet | Grant |
 | [Door stations](08-door-stations.md) | Deck choice, mounting, height and covers | Installers |
 | [Testing](09-testing.md) | Bench tests, build order and commissioning | Technical team |
 | [Everyday use](10-everyday-use.md) | Printable guide for people using the system | Volunteers and staff |

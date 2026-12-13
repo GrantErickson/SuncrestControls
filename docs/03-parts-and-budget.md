@@ -10,11 +10,11 @@ The control electronics come to about $2,230 for three door stations. About $1,6
 | [WiiM Pro Plus](https://www.whathifi.com/hi-fi/music-streamers/wiim-ultra-vs-wiim-pro-plus-which-five-star-music-streamer-is-the-best-option-for-you) | 1 | 219 | 219 | Playlist player | Review price, confirm |
 | [Denon DN-200BR](https://www.markertek.com/product/dn-200br/denon-dn-200br-stereo-bluetooth-audio-receiver) | 1 | 129 | 129 | Bluetooth receiver with XLR outputs | Listed, some retailers show it discontinued |
 | Fanless mini PC with SSD | 1 | 250 | 250 | Runs Companion, which now also sends the lights | Assumed |
-| Managed PoE switch, 8 or more ports | 1 | 170 | 170 | AV network | Assumed |
+| Managed PoE switch, 8 or more ports | 1 | 170 | 170 | The lobby network, VLAN 40 | Assumed |
 | UPS | 1 | 150 | 150 | Keeps controls up through power blips | Assumed |
 | [Kasa Smart Plug Mini EP10, 2-pack](https://www.amazon.com/Kasa-Smart-Required-Certified-EP10P2/dp/B091FXQQMQ) | 1 | 25 | 25 | Lets Companion switch the powered speakers | Assumed |
 
-This excludes door faceplates, cables, labor, and an access point if the building doesn't already have one for the AV network. The Wing Rack, amps and speakers are already planned separately. The TVs aren't here either: the Page has ten, six installed first (the Kitchen's 55" BRAVIA 3 II is up, and one backstage TV is donated and another repurposed) and four pre-wired for later. Each has an SDI cable from the production ATEM, a Blackmagic SDI to HDMI converter behind it, which the church already owns, and an HDMI wall plate beside it for Local HDMI. The [TV sheet](../config/network/tvs.csv) lists them. [TVs](15-tvs.md) has what they need.
+This excludes door faceplates, cables, labor, and an access point if the building doesn't already have one for the lobby network, VLAN 40. The Wing Rack, amps and speakers are already planned separately. The TVs aren't here either: the Page has ten, six installed first (the Kitchen's 55" BRAVIA 3 II is up, and one backstage TV is donated and another repurposed) and four pre-wired for later. Each has an SDI cable from the production ATEM, a Blackmagic SDI to HDMI converter behind it, which the church already owns, and an HDMI wall plate beside it for Local HDMI. The [TV sheet](../config/network/tvs.csv) lists them. [TVs](15-tvs.md) has what they need.
 
 The [Juice Goose iP-1520](https://goknight.com/juice-goose-ip-1520-web-based-power-controller/) that sequences the rack's power is $659.99 at Knight, against an $870 list price. It belongs with the amps, so it isn't in the total. It's rated 20 A for everything plugged into it.
 
