@@ -37,28 +37,35 @@ DOC = ROOT / "docs" / "14-stream-deck-pages.md"
 IMAGES = ROOT / "docs" / "images"
 
 # ---------------------------------------------------------------- the system
-WING_IP = "192.168.0.30"  # the Wing Rack's real address. It's on 192.168.0, outside the example 192.168.50 plan
-ODE_IP, WIIM_IP = "192.168.50.31", "192.168.50.40"
-POWER_IP = "192.168.50.45"  # Juice Goose iP-1520: sequences the rack's switched outlets, the amplifiers among them
+# Source of truth: the Suncrest Production Racks & Network Reference, "the Page"
+# (https://suncrest-production-racks-and-network-otlb.pages.grok.bot/). Where this file and the Page disagree, the Page
+# wins. The lobby controls live on VLAN 40 'Lobby', 192.168.40.0/24: static .10 to .99, DHCP .100 to .250, Wi-Fi SSID
+# Suncrest_Lobby. 192.168.50.0/24 is VLAN 50 'Door_Access' now, so nothing here may use it.
+# An address with an x in it is a TODO: the Page doesn't place that device yet, so its connection is in the file but
+# turned off (see placeholder()). Put the real address here once the Page has it, and the connection turns on.
+WING_IP = "192.168.40.31"   # Behringer WING Rack, Lobby Pro 24 #1 port 2 (the Page)
+GATEWAY_IP = "192.168.40.20"  # Lobby sACN DMX Gateway, Lobby Pro 24 #1 port 4 (the Page). The Page doesn't name its model
+ODE_IP = "192.168.50.31"    # the old Art-Net node. The move to sACN replaces it with GATEWAY_IP
+WIIM_IP = "192.168.40.x"    # TODO: the WiiM Pro Plus isn't on the Page yet. It belongs in VLAN 40's static .10 to .99
+POWER_IP = "192.168.40.65"  # Juice Goose iP-1520, Lobby Pro 24 #1 port 3 (the Page): sequences the rack's switched pods
 POWER_PORT = 30333          # the iP-1520's UDP console port. UDP is off until it's enabled on the unit's web page
-SEQ_SECONDS = 1             # seconds between the iP-1520's three outlet pods as it sequences them on or off
+SEQ_SECONDS = 1             # seconds between the iP-1520's three outlet pods as it sequences them on or off.
+                            # TODO (Grant): the Page wants 15 to 30 s between pod 1 and the amps on pod 3. See POWER_ON
 SPEAKER_PLUGS = [  # Companion connection, address: TP-Link Kasa EP10 plugs that power the powered speakers
-    ("speaker1", "192.168.50.46"),
-    ("speaker2", "192.168.50.47"),
+    ("speaker1", "192.168.40.x"),  # TODO: not on the Page yet. A DHCP reservation on VLAN 40
+    ("speaker2", "192.168.40.x"),  # TODO: not on the Page yet. A DHCP reservation on VLAN 40
 ]
 SPEAKERS_AFTER_MS = 2 * SEQ_SECONDS * 1000 + 500  # the speakers come on once the last pod is up
 ARTNET_UNIVERSE = 0
-# The TVs: Sony BRAVIA 3 II, each fed by its own output of the production ATEM, a 4 M/E Constellation HD, through an
-# SDI to HDMI converter. The ATEM is on the production network and always on. Its address is a placeholder, the
-# factory address every ATEM ships with, until the real one is known. config/network/tvs.csv lists the TVs too: keep
-# the two the same
-ATEM_IP = "192.168.10.240"
-ATEM_IP_PLACEHOLDER = True  # set False once ATEM_IP is the real address
+# The production ATEM, a 4 M/E Constellation HD, always on, in the Backstage Rack on VLAN 30 'Auditorium' (the Page).
+# Companion is on VLAN 40, so the UDM needs a rule from the Companion host, 192.168.40.10, to it on UDP 9910
+ATEM_IP = "192.168.30.20"
 ATEM_MODEL = 20    # the 4 M/E Constellation HD in the ATEM module's list (atem-connection's Model 0x14): 24 outputs
-TV_IP = "192.168.50.8{}"  # a planned address: TV n at .8n, .81 to .87, until its real one is in TV_IPS
-# Real addresses of the Sonys that are up, by TV number. TV 5, the Kitchen, is a BRAVIA 3 II (K-55XR30M2) on the
-# 192.168.0 network like the Wing (the user, 2026-11-28). It answered Simple IP and took HDMI 1 from the dev PC
-TV_IPS = {5: "192.168.0.60"}
+# The TVs are on VLAN 10 'Suncrest', 192.168.10.0/24, as DHCP reservations, each on its own wired drop, so staff can
+# cast to them (the Page). Companion is on VLAN 40, so the UDM needs a rule from the Companion host to the TV
+# reservations on TCP 20060. None is assigned yet, so every TV has the placeholder and its connection is off
+TV_IP = "192.168.10.x"  # TODO: each TV's VLAN 10 reservation, once it's on the Page
+TV_IPS = {}  # TV number: its reservation. The Kitchen TV's bench address, 192.168.0.60, is gone: it gets a VLAN 10 one
 TV_PORT = 20060    # Sony's Simple IP control: plain TCP, no key. Sony's REST API can require HTTPS on TVs launched
                    # since August 2025, which the Sony Bravia module can't speak. Simple IP works either way
 TV_ATEM_HDMI = 1   # the TV input the ATEM feeds, through the converter
@@ -389,7 +396,18 @@ def sony(n, command):
 
 
 def tv_ip(n):
-    return TV_IPS.get(n, TV_IP.format(n))
+    return TV_IPS.get(n, TV_IP)
+
+
+def placeholder(ip):
+    """True for an address the Page doesn't give yet, such as 192.168.40.x. Its connection goes in the file turned off,
+    so Companion doesn't try to reach a made-up address."""
+    return "x" in ip
+
+
+def addr(ip):
+    """An address for the reference doc, marked when it's a placeholder."""
+    return f"{ip} (TODO, off)" if placeholder(ip) else ip
 
 
 def tv_power(n, on):
@@ -2129,18 +2147,28 @@ def control(k, images):
 
 
 DECK_PAGES = [p for p, (_, kind) in PAGES.items() if kind == "deck"]
+# The stations (the Page): the rack's Stream Deck + on USB at the Companion host, and two Lobby StreamDeck drops on
+# Lobby Pro 24 #1 ports 10 and 11, each a Stream Deck + on an Elgato Network Dock at the deck, with no adapter in the
+# closet. A dock needs 802.3af PoE, though the Page lists ports 10 and 11 as plain RJ45. The old plan had three doors
+DOOR_STATIONS = [  # door number, its Network Dock's address, its Lobby Pro 24 #1 port. None where the Page has no drop
+    (1, "192.168.40.12", 10),
+    (2, "192.168.40.13", 11),
+    (3, None, None),  # TODO (Grant): the Page has no third drop. Drop Door 3? Its group stays until he says
+]
 SURFACE_GROUPS = {  # group id: (name, startup page, pages it may use). One group per deck, so each keeps its own page.
     # Every station starts with every page. Narrow a door's pages in Companion to lock it out of them
     "group:rack": ("Rack", 1, DECK_PAGES),
-    **{f"group:door{n}": (f"Door {n}", 1, DECK_PAGES) for n in (1, 2, 3)},
+    **{f"group:door{n}": (f"Door {n}", 1, DECK_PAGES) for n, *_ in DOOR_STATIONS},
 }
 # The Network Docks Companion connects to, and the group each one's deck joins. In Companion 5.1.3, resetting
 # surfaces also deletes its remote surface connections, so a full reset import used to drop every dock. The file
 # carries them now: the dock comes back by itself, and its deck lands in its group when it connects. The bench
-# dock (the user's, 2026-11-28) holds the Stream Deck + whose serial is below. Add each door's dock as it goes up,
-# with the serial the Surfaces page shows for its deck (Companion calls it streamdeck:<serial>)
-NETWORK_DOCKS = [  # id, name, address, serial of the Stream Deck on it, its group
+# dock (the user's, 2026-11-28, on the bench network) holds the Stream Deck + whose serial is below. Each door's dock
+# is here from the Page, but its deck's serial isn't known until it's up: add it then, from the Surfaces page
+# (Companion calls it streamdeck:<serial>), and the deck lands in its door's group by itself
+NETWORK_DOCKS = [  # id, name, address, serial of the Stream Deck on it (None until known), its group
     ("bench", "Stream Deck Network Dock 03BE32", "192.168.0.138", "A5Z5A6341IF9BC", "group:rack"),
+    *[(f"door{n}", f"Door {n} Network Dock", ip, None, f"group:door{n}") for n, ip, _ in DOOR_STATIONS if ip],
 ]
 DOCK_PORT = 5343  # the port a Network Dock listens on for Companion
 
@@ -2156,7 +2184,7 @@ def dock_decks():
     fills in the rest."""
     return {f"streamdeck:{serial}": {"enabled": True, "groupId": group,
                                      "config": {"brightness": 100, "rotation": 0, "xOffset": 0, "yOffset": 0}}
-            for _, _, _, serial, group in NETWORK_DOCKS}
+            for _, _, _, serial, group in NETWORK_DOCKS if serial}
 
 
 def dock_connections():
@@ -2221,7 +2249,8 @@ def export():
             "dmx": {"label": "dmx", "moduleId": "generic-artnet", "enabled": True, "isFirstInit": False,
                     "lastUpgradeIndex": ARTNET_UPGRADE, "sortOrder": 1, "updatePolicy": "stable",
                     "config": {"host": ODE_IP, "universe": ARTNET_UNIVERSE, "timer_slow": 1000, "timer_fast": 40}},
-            "wiim": {"label": "wiim", "moduleId": "generic-http", "enabled": True, "isFirstInit": False,
+            "wiim": {"label": "wiim", "moduleId": "generic-http", "enabled": not placeholder(WIIM_IP),
+                     "isFirstInit": False,
                      "lastUpgradeIndex": 3, "sortOrder": 2, "updatePolicy": "stable",
                      "config": {"prefix": f"https://{WIIM_IP}/", "proxyAddress": "", "authType": "none",
                                 "authUser": "", "authPassword": "", "rejectUnauthorized": False,
@@ -2232,7 +2261,8 @@ def export():
                       "config": {"host": POWER_IP, "port": POWER_PORT, "prot": "udp", "broadcast": False,
                                  "saveresponse": False, "convertresponse": "none"}},
             # tplink-kasasmartplug 2.2.4 has three upgrade scripts. Scanning is off, so each plug is found by address
-            **{conn: {"label": conn, "moduleId": "tplink-kasasmartplug", "enabled": True, "isFirstInit": False,
+            **{conn: {"label": conn, "moduleId": "tplink-kasasmartplug", "enabled": not placeholder(ip),
+                      "isFirstInit": False,
                       "lastUpgradeIndex": 2, "sortOrder": 4 + i, "updatePolicy": "stable",
                       "config": {"host": ip, "scan": False, "polling": True}}
                for i, (conn, ip) in enumerate(SPEAKER_PLUGS)},
@@ -2243,8 +2273,10 @@ def export():
                      "config": {"bonjourHost": None, "host": ATEM_IP, "modelID": ATEM_MODEL, "presets": 0,
                                 "fadeFps": 10, "enableCameraControl": False, "pollTimecode": False}},
             # generic-tcp-udp 2.3.0 again, holding a TCP connection to each TV's Simple IP control port. It
-            # reconnects by itself if the TV drops it. The TV's last reply shows as $(tvN:tcp_response)
-            **{conn: {"label": conn, "moduleId": "generic-tcp-udp", "enabled": True, "isFirstInit": False,
+            # reconnects by itself if the TV drops it. The TV's last reply shows as $(tvN:tcp_response). It stays off
+            # until the TV has its reservation in TV_IPS
+            **{conn: {"label": conn, "moduleId": "generic-tcp-udp", "enabled": not placeholder(tv_ip(n)),
+                      "isFirstInit": False,
                       "lastUpgradeIndex": -1, "sortOrder": 5 + len(SPEAKER_PLUGS) + i, "updatePolicy": "stable",
                       "config": {"host": tv_ip(n), "port": TV_PORT, "prot": "tcp", "broadcast": False,
                                  "saveresponse": True, "convertresponse": "string"}}
@@ -3637,6 +3669,12 @@ def tests():
         e[0] == "tv5" or e == ("atem", TV_AUX[5], s.vars["atem_stream"])
         for e in s.log if e[0] in TV_CONNS or e[0] == "atem"))
     ok("every TV has its own ATEM output", len(set(TV_AUX.values())) == len(TVS))
+    hosts = {conn: c["config"].get("host", c["config"].get("prefix", "")) for conn, c in export()["instances"].items()}
+    ok("every connection whose address is a placeholder is off, and every other one is on", all(
+        export()["instances"][conn]["enabled"] == (not placeholder(h)) for conn, h in hosts.items()))
+    ok("the Wing, the Juice Goose, Companion's DMX target and the stations' docks are on VLAN 40, the Lobby", all(
+        ip.startswith("192.168.40.") for ip in (WING_IP, POWER_IP, GATEWAY_IP))
+       and all(ip.startswith("192.168.40.") for _, ip, _ in DOOR_STATIONS if ip))
     ok("every Network Dock's deck joins a surface group that exists, and the docks use the integration the file has",
        all(group in SURFACE_GROUPS for *_, group in NETWORK_DOCKS)
        and len({key for key, *_ in NETWORK_DOCKS}) == len(NETWORK_DOCKS)
@@ -3845,19 +3883,21 @@ def write_doc(count, checks):
     a("| Target | Connection | Message | Example |\n| --- | --- | --- | --- |\n"
       f"| Wing Rack | `wing`, {WING_IP} | Wing OSC through the Behringer module | `/bus/14/send/MX1/on` = 1 |\n"
       f"| ODE Mk3 | `dmx`, {ODE_IP}, Art-Net universe {ARTNET_UNIVERSE} | Channel values through the Art-Net module | `1-8,166;9-12,166;13-16,166;` and so on |\n"
-      f"| WiiM | `wiim`, https://{WIIM_IP}/ | HTTPS GET to `httpapi.asp?command=` | `MCUKeyShortClick:1` |\n"
+      f"| WiiM | `wiim`, {addr(f'https://{WIIM_IP}/')} | HTTPS GET to `httpapi.asp?command=` | `MCUKeyShortClick:1` |\n"
       f"| Rack power | `power`, {POWER_IP}, UDP {POWER_PORT} | Console commands to a Juice Goose iP-1520 through "
       f"the generic TCP/UDP module, each ended with a carriage return | `DEACTIVATE`, then `SEQUP{SEQ_SECONDS}` |\n"
-      f"| Powered speakers | {', '.join(f'`{c}`, {ip}' for c, ip in SPEAKER_PLUGS)} | On and off through the "
-      "TP-Link Kasa Smart Plug module, one connection a plug | Power On |\n"
-      f"| TVs | `tv1` to `tv{len(TVS)}`, {TV_IP.format(1)} to .8{len(TVS)}"
-      + "".join(f", except `tv{n}` at {ip}" for n, ip in TV_IPS.items())
+      f"| Powered speakers | {', '.join(f'`{c}`, {addr(ip)}' for c, ip in SPEAKER_PLUGS)} | On and off through "
+      "the TP-Link Kasa Smart Plug module, one connection a plug | Power On |\n"
+      f"| TVs | `tv1` to `tv{len(TVS)}`, "
+      + (f"{addr(TV_IP)}, VLAN 10 reservations" if not TV_IPS else ", ".join(f"`tv{n}` {tv_ip(n)}" for n, *_ in TVS))
       + f", TCP {TV_PORT} | Sony's Simple IP "
       "control through the generic TCP/UDP module: 24-byte messages, each ended with a line feed | "
       f"`{TV_POWER['power_on']}`, then `*SCINPT00000001{TV_ATEM_HDMI:08d}` for HDMI {TV_ATEM_HDMI} |\n"
-      + f"| ATEM | `atem`, {ATEM_IP}{' (a placeholder, the factory address)' if ATEM_IP_PLACEHOLDER else ''}, "
-      "4 M/E Constellation HD | An output's source through "
+      + f"| ATEM | `atem`, {ATEM_IP} on VLAN 30, 4 M/E Constellation HD | An output's source through "
       f"the Blackmagic ATEM module | Output {TV_AUX[1]} takes `$(custom:atem_stream)` |\n")
+    a("An address with an x in it isn't on the [Suncrest Production Racks & Network Reference]"
+      "(https://suncrest-production-racks-and-network-otlb.pages.grok.bot/) yet. Its connection is in the file but "
+      "turned off, until build.py has the real address. That page is the source of truth for every address.\n")
     a("Key addresses read page/row/column from 0, the same form Companion uses. Rows and columns start at the top left.\n")
     a("On the Stream Deck +, rows 0 and 1 are the keys, row 2 is the touch strip, and row 3 is the dials.\n")
     a("## How it looks\n")
@@ -3974,7 +4014,7 @@ def write_doc(count, checks):
     a("| TV | Default | Connection | ATEM output | Its rows in the Library |\n| --- | --- | --- | --- | --- |")
     for tn, name, _, default in TVS:
         pg, row = tv_rows(tn)
-        a(f"| {name} | {default} | `tv{tn}`, {tv_ip(tn)} | "
+        a(f"| {name} | {default} | `tv{tn}`, {addr(tv_ip(tn))} | "
           f"{TV_AUX[tn]} | `{pg}/{row}` and `{pg}/{row + 1}` |")
     a("")
     a("Every block that changes a TV sets its variable, then runs that TV's Send block, the first on its first row. "

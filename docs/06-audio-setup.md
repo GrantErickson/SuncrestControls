@@ -34,11 +34,12 @@ Adjust the input numbers and buses to fit the band plan. Screen names below come
 
 ## Set up the playlist player
 
-1. Connect the WiiM to the AV switch and set it up in the WiiM Home app.
+1. Connect the WiiM to Lobby Pro 24 #1 and set it up in the WiiM Home app.
 2. Sign in to the streaming account.
 3. Run its RCA outputs to two Wing Rack inputs. Use a stereo DI if the unbalanced connection hums.
 4. Save each playlist to a WiiM preset. Presets 1 to 7 match the playlist keys: Morning, Everyday, Evening, Seasonal, Calm, Pop and Upbeat. Name them for how people use them, such as Morning or Christmas.
-5. Test a preset from a browser: `https://192.168.50.40/httpapi.asp?command=MCUKeyShortClick:1`
+5. Give it its address on VLAN 40, TODO: the WiiM isn't on the [Page](04-network-plan.md) yet, so it has no address. Put the address in build.py's `WIIM_IP` and rebuild, or set it on the `wiim` connection and turn the connection on.
+6. Test a preset from a browser, with the WiiM's address in place of `<wiim>`: `https://<wiim>/httpapi.asp?command=MCUKeyShortClick:1`
 
 The [WiiM HTTP API](https://www.wiimhome.com/pdf/HTTP%20API%20for%20WiiM%20Products.pdf) documents this command. The device uses a self-signed certificate, so expect a browser warning.
 
@@ -55,7 +56,7 @@ No zone listens to Bluetooth by default, so a stray pairing plays nowhere.
 ## Configure the Wing Rack
 
 1. Update to current firmware and record the version in the repo.
-2. In SETUP, open NETWORK and check the IP is 192.168.0.30 and fixed, so it never changes. Companion's `wing` connection looks for it there.
+2. In SETUP, open NETWORK and set the IP to 192.168.40.31, fixed, on VLAN 40, as the [Page](04-network-plan.md) has it. It plugs into Lobby Pro 24 #1, port 2. Companion's `wing` connection looks for it there, on UDP 2223.
 3. On the ROUTING screen, assign the three input pairs to Aux 1, 2 and 3 as stereo. Name them AUD FEED, PLAYLIST and BLUETOOTH.
 4. Take Aux 1 to 3 out of Main 1. The operator's mix should not contain them.
 5. Send Aux 1 to Bus 14, Aux 2 to Bus 15 and Aux 3 to Bus 16, each at 0 dB.
@@ -84,8 +85,8 @@ The iP-1520 has three switched pods, each a duplex receptacle, and one unswitche
 
 Set up the Juice Goose:
 
-1. Connect it to the AV switch and browse to `http://juicegoose`, or 192.168.1.77 if that fails. Sign in as `admin` with the password `juicegoose`, then change both passwords.
-2. Under iP Series Management, Network, turn off DHCP and set 192.168.50.45, mask 255.255.255.0 and gateway 192.168.50.1.
+1. Connect it to Lobby Pro 24 #1, port 3, and browse to `http://juicegoose`. If that name doesn't answer, the iP Series manual has its factory address. Sign in as `admin` with the password `juicegoose`, then change both passwords.
+2. Under iP Series Management, Network, turn off DHCP and set 192.168.40.65, mask 255.255.255.0, and VLAN 40's gateway. TODO: the gateway's address isn't in the Page values used here, so take it from the Page.
 3. On the Configuration tab, enable UDP on its default port, 30333. Leave TCP off.
 4. Turn on the Power Loss Feature, so pods that were on sequence back on after an outage.
 5. Leave the Power Cycle feature off. It reboots pod 1 when a ping fails, which suits a router, not audio gear.
@@ -93,9 +94,9 @@ Set up the Juice Goose:
 
 Set up each speaker plug:
 
-1. Plug it in at the powered speaker and add it in the Kasa app on the AV Wi-Fi, which must be 2.4 GHz. Name it after the speaker.
+1. Plug it in at the powered speaker and add it in the Kasa app on Suncrest_Lobby, the VLAN 40 Wi-Fi, which must offer 2.4 GHz. Name it after the speaker.
 2. In the Kasa app's settings, turn on **Third Party Compatibility**. On firmware 1.1.1 and later, [Companion can't find the plug without it](https://github.com/bitfocus/companion-module-tplink-kasasmartplug/issues/58).
-3. Reserve its address in DHCP: 192.168.50.46 for the first plug and 192.168.50.47 for the second. The plugs can't set a static address themselves.
+3. Reserve its address in DHCP on VLAN 40. TODO: the plugs aren't on the [Page](04-network-plan.md) yet, so neither has an address, and their connections, `speaker1` and `speaker2`, come in turned off. Put the addresses in build.py's `SPEAKER_PLUGS`, or set them on the connections and turn them on. The plugs can't set a static address themselves.
 4. Make sure Companion can reach the plugs on the Wi-Fi. If the access point isolates wireless clients, allow the plugs through.
 
 Companion sends `DEACTIVATE` before each sequence, because the manual says the front rocker switch otherwise overrides remote commands. Turn Audio On sequences the pods up a second apart, then turns the speaker plugs on 2.5 seconds later, once the amplifiers are up. Turn Audio Off turns every zone off first, then the speaker plugs, then a second later sequences the pods down. Nothing switches with signal on it.

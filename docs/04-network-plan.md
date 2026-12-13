@@ -1,35 +1,68 @@
 # Network plan
 
-Everything sits on its own AV VLAN, separate from guest Wi-Fi. OSC and Art-Net have no login, so anyone who can reach this network can control the room. Companion sends Art-Net unicast to the ODE, not broadcast. These addresses are examples, except the Wing's and the Kitchen TV's, so change the subnet if it collides with the building network.
+**Source of truth: the [Suncrest Production Racks & Network Reference](https://suncrest-production-racks-and-network-otlb.pages.grok.bot/), "the Page".** It holds the racks, networks, VLANs, addresses, power sequencing, TVs and lighting for the whole building. Where this plan and the Page disagree, the Page wins. This page lists only what the lobby controls use. An address marked TODO isn't on the Page yet, so don't use it until the Page has it.
 
-| Device | Address | Connection | Power |
+OSC, sACN and Sony's Simple IP control have no login, so anyone who can reach these devices can control the room. Keep them off the guest network, and let only the rules below cross between VLANs.
+
+## The networks
+
+| VLAN | Name | Subnet | What of ours is on it |
 | --- | --- | --- | --- |
-| Gateway for the AV VLAN | 192.168.50.1 | Building network | Building network |
-| Companion host | 192.168.50.10 | Switch | UPS |
-| Wing Rack | 192.168.0.30, its real address, outside this plan's 192.168.50 | Switch | Always-on rack power |
-| ODE Mk3 | 192.168.50.31 | Switch | PoE or UPS |
-| WiiM Pro Plus | 192.168.50.40 | Switch, needs internet | Always-on rack power |
-| Rack power, Juice Goose iP-1520 | 192.168.50.45 | Switch | 20 A circuit |
-| Speaker plug 1, Kasa EP10 | 192.168.50.46, reserved in DHCP | AV Wi-Fi, 2.4 GHz | At the speaker |
-| Speaker plug 2, Kasa EP10 | 192.168.50.47, reserved in DHCP | AV Wi-Fi, 2.4 GHz | At the speaker |
-| Door 1 Network Dock | 192.168.50.51 | Cat6 to switch | PoE |
-| Door 2 Network Dock | 192.168.50.52 | Cat6 to switch | PoE |
-| Door 3 Network Dock | 192.168.50.53 | Cat6 to switch | PoE |
-| AV Wi-Fi access point | 192.168.50.60 | Switch | PoE |
-| Lighting iPad | 192.168.50.70 | AV Wi-Fi | Battery |
-| Wing app iPad | 192.168.50.71 | AV Wi-Fi | Battery |
-| TVs 1 to 7, Sony BRAVIA 3 II, in the order on the TVs page. The [TV sheet](../config/network/tvs.csv) has each one | 192.168.50.81 to .87, proposed. TV 5, the Kitchen, is at 192.168.0.60, its real address | Cat6 to switch | At each TV |
-| Production ATEM 4 M/E Constellation HD, always on | On the production network. 192.168.10.240, its factory address, is a placeholder in Companion | Routed, UDP 9910 from the Companion host only | Production rack |
+| 40 | Lobby | 192.168.40.0/24 | Companion, the stations, the WING Rack, the Juice Goose, the sACN gateway, the Lobby iPads and the rest of the lobby gear. Wi-Fi SSID Suncrest_Lobby. IGMP snooping and IGMP querier on. Static addresses .10 to .99, DHCP .100 to .250 |
+| 30 | Auditorium | 192.168.30.0/24 | The production ATEM, in the Backstage Rack |
+| 10 | Suncrest | 192.168.10.0/24 | The TVs, as DHCP reservations, so staff can cast to them |
+| 50 | Door_Access | 192.168.50.0/24 | Nothing of ours. It holds the UniFi Door Hubs (.10 and .11), the G6 Pro Entry (.12), the G3 Starter Kit Pro (.13) and the Intercom Viewer |
 
-1. Create the AV VLAN on the managed switch and give it one untagged port per device above.
-2. Make every door run a home run back to the switch. The docks use [802.3af PoE](https://www.elgato.com/explorer/products/stream-deck/how-to-set-up-stream-deck-network-dock/).
-3. Create a password-protected AV Wi-Fi network on this VLAN only. Keep it off the guest and staff networks. Give it a 2.4 GHz band for the Kasa plugs, make sure it reaches the powered speakers, and let wired devices reach its clients.
-4. Allow internet access for the WiiM, and for the Kasa plugs while they're set up in the Kasa app. Give the Companion host internet only during planned updates.
-5. Set static addresses on the devices themselves, or reserve them in DHCP. ENTTEC [advises against unicast to DHCP-assigned addresses](https://support.enttec.com/user-manuals/ode-mk3) in long-term installs.
-6. Put the switch, Companion host and ODE Mk3 on the UPS. Companion sends the lights, so all three carry them. The Juice Goose remembers which pods were on and sequences them back after an outage.
-7. Keep the Wing Rack, the WiiM and the Bluetooth receiver on power that is never switched, such as the Juice Goose's unswitched outlet. Only gear that turns off with the audio goes on its pods.
-8. Let the Companion host reach the production ATEM, and nothing else on this network. Route UDP 9910 from the Companion host to the ATEM's address. Video reaches the TVs over SDI, not this network.
-9. Let the Companion host and the Wing app iPad reach the Wing at 192.168.0.30, on UDP port 2223, and the Companion host reach the Kitchen TV at 192.168.0.60, on TCP port 20060. It's outside 192.168.50, so either put this VLAN on 192.168.0 and move the other addresses to match, or route UDP 2223 to the Wing, as for the ATEM.
-10. Set up a new ODE on its own. It falls back to 192.168.0.10 without DHCP, which can clash with other new devices.
+192.168.50 was this plan's old "AV VLAN". It's the door access network now, and VLAN 40 replaces it. Nothing in the lobby controls may use a 192.168.50 address, and build.py checks that its file doesn't.
+
+## Addresses
+
+The switch is Lobby Pro 24 #1, a UniFi USW Pro 24 PoE in the Lobby Rack.
+
+| Device | Address | Where it plugs in | Power |
+| --- | --- | --- | --- |
+| Companion host, the Companion Mini PC | 192.168.40.10, static | Lobby Pro 24 #1, port 1 | The always-on UPS in the Lobby Rack, an APC BR1000MS |
+| Behringer WING Rack | 192.168.40.31, static. OSC on UDP 2223 | Lobby Pro 24 #1, port 2 | Juice Goose pod 1, on the Page. See [Audio power](06-audio-setup.md#audio-power) for the decision this needs |
+| Rack power, Juice Goose iP-1520 | 192.168.40.65, static. Console on UDP 30333 | Lobby Pro 24 #1, port 3 | Its own 20 A circuit |
+| Lobby sACN DMX Gateway | 192.168.40.20, static. sACN universe 20 | Lobby Pro 24 #1, port 4 | TODO: not in the Page values used here. It carries the lights, so it belongs on the UPS |
+| Door 1 station, a Stream Deck + on an Elgato Network Dock | 192.168.40.12, static, set on the dock | Lobby Pro 24 #1, port 10, a Lobby StreamDeck drop | 802.3af PoE from the switch. TODO for the Page: it lists ports 10 and 11 as plain RJ45, and should say PoE |
+| Door 2 station, the same | 192.168.40.13, static, set on the dock | Lobby Pro 24 #1, port 11, a Lobby StreamDeck drop | 802.3af PoE from the switch |
+| Door 3 station | TODO: the Page has no third drop. Keep or drop Door 3 is Grant's call | None | None |
+| Rack station, a Stream Deck + | No address | USB on the Companion host | From the host |
+| WiiM Pro Plus | TODO: not on the Page. VLAN 40 static, .10 to .99 | TODO. It needs internet | TODO |
+| Speaker plug 1, Kasa EP10 | TODO: not on the Page. A DHCP reservation on VLAN 40 | Suncrest_Lobby Wi-Fi, 2.4 GHz | At the speaker |
+| Speaker plug 2, Kasa EP10 | TODO: not on the Page. A DHCP reservation on VLAN 40 | Suncrest_Lobby Wi-Fi, 2.4 GHz | At the speaker |
+| Denon DN-200BR Bluetooth receiver | TODO: not on the Page. Companion doesn't talk to it | Rack | TODO |
+| AV Wi-Fi access point | TODO: not on the Page. The Page has the Suncrest_Lobby SSID, but not the access point that serves the speaker plugs | TODO | PoE |
+| Lighting iPad | TODO: the Page puts the Lobby iPads on Suncrest_Lobby, DHCP .100 to .250. The old plan gave it a static address | Suncrest_Lobby Wi-Fi | Battery |
+| Wing app iPad | TODO: the same | Suncrest_Lobby Wi-Fi | Battery |
+| TVs | TODO: each a DHCP reservation on VLAN 10, 192.168.10.x, not assigned yet. The [TV sheet](../config/network/tvs.csv) has each one | Each TV's own wired drop. [TVs](15-tvs.md) lists the switch ports | At each TV |
+| Production ATEM, a 4 M/E Constellation HD, always on | 192.168.30.20, VLAN 30 | Backstage Rack | Backstage Rack |
+
+The Page says the Lobby iPads control the WING Rack and the lobby lights. They and the Wing app reach the Wing on VLAN 40 directly, so they need no rule.
+
+Companion's connections whose address is a TODO are in the file but turned off, so Companion doesn't reach for a made-up address. Once the Page has the address, put it in build.py and rebuild, or set it on the connection in Companion and turn the connection on.
+
+## Rules between VLANs
+
+The UDM routes between the VLANs. Companion needs exactly two rules, and nothing else should cross from VLAN 40 to these devices:
+
+| From | To | Port | Why |
+| --- | --- | --- | --- |
+| Companion host, 192.168.40.10 | Production ATEM, 192.168.30.20 | UDP 9910 | Picks the source on each TV's ATEM output |
+| Companion host, 192.168.40.10 | Each TV's VLAN 10 reservation, 192.168.10.x, TODO | TCP 20060 | Sony's Simple IP control: each TV's power and input |
+
+Video reaches the TVs over SDI, not the network. The WING Rack, the Juice Goose and the sACN gateway are on VLAN 40 with Companion, so they need no rule.
+
+## Steps
+
+1. Set up VLAN 40 as the Page has it: Suncrest_Lobby on it, IGMP snooping and the IGMP querier on, static .10 to .99 and DHCP .100 to .250. Plug each device into the Lobby Pro 24 #1 port in the table.
+2. Set the static addresses on the devices themselves: Companion, the WING Rack, the Juice Goose, the sACN gateway and the two Network Docks. Reserve addresses in DHCP for devices that can't set one, such as the Kasa plugs.
+3. Give ports 10 and 11 802.3af PoE, which the [Network Docks need](https://www.elgato.com/explorer/products/stream-deck/how-to-set-up-stream-deck-network-dock/). Each dock sits at its deck, with no adapter in the closet.
+4. On Suncrest_Lobby, keep a 2.4 GHz band for the Kasa plugs, make sure it reaches the powered speakers, and let wired devices reach its clients, so Companion can reach the plugs.
+5. Add the two rules above on the UDM, and no others for these devices.
+6. Allow internet for the WiiM, and for the Kasa plugs while they're set up in the Kasa app. Give the Companion host internet only during planned updates.
+7. Keep the Companion host on the always-on UPS, as the Page has it. Companion sends the lights, so Lobby Pro 24 #1 and the sACN gateway carry them too. TODO: confirm with the Page that both are on the always-on UPS.
+8. Companion sends sACN unicast to the gateway at 192.168.40.20, so it doesn't depend on multicast. A lighting app may send multicast instead, and IGMP snooping keeps that off the other ports.
 
 [ENTTEC recommends wired connections where possible](https://support.enttec.com/dmx/edmx-art-net-sacn-networking/edmx-art-net-sacn-sending-over-wifi). For important events, consider a USB-C Ethernet adapter on the lighting iPad instead of Wi-Fi.

@@ -4,12 +4,14 @@ These documents plan the lobby's lighting, audio and TV controls, and give the s
 
 The design is proposed, not final, until the bench tests in [Testing](09-testing.md) pass.
 
+**Source of truth: the [Suncrest Production Racks & Network Reference](https://suncrest-production-racks-and-network-otlb.pages.grok.bot/).** It holds the racks, networks, VLANs, addresses, power sequencing, TVs and lighting for the building. Where these documents and that page disagree, that page wins, and these documents should be brought in line with it. These documents add only what the lobby controls need on top of it.
+
 | Document | What it covers | Who needs it |
 |---|---|---|
 | [Summary](01-summary.md) | Decisions made so far | Everyone |
 | [System design](02-system-design.md) | How the parts fit, and what happens when one fails | Technical team |
 | [Parts list and budget](03-parts-and-budget.md) | What to buy and what it costs | Decision makers |
-| [Network plan](04-network-plan.md) | VLAN, addresses and power | Technical team |
+| [Network plan](04-network-plan.md) | VLANs, addresses, rules between VLANs and power | Technical team |
 | [Lighting setup](05-lighting-setup.md) | ODE Mk3, the patch, the three looks and the iPad | Technical team |
 | [Audio setup](06-audio-setup.md) | Wing Rack zones, sources, mics and protection | Technical team |
 | [Companion setup](07-companion-setup.md) | Install, import, surfaces, iPad Mode and schedule | Technical team |

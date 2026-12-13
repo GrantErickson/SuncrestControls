@@ -145071,6 +145071,34 @@
    },
    "sortOrder": 0,
    "collectionId": null
+  },
+  "dock-door1": {
+   "id": "dock-door1",
+   "type": "plugin",
+   "enabled": true,
+   "displayName": "Door 1 Network Dock",
+   "moduleId": "elgato-stream-deck",
+   "instanceId": "elgato",
+   "config": {
+    "address": "192.168.40.12",
+    "port": 5343
+   },
+   "sortOrder": 1,
+   "collectionId": null
+  },
+  "dock-door2": {
+   "id": "dock-door2",
+   "type": "plugin",
+   "enabled": true,
+   "displayName": "Door 2 Network Dock",
+   "moduleId": "elgato-stream-deck",
+   "instanceId": "elgato",
+   "config": {
+    "address": "192.168.40.13",
+    "port": 5343
+   },
+   "sortOrder": 2,
+   "collectionId": null
   }
  },
  "surfaceInstances": {
@@ -145095,7 +145123,7 @@
    "sortOrder": 0,
    "updatePolicy": "stable",
    "config": {
-    "host": "192.168.0.30",
+    "host": "192.168.40.31",
     "model": "rack",
     "fadeUpdateRate": 50,
     "statusPollUpdateRate": 3000,
@@ -145130,13 +145158,13 @@
   "wiim": {
    "label": "wiim",
    "moduleId": "generic-http",
-   "enabled": true,
+   "enabled": false,
    "isFirstInit": false,
    "lastUpgradeIndex": 3,
    "sortOrder": 2,
    "updatePolicy": "stable",
    "config": {
-    "prefix": "https://192.168.50.40/",
+    "prefix": "https://192.168.40.x/",
     "proxyAddress": "",
     "authType": "none",
     "authUser": "",
@@ -145154,7 +145182,7 @@
    "sortOrder": 3,
    "updatePolicy": "stable",
    "config": {
-    "host": "192.168.50.45",
+    "host": "192.168.40.65",
     "port": 30333,
     "prot": "udp",
     "broadcast": false,
@@ -145165,13 +145193,13 @@
   "speaker1": {
    "label": "speaker1",
    "moduleId": "tplink-kasasmartplug",
-   "enabled": true,
+   "enabled": false,
    "isFirstInit": false,
    "lastUpgradeIndex": 2,
    "sortOrder": 4,
    "updatePolicy": "stable",
    "config": {
-    "host": "192.168.50.46",
+    "host": "192.168.40.x",
     "scan": false,
     "polling": true
    }
@@ -145179,13 +145207,13 @@
   "speaker2": {
    "label": "speaker2",
    "moduleId": "tplink-kasasmartplug",
-   "enabled": true,
+   "enabled": false,
    "isFirstInit": false,
    "lastUpgradeIndex": 2,
    "sortOrder": 5,
    "updatePolicy": "stable",
    "config": {
-    "host": "192.168.50.47",
+    "host": "192.168.40.x",
     "scan": false,
     "polling": true
    }
@@ -145200,7 +145228,7 @@
    "updatePolicy": "stable",
    "config": {
     "bonjourHost": null,
-    "host": "192.168.10.240",
+    "host": "192.168.30.20",
     "modelID": 20,
     "presets": 0,
     "fadeFps": 10,
@@ -145211,13 +145239,13 @@
   "tv1": {
    "label": "tv1",
    "moduleId": "generic-tcp-udp",
-   "enabled": true,
+   "enabled": false,
    "isFirstInit": false,
    "lastUpgradeIndex": -1,
    "sortOrder": 7,
    "updatePolicy": "stable",
    "config": {
-    "host": "192.168.50.81",
+    "host": "192.168.10.x",
     "port": 20060,
     "prot": "tcp",
     "broadcast": false,
@@ -145228,13 +145256,13 @@
   "tv2": {
    "label": "tv2",
    "moduleId": "generic-tcp-udp",
-   "enabled": true,
+   "enabled": false,
    "isFirstInit": false,
    "lastUpgradeIndex": -1,
    "sortOrder": 8,
    "updatePolicy": "stable",
    "config": {
-    "host": "192.168.50.82",
+    "host": "192.168.10.x",
     "port": 20060,
     "prot": "tcp",
     "broadcast": false,
@@ -145245,13 +145273,13 @@
   "tv3": {
    "label": "tv3",
    "moduleId": "generic-tcp-udp",
-   "enabled": true,
+   "enabled": false,
    "isFirstInit": false,
    "lastUpgradeIndex": -1,
    "sortOrder": 9,
    "updatePolicy": "stable",
    "config": {
-    "host": "192.168.50.83",
+    "host": "192.168.10.x",
     "port": 20060,
     "prot": "tcp",
     "broadcast": false,
@@ -145262,13 +145290,13 @@
   "tv4": {
    "label": "tv4",
    "moduleId": "generic-tcp-udp",
-   "enabled": true,
+   "enabled": false,
    "isFirstInit": false,
    "lastUpgradeIndex": -1,
    "sortOrder": 10,
    "updatePolicy": "stable",
    "config": {
-    "host": "192.168.50.84",
+    "host": "192.168.10.x",
     "port": 20060,
     "prot": "tcp",
     "broadcast": false,
@@ -145279,13 +145307,13 @@
   "tv5": {
    "label": "tv5",
    "moduleId": "generic-tcp-udp",
-   "enabled": true,
+   "enabled": false,
    "isFirstInit": false,
    "lastUpgradeIndex": -1,
    "sortOrder": 11,
    "updatePolicy": "stable",
    "config": {
-    "host": "192.168.0.60",
+    "host": "192.168.10.x",
     "port": 20060,
     "prot": "tcp",
     "broadcast": false,
@@ -145296,13 +145324,13 @@
   "tv6": {
    "label": "tv6",
    "moduleId": "generic-tcp-udp",
-   "enabled": true,
+   "enabled": false,
    "isFirstInit": false,
    "lastUpgradeIndex": -1,
    "sortOrder": 12,
    "updatePolicy": "stable",
    "config": {
-    "host": "192.168.50.86",
+    "host": "192.168.10.x",
     "port": 20060,
     "prot": "tcp",
     "broadcast": false,
@@ -145313,13 +145341,13 @@
   "tv7": {
    "label": "tv7",
    "moduleId": "generic-tcp-udp",
-   "enabled": true,
+   "enabled": false,
    "isFirstInit": false,
    "lastUpgradeIndex": -1,
    "sortOrder": 13,
    "updatePolicy": "stable",
    "config": {
-    "host": "192.168.50.87",
+    "host": "192.168.10.x",
     "port": 20060,
     "prot": "tcp",
     "broadcast": false,

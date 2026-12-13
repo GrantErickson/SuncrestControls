@@ -2,6 +2,8 @@
 
 Every door station is a Stream Deck +, the same as the rack, with the same pages. Start with a sensible height and each door [locked out of the pages it doesn't need](07-companion-setup.md#lock-a-door-out-of-pages), and add a PIN lockout or covers only if real use shows a need. Both starting steps are free, and a door's pages can be changed later without touching the wall.
 
+The [Page](04-network-plan.md) has two door stations: two Lobby StreamDeck drops on Lobby Pro 24 #1, port 10 for Door 1 at 192.168.40.12 and port 11 for Door 2 at 192.168.40.13, on VLAN 40. Each deck sits on an Elgato Network Dock at the deck, powered by the drop, with no adapter in the closet. The docks need [802.3af PoE](https://www.elgato.com/explorer/products/stream-deck/how-to-set-up-stream-deck-network-dock/), but the Page lists ports 10 and 11 as plain RJ45, so its label should say PoE. The old plan had a third door. The Page has no drop for it, so whether to drop Door 3 is waiting on Grant, and its surface group stays in the file until then.
+
 | Protection | Stops | Cost | Downside |
 | --- | --- | --- | --- |
 | Lock each door out of pages | iPad Mode, playlists, single light areas, Bluetooth, single zones and single TVs at the doors | Free | Home stays open to anyone |
@@ -28,6 +30,6 @@ Elgato's overview doesn't list the dock's size, so measure one first. The dock [
 3. Make a laser-cut or 3D-printed plate or shelf that holds the deck, hides the USB-C cable, and leaves room to turn the dials.
 4. Use tamper-resistant screws, because a surface-mounted deck unplugs with one tug.
 5. Leave air around the dock.
-6. Label each plate with its door number, so support calls are easy.
+6. Label each plate with its door number, so support calls are easy, and set its dock's static address: 192.168.40.12 for Door 1 and 192.168.40.13 for Door 2.
 
 Dim the door decks in Companion with **Surface: Set to brightness**. You can drop brightness overnight once the schedule is running.

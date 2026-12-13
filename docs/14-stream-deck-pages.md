@@ -4,7 +4,7 @@ This is every Stream Deck page, key by key, with what runs behind each one. It i
 
 Import [lobby.companionconfig](../config/stream-deck/lobby.companionconfig) into Companion instead of building these by hand. [Companion setup](07-companion-setup.md) has the steps.
 
-**Status:** The file has 404 buttons and has not yet been imported into a real Companion. Its format, every action and every button element were checked against the Companion 5.1.3 and module source, every expression in it was parsed and run, and its logic passed 274 simulated checks. [Bench test 13](09-testing.md) is the real proof.
+**Status:** The file has 404 buttons and has not yet been imported into a real Companion. Its format, every action and every button element were checked against the Companion 5.1.3 and module source, every expression in it was parsed and run, and its logic passed 276 simulated checks. [Bench test 13](09-testing.md) is the real proof.
 
 ## How a press reaches the hardware
 
@@ -12,13 +12,15 @@ Real keys don't talk to hardware directly. Each one runs a block on a Library pa
 
 | Target | Connection | Message | Example |
 | --- | --- | --- | --- |
-| Wing Rack | `wing`, 192.168.0.30 | Wing OSC through the Behringer module | `/bus/14/send/MX1/on` = 1 |
+| Wing Rack | `wing`, 192.168.40.31 | Wing OSC through the Behringer module | `/bus/14/send/MX1/on` = 1 |
 | ODE Mk3 | `dmx`, 192.168.50.31, Art-Net universe 0 | Channel values through the Art-Net module | `1-8,166;9-12,166;13-16,166;` and so on |
-| WiiM | `wiim`, https://192.168.50.40/ | HTTPS GET to `httpapi.asp?command=` | `MCUKeyShortClick:1` |
-| Rack power | `power`, 192.168.50.45, UDP 30333 | Console commands to a Juice Goose iP-1520 through the generic TCP/UDP module, each ended with a carriage return | `DEACTIVATE`, then `SEQUP1` |
-| Powered speakers | `speaker1`, 192.168.50.46, `speaker2`, 192.168.50.47 | On and off through the TP-Link Kasa Smart Plug module, one connection a plug | Power On |
-| TVs | `tv1` to `tv7`, 192.168.50.81 to .87, except `tv5` at 192.168.0.60, TCP 20060 | Sony's Simple IP control through the generic TCP/UDP module: 24-byte messages, each ended with a line feed | `*SCPOWR0000000000000001`, then `*SCINPT0000000100000001` for HDMI 1 |
-| ATEM | `atem`, 192.168.10.240 (a placeholder, the factory address), 4 M/E Constellation HD | An output's source through the Blackmagic ATEM module | Output 18 takes `$(custom:atem_stream)` |
+| WiiM | `wiim`, https://192.168.40.x/ (TODO, off) | HTTPS GET to `httpapi.asp?command=` | `MCUKeyShortClick:1` |
+| Rack power | `power`, 192.168.40.65, UDP 30333 | Console commands to a Juice Goose iP-1520 through the generic TCP/UDP module, each ended with a carriage return | `DEACTIVATE`, then `SEQUP1` |
+| Powered speakers | `speaker1`, 192.168.40.x (TODO, off), `speaker2`, 192.168.40.x (TODO, off) | On and off through the TP-Link Kasa Smart Plug module, one connection a plug | Power On |
+| TVs | `tv1` to `tv7`, 192.168.10.x (TODO, off), VLAN 10 reservations, TCP 20060 | Sony's Simple IP control through the generic TCP/UDP module: 24-byte messages, each ended with a line feed | `*SCPOWR0000000000000001`, then `*SCINPT0000000100000001` for HDMI 1 |
+| ATEM | `atem`, 192.168.30.20 on VLAN 30, 4 M/E Constellation HD | An output's source through the Blackmagic ATEM module | Output 18 takes `$(custom:atem_stream)` |
+
+An address with an x in it isn't on the [Suncrest Production Racks & Network Reference](https://suncrest-production-racks-and-network-otlb.pages.grok.bot/) yet. Its connection is in the file but turned off, until build.py has the real address. That page is the source of truth for every address.
 
 Key addresses read page/row/column from 0, the same form Companion uses. Rows and columns start at the top left.
 
@@ -268,13 +270,13 @@ Each of the 7 TVs keeps its state in one variable, `tv1_src` to `tv7_src`: what 
 
 | TV | Default | Connection | ATEM output | Its rows in the Library |
 | --- | --- | --- | --- | --- |
-| Main Lobby | Announcements | `tv1`, 192.168.50.81 | 18 | `25/0` and `25/1` |
-| Right Lobby | Announcements | `tv2`, 192.168.50.82 | 19 | `25/2` and `25/3` |
-| Cafe | Announcements | `tv3`, 192.168.50.83 | 20 | `26/0` and `26/1` |
-| Entry Hall | Announcements | `tv4`, 192.168.50.84 | 21 | `26/2` and `26/3` |
-| Kitchen | Stream | `tv5`, 192.168.0.60 | 22 | `27/0` and `27/1` |
-| Meeting Room | Announcements | `tv6`, 192.168.50.86 | 23 | `27/2` and `27/3` |
-| Back Stage | Stream | `tv7`, 192.168.50.87 | 24 | `28/0` and `28/1` |
+| Main Lobby | Announcements | `tv1`, 192.168.10.x (TODO, off) | 18 | `25/0` and `25/1` |
+| Right Lobby | Announcements | `tv2`, 192.168.10.x (TODO, off) | 19 | `25/2` and `25/3` |
+| Cafe | Announcements | `tv3`, 192.168.10.x (TODO, off) | 20 | `26/0` and `26/1` |
+| Entry Hall | Announcements | `tv4`, 192.168.10.x (TODO, off) | 21 | `26/2` and `26/3` |
+| Kitchen | Stream | `tv5`, 192.168.10.x (TODO, off) | 22 | `27/0` and `27/1` |
+| Meeting Room | Announcements | `tv6`, 192.168.10.x (TODO, off) | 23 | `27/2` and `27/3` |
+| Back Stage | Stream | `tv7`, 192.168.10.x (TODO, off) | 24 | `28/0` and `28/1` |
 
 Every block that changes a TV sets its variable, then runs that TV's Send block, the first on its first row. The second row has a Show block for each thing it can show. Only the Send blocks talk to the TVs and the ATEM. Off turns the TV off. Anything else turns it on, and then:
 

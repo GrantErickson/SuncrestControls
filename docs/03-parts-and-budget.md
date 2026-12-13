@@ -20,6 +20,8 @@ The [Juice Goose iP-1520](https://goknight.com/juice-goose-ip-1520-web-based-pow
 
 On 2026-11-21 the Juice Goose replaced the Furman CN-1800S sequencer, about $725, and the Shelly Pro 1 relay that switched it, $70. Companion now sends it commands directly.
 
+The counts above still assume three doors. The [Page](04-network-plan.md) has only two door drops, so if Grant drops Door 3, take one Stream Deck + and one dock off: three decks and two docks, about $263 less. The Page also names the switch, Lobby Pro 24 #1, a UniFi USW Pro 24 PoE, and the UPS, an APC BR1000MS. TODO: confirm whether they're bought with the building network and should leave this list.
+
 Plan on one spare Stream Deck + and one spare dock once the design is proven. They are the parts most exposed to the public, and because every station uses the same deck, one spare covers them all.
 
 The ENTTEC S-Play Mini ($380) left the list on 2026-11-15. It can't dim live, which the rack's light dials need, so Companion sends the lights instead.

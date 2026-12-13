@@ -8,33 +8,33 @@ Companion holds the button layouts, the logic and the lights. Every page, artwor
 
 1. Install Debian or Ubuntu Server on the mini PC.
 2. In the BIOS, set the PC to power on after AC power returns.
-3. Set its static address to 192.168.50.10.
+3. Set its static address to 192.168.40.10, on VLAN 40. It plugs into Lobby Pro 24 #1, port 1, and runs from the always-on UPS in the Lobby Rack. [Network plan](04-network-plan.md) has the rest.
 4. As root, run the [official headless install script](https://github.com/bitfocus/companion-pi): `curl https://raw.githubusercontent.com/bitfocus/companion-pi/main/install.sh | bash`
 5. Run `sudo companion-update` and choose the current stable release. That was v5.1.3 on 2026-11-15.
-6. Browse to `http://192.168.50.10:8000`.
-7. Turn on the [Admin UI Password](https://github.com/bitfocus/companion/blob/main/docs/user-guide/3_config/settings.md). It only stops casual browsing, which is why the VLAN matters.
+6. Browse to `http://192.168.40.10:8000`.
+7. Turn on the [Admin UI Password](https://github.com/bitfocus/companion/blob/main/docs/user-guide/3_config/settings.md). It only stops casual browsing, which is why keeping VLAN 40 off the guest network matters.
 8. On the Protocols page, turn off remote protocols you aren't using.
 
 ## Import the configuration
 
 1. Open [Import/Export](https://github.com/bitfocus/companion/blob/main/docs/user-guide/3_config/import-export.md) and choose [lobby.companionconfig](../config/stream-deck/lobby.companionconfig).
 2. On the **Full Import** tab, leave every available category selected, including the **Image Library** and all three under **Surfaces**, and choose **Full Reset & Import**. It replaces everything in Companion with the file, so do the same each time you load a rebuilt file. See [Loading a rebuilt file](#loading-a-rebuilt-file).
-3. Open Connections and confirm the fourteen below. Companion uses the newest installed version of each module, so if one reports a missing module, install it from the Modules page.
+3. Open Connections and confirm the fourteen below. Companion uses the newest installed version of each module, so if one reports a missing module, install it from the Modules page. A connection whose address isn't on the [Page](04-network-plan.md) yet comes in turned off: see the table.
 4. Run [bench test 13](09-testing.md).
 
 | Connection | Module | Settings in the file |
 | --- | --- | --- |
-| `wing` | [behringer-wing](https://github.com/bitfocus/companion-module-behringer-wing), a stable release, 2.2 or 2.3 | Desk IP 192.168.0.30, desk type Wing Rack |
+| `wing` | [behringer-wing](https://github.com/bitfocus/companion-module-behringer-wing), a stable release, 2.2 or 2.3 | Desk IP 192.168.40.31, desk type Wing Rack |
 | `dmx` | [generic-artnet](https://github.com/bitfocus/companion-module-generic-artnet) | Receiver 192.168.50.31, the ODE, universe 0 |
-| `wiim` | [generic-http](https://github.com/bitfocus/companion-module-generic-http) | Base URL `https://192.168.50.40/`, unauthorized certificates accepted |
-| `power` | [generic-tcp-udp](https://github.com/bitfocus/companion-module-generic-tcp-udp) | UDP to 192.168.50.45, port 30333, the Juice Goose iP-1520 that sequences the rack's switched outlets |
-| `speaker1`, `speaker2` | [tplink-kasasmartplug](https://github.com/bitfocus/companion-module-tplink-kasasmartplug) | Plug IP 192.168.50.46 and 192.168.50.47, network scan off, polling on. The Kasa plugs on the powered speakers |
-| `atem` | [bmd-atem](https://github.com/bitfocus/companion-module-bmd-atem) | Placeholder address 192.168.10.240, the ATEM's factory address, model 4 M/E Constellation HD. The production ATEM, which feeds each TV from its own output |
-| `tv1` to `tv7` | [generic-tcp-udp](https://github.com/bitfocus/companion-module-generic-tcp-udp) | TCP to 192.168.50.81 to .87, but `tv5`, the Kitchen, at 192.168.0.60, port 20060, Sony's Simple IP control. The Sony BRAVIA 3 II TVs |
+| `wiim` | [generic-http](https://github.com/bitfocus/companion-module-generic-http) | Base URL `https://192.168.40.x/`, unauthorized certificates accepted. **Off**: TODO, the WiiM isn't on the Page yet |
+| `power` | [generic-tcp-udp](https://github.com/bitfocus/companion-module-generic-tcp-udp) | UDP to 192.168.40.65, port 30333, the Juice Goose iP-1520 that sequences the rack's switched outlets |
+| `speaker1`, `speaker2` | [tplink-kasasmartplug](https://github.com/bitfocus/companion-module-tplink-kasasmartplug) | Plug IP 192.168.40.x for both, network scan off, polling on. The Kasa plugs on the powered speakers. **Off**: TODO, the plugs aren't on the Page yet |
+| `atem` | [bmd-atem](https://github.com/bitfocus/companion-module-bmd-atem) | 192.168.30.20 on VLAN 30, model 4 M/E Constellation HD. The production ATEM, which feeds each TV from its own output. Needs the UDM rule from 192.168.40.10 on UDP 9910 |
+| `tv1` to `tv7` | [generic-tcp-udp](https://github.com/bitfocus/companion-module-generic-tcp-udp) | TCP to 192.168.10.x, port 20060, Sony's Simple IP control. **Off**: TODO, each TV's VLAN 10 reservation isn't assigned yet. Needs the UDM rule from 192.168.40.10 on TCP 20060 |
 
 The Wing module's stable releases can't take expressions in their options, so every dial sets its fader from a variable instead: the level box's **Use Variables** is ticked, with a variable such as `$(custom:mic_level)`. Leave it that way. Version 2.4 converts these by itself when it's installed.
 
-The WiiM uses a self-signed certificate, which is why the file accepts it. The file holds pages, variables, triggers, connections, 173 artwork images, the Elgato Stream Deck surface integration, and four surface groups. It doesn't hold the decks themselves or passwords, so add those next. Replace the ATEM's placeholder address in `atem` once the real one is known. The TVs need no key. [TVs](15-tvs.md#setting-up-each-bravia-3-ii) has the settings on each TV, and the [TV sheet](../config/network/tvs.csv) lists them.
+The WiiM uses a self-signed certificate, which is why the file accepts it. The file holds pages, variables, triggers, connections, 173 artwork images, the Elgato Stream Deck surface integration, and four surface groups. It doesn't hold the decks themselves or passwords, so add those next. The TVs need no key. [TVs](15-tvs.md#setting-up-each-bravia-3-ii) has the settings on each TV, and the [TV sheet](../config/network/tvs.csv) lists them.
 
 Companion 5 drives USB Stream Decks through a surface integration. A full reset replaces the integrations with the ones in the file, which is why the file carries the Elgato one. An import that resets surfaces from a file without it leaves every Stream Deck showing Offline.
 
@@ -42,17 +42,21 @@ The artwork lives in Companion's image library, and each key refers to it by nam
 
 ## Add the surfaces
 
-Every station is a Stream Deck +, and they all share the same pages. The file includes a surface group for each deck, with its startup page and page permissions already set. Each door has its own group, because the decks in a group always show the same page. The groups import empty, because Companion knows decks by serial number, so you add each deck from its own settings.
+Every station is a Stream Deck +, and they all share the same pages. The Page has three: the rack deck on USB at the Companion host, and two Lobby StreamDeck drops on Lobby Pro 24 #1 ports 10 and 11, each a deck on an Elgato Network Dock at the deck itself, with no adapter in the closet. The file includes a surface group for each deck, with its startup page and page permissions already set. Each door has its own group, because the decks in a group always show the same page. Companion knows decks by serial number, so a deck joins its group only once you add it, or once its serial is in build.py.
 
-| Group | Starts on | Can use |
-| --- | --- | --- |
-| Rack | Page 1, Home | Pages 1 to 6, every page |
-| Door 1, Door 2, Door 3 | Page 1, Home | Pages 1 to 6, until you lock a door out of some |
+| Group | Station | Starts on | Can use |
+| --- | --- | --- | --- |
+| Rack | USB on the Companion host | Page 1, Home | Every deck page |
+| Door 1 | Network Dock at 192.168.40.12, Lobby Pro 24 #1 port 10 | Page 1, Home | Every deck page, until you lock it out of some |
+| Door 2 | Network Dock at 192.168.40.13, Lobby Pro 24 #1 port 11 | Page 1, Home | Every deck page, until you lock it out of some |
+| Door 3 | TODO: the Page has no third drop. The group stays until Grant decides whether to drop Door 3 | Page 1, Home | Every deck page |
+
+The file also carries a remote surface connection to each door's dock, at its address above, so a full reset import brings them back. Their decks' serials go into `NETWORK_DOCKS` in build.py once they're up, and then each deck lands in its group by itself.
 
 1. Plug the rack Stream Deck + into the Companion host by USB. The install script handles Linux USB permissions.
-2. Power each door dock over PoE, then give it its static address on the dock itself.
-3. In Companion, open [Surfaces, then Remote Surfaces](https://github.com/bitfocus/companion/blob/main/docs/user-guide/3_config/surfaces.md). Each dock appears in the **Discover Surfaces** panel with its address. Click **Add Connection** beside it. If a dock isn't discovered, use **Add Remote Surface Connection**, choose **elgato**, and type its address. A dock has no row on the Surfaces page until it has a connection. [Elgato's guide](https://www.elgato.com/explorer/products/stream-deck/how-to-set-up-stream-deck-network-dock/) covers the dock itself.
-4. In the Configured Surfaces list, click each deck and set **Surface Group** to its group. The rack goes in Rack, and each door in its own Door group.
+2. Power each door dock from its switch port, which must give 802.3af PoE, then set its static address on the dock itself: 192.168.40.12 for Door 1 and 192.168.40.13 for Door 2.
+3. In Companion, open [Surfaces, then Remote Surfaces](https://github.com/bitfocus/companion/blob/main/docs/user-guide/3_config/surfaces.md). The file already has a connection to each door's dock. If one isn't listed, click **Add Connection** beside it in the **Discover Surfaces** panel, or use **Add Remote Surface Connection**, choose **elgato**, and type its address. A dock has no row on the Surfaces page until it has a connection. [Elgato's guide](https://www.elgato.com/explorer/products/stream-deck/how-to-set-up-stream-deck-network-dock/) covers the dock itself.
+4. In the Configured Surfaces list, click each deck and set **Surface Group** to its group. The rack goes in Rack, and each door in its own Door group. Then put each door deck's serial in `NETWORK_DOCKS` in build.py, so the next import keeps it.
 5. On each Stream Deck +, turn off page turning by swiping the touch strip, so a stray swipe can't move a volunteer to another page.
 
 Groups also make a spare easy to swap in: put the new deck in the old one's group, and nothing else changes. Because every station is the same deck, one spare covers them all.

@@ -1,6 +1,20 @@
 # Open items
 
-The church's broader music license settles the licensing question, so these remaining items are checks and small decisions.
+The church's broader music license settles the licensing question, so these remaining items are checks and small decisions. The [Suncrest Production Racks & Network Reference](https://suncrest-production-racks-and-network-otlb.pages.grok.bot/) is the source of truth for addresses, racks, power, TVs and lighting, so an item it answers is closed here.
+
+## From the reconcile with the Page, 2026-12-12
+
+- [ ] Add the two UDM rules from the Companion host, 192.168.40.10: to the ATEM at 192.168.30.20 on UDP 9910, and to each TV's VLAN 10 reservation on TCP 20060. See [Network plan](04-network-plan.md#rules-between-vlans)
+- [ ] Get these onto the Page, then into build.py, since they have no address yet and their connections come in turned off: the WiiM Pro Plus (was .50.40), the two Kasa EP10 plugs (were .50.46 and .47), the Denon DN-200BR Bluetooth receiver, the AV Wi-Fi access point, and the lighting and Wing app iPads (were .50.70 and .71)
+- [ ] The Page puts the Lobby iPads on Suncrest_Lobby with DHCP .100 to .250, while the old plan gave them static addresses. Decide whether either needs a reservation
+- [ ] Decide whether to drop Door 3. The Page has two Lobby StreamDeck drops, ports 10 and 11 (192.168.40.12 and .13). Door 3's surface group stays until then, and the parts list still counts three doors
+- [ ] Ask for ports 10 and 11 to be labeled PoE on the Page. The Network Docks need 802.3af PoE, and the Page lists them as plain RJ45
+- [ ] Take VLAN 40's gateway address from the Page for the Juice Goose's network settings
+- [ ] Confirm on the Page that Lobby Pro 24 #1 and the Lobby sACN DMX Gateway are on the always-on UPS, since they carry the lights with Companion
+- [ ] Put each door deck's serial in `NETWORK_DOCKS` in build.py once it's up, so a full reset import puts it back in its group
+
+## Earlier items
+
 
 - [ ] Choose the playlist source, SharePoint folders or Spotify, and record the church's music license in the brief
 - [ ] Choose two or three door stations
@@ -22,8 +36,8 @@ The church's broader music license settles the licensing question, so these rema
 - [ ] Finish trying the Kitchen TV, a BRAVIA 3 II at 192.168.0.60, before ordering the rest: it answers Simple IP control and took HDMI 1, so check Remote start turns it on from standby and that it takes HDMI 2. See [TVs](15-tvs.md#setting-up-each-bravia-3-ii)
 - [ ] Decide whether a deck key should try to start the Kitchen TV's USB slideshow. If so, work through [What to try, in order](16-sony-usb-control.md#what-to-try-in-order), starting with whether Simple IP control takes remote keys. If not, choose a player on HDMI 2 or slides through the ATEM
 - [ ] Fill in the [TV sheet](../config/network/tvs.csv) as the TVs go up: location, size, serial, MAC address and firmware
-- [ ] Decide how Companion and the Wing app iPad reach the Wing at 192.168.0.30, and Companion the Kitchen TV at 192.168.0.60, outside the planned 192.168.50 network: move the AV VLAN to 192.168.0, or route UDP 2223 to the Wing and TCP 20060 to the TV. See [Network plan](04-network-plan.md)
-- [ ] Get the ATEM's real address and route UDP 9910 to it from the Companion host, then replace the placeholder, 192.168.10.240, in the `atem` connection
+- [x] How Companion and the Wing app iPad reach the Wing and the Kitchen TV outside 192.168.50. Closed by the Page: the WING Rack is at 192.168.40.31 on VLAN 40 with Companion and the iPads, so it needs no route, and the TVs are VLAN 10 reservations that Companion reaches through a UDM rule on TCP 20060
+- [x] The ATEM's real address. Closed by the Page: 192.168.30.20 on VLAN 30, now in the `atem` connection. The UDM rule to it is in the list above
 - [ ] Choose the ATEM source for the SDI key, now Black, and whether to give the key a friendlier name
 - [ ] Count the ATEM's control connections with production, since Companion adds one
 - [ ] Confirm what each TV shows when it comes on. The proposal: the stream in the Kitchen and Back Stage, announcements everywhere else
