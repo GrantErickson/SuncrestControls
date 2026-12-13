@@ -201,6 +201,9 @@ AUDIO_DIALS = ("vol", "bt", "zone", "mic")
 FADE_MS, QUICK_MS = 2000, 150
 DMX_START_MS = 1500  # how long the dmx connection gets to start once it's turned on, before Companion sends a look
 IPAD_HOLD_MS = 1000
+HOME_AFTER_S = 60  # Grant, 2026-12-13: a station goes back to Home by itself. A starting value: once no key or dial
+                   # has been touched on any station for this long, a station on another page goes back to Home
+HOME_CHECK_S = 10  # how often the Return to Home trigger checks, so a station goes home 60 to 70 s after the last touch
 SAVE_HOLD_MS = 3000
 CLOSE_HOLD_MS = 1500
 SAVED_MS = 2000
@@ -343,6 +346,11 @@ def dmx_output(on):
 def take_back_lights():
     """Leaves iPad Mode: Companion's sACN stream starts again, overriding the iPad's, and the look fades in."""
     return [setvar("light_mode", "deck"), dmx_output(True), wait(DMX_START_MS), press(APPLY_FADE)]
+
+
+def group_page_var(gid):
+    """The internal variable that holds a surface group's page, as Companion names it."""
+    return f"surface_group_{gid.split(':', 1)[1]}_page"
 
 
 def setpage(n):
@@ -1552,6 +1560,16 @@ def build_triggers():
             does=f"Every second: once the Wing has had {WING_BOOT_S} seconds since Turn Audio On turned on pod 1, marks "
                  "the amplifiers coming on and runs Power Ready. Turn Audio On pressed again while the Wing boots "
                  "doesn't restart the count, and Turn Audio Off stops it")
+    trigger("key_pressed", "Key pressed", 6, True, "button_press", {}, [setexpr("last_press", "unixNow()")],
+            does="On any key press or dial push, on any station, notes the time in `last_press`, for Return to Home. "
+                 "A dial's turns note theirs in `turn_ms`")
+    idle = f"unixNow() - max($(custom:last_press), $(custom:turn_ms)) >= {HOME_AFTER_S * 1000}"
+    trigger("return_home", "Return to Home", 7, True, "interval", {"seconds": HOME_CHECK_S},
+            [when(f"$(internal:{group_page_var(gid)}) != 1 && {idle}", [action("internal", "set_page", surfaceId=gid,
+                                                                                page=1)])
+             for gid in SURFACE_GROUPS],
+            does=f"Every {HOME_CHECK_S} seconds: once no key or dial has been touched on any station for "
+                 f"{HOME_AFTER_S} seconds, sends each station that's on another page back to Home")
 
 
 LEVEL_NAMES ={"linear": "linear lights", **{slug(name): name for _, name, *_ in LIGHT_AREAS}}
@@ -1580,6 +1598,7 @@ VARIABLES = {  # name: (description, default)
     "audio_power": ("1 while the audio system is on, 0 while it is off, 2 while the Wing boots and 3 while the "
                     "amplifiers come on", "0"),
     "audio_on_ms": ("When Turn Audio On last turned on pod 1, from unixNow(), in ms", "0"),
+    "last_press": ("When a key or dial was last pressed on any station, from unixNow(), in ms", "0"),
     **{f"tv{n}_src": (f"What the {name} TV shows, or Off", "Off") for n, name, *_ in TVS},
     **{var: (f"ATEM source number the TVs get for {c}, such as 10010 for M/E 1 Program", number)
        for c, (var, number, _) in ATEM_SOURCES.items()},
@@ -2301,18 +2320,18 @@ def control(k, images):
 
 
 DECK_PAGES = [p for p, (_, kind) in PAGES.items() if kind == "deck"]
-# The stations (the Page): the rack's Stream Deck + on USB at the Companion host, and two Lobby StreamDeck drops on
-# Lobby Pro 24 #1 ports 10 and 11, each a Stream Deck + on an Elgato Network Dock at the deck, with no adapter in the
-# closet. A dock needs 802.3af PoE, though the Page lists ports 10 and 11 as plain RJ45. The old plan had three doors
-DOOR_STATIONS = [  # door number, its Network Dock's address, its Lobby Pro 24 #1 port. None where the Page has no drop
-    (1, "192.168.40.12", 10),
-    (2, "192.168.40.13", 11),
-    (3, None, None),  # TODO (Grant): the Page has no third drop. Drop Door 3? Its group stays until he says
+# The stations. Grant, 2026-12-13: one Stream Deck + station for now, at the entry door, and more later if needed.
+# Its deck sits on an Elgato Network Dock on the Page's first Lobby StreamDeck drop, Lobby Pro 24 #1 port 10, with no
+# adapter in the closet. A dock needs 802.3af PoE, though the Page lists the port as plain RJ45. The Page's second
+# drop, port 11, 192.168.40.13, is kept free for a later station. The rack's Stream Deck + is on USB at the Companion
+# host. The old plan had three doors
+DOOR_STATIONS = [  # id, name, its Network Dock's address, its Lobby Pro 24 #1 port
+    ("entry", "Entry Door", "192.168.40.12", 10),  # TODO (Grant): confirm port 10's drop is the one at the entry door
 ]
 SURFACE_GROUPS = {  # group id: (name, startup page, pages it may use). One group per deck, so each keeps its own page.
     # Every station starts with every page. Narrow a door's pages in Companion to lock it out of them
     "group:rack": ("Rack", 1, DECK_PAGES),
-    **{f"group:door{n}": (f"Door {n}", 1, DECK_PAGES) for n, *_ in DOOR_STATIONS},
+    **{f"group:{key}": (name, 1, DECK_PAGES) for key, name, *_ in DOOR_STATIONS},
 }
 # The Network Docks Companion connects to, and the group each one's deck joins. In Companion 5.1.3, resetting
 # surfaces also deletes its remote surface connections, so a full reset import used to drop every dock. The file
@@ -2322,7 +2341,7 @@ SURFACE_GROUPS = {  # group id: (name, startup page, pages it may use). One grou
 # (Companion calls it streamdeck:<serial>), and the deck lands in its door's group by itself
 NETWORK_DOCKS = [  # id, name, address, serial of the Stream Deck on it (None until known), its group
     ("bench", "Stream Deck Network Dock 03BE32", "192.168.0.138", "A5Z5A6341IF9BC", "group:rack"),
-    *[(f"door{n}", f"Door {n} Network Dock", ip, None, f"group:door{n}") for n, ip, _ in DOOR_STATIONS if ip],
+    *[(key, f"{name} Network Dock", ip, None, f"group:{key}") for key, name, ip, _ in DOOR_STATIONS],
 ]
 DOCK_PORT = 5343  # the port a Network Dock listens on for Companion
 
@@ -2819,7 +2838,9 @@ def check_refs(where, text, errors):
             errors.append(f"{where}: missing library image {name}")
         elif conn == "this" and name != "delta":
             errors.append(f"{where}: unexpected variable this:{name}")
-        elif conn not in ("custom", "wing", "image", "this"):
+        elif conn == "internal" and name not in {group_page_var(g) for g in SURFACE_GROUPS}:
+            errors.append(f"{where}: unexpected variable internal:{name}")
+        elif conn not in ("custom", "wing", "image", "this", "internal"):
             errors.append(f"{where}: unexpected variable {conn}:{name}")
 
 
@@ -2967,6 +2988,8 @@ class Sim:
             return self.clock
         if conn == "this":
             return self.this.get(name)
+        if conn == "internal":
+            return self.page  # one station: every group's page is the page in use
         return self.vars.get(name) if conn == "custom" else self.wing.get(name)
 
     def eval(self, src):
@@ -3070,6 +3093,8 @@ class Sim:
 
     def press(self, loc, held=False):
         key = KEYS[loc]
+        if key.kind != "lib":  # a key on a station: Companion's button_press event runs the Key pressed trigger
+            self.run(TRIGGERS["key_pressed"]["control"]["actions"])
         self.run(key.down)
         self.run(key.hold[1] if held else key.up)
         self.settle()
@@ -3338,10 +3363,36 @@ def tests():
     s.press("1/0/0")
     s.press("1/0/2", held=True)
     ok("saving while off does nothing", s.vars["look2_linear"] == "65")
+    # Return to Home (Grant, 2026-12-13)
+    s = Sim()
+    home = TRIGGERS["return_home"]["control"]["actions"]
+    s.press("1/1/3")
+    s.clock += HOME_AFTER_S * 1000 - 1000
+    s.run(home)
+    ok("a station left on another page stays there until it's been untouched long enough", s.page == 2)
+    s.turn("2/3/2", "right")
+    s.clock += HOME_AFTER_S * 1000 - 1000
+    s.run(home)
+    ok("turning a dial counts as a touch", s.page == 2)
+    s.clock += 1000
+    s.run(home)
+    ok(f"after {HOME_AFTER_S} s untouched, it goes back to Home", s.page == 1)
+    s.press("1/1/3")
+    s.press("2/0/1")
+    s.clock += HOME_AFTER_S * 1000 - 1000
+    s.press("5/1/0")
+    s.clock += 1000
+    s.run(home)
+    ok("a key pressed meanwhile, even a blank one, starts the count again", s.page == 5)
+    ok("Return to Home sends every station's group, and only from another page",
+       all(any(c["children"]["actions"][0]["options"]["surfaceId"]["value"] == gid for c in home)
+           for gid in SURFACE_GROUPS) and all("!= 1" in c["children"]["condition"][0]["options"]["expression"]["value"]
+                                               for c in home))
     # Stations and pages
     groups = surface_groups()
     ok("every station starts on Home with every page", all(
-        g["startup_page"] == 1 and g["allowed_pages"] == DECK_PAGES for g in groups.values()) and len(groups) == 4)
+        g["startup_page"] == 1 and g["allowed_pages"] == DECK_PAGES for g in groups.values())
+       and len(groups) == 1 + len(DOOR_STATIONS))
     ok("the pages run from Home to TVs, 1 to 7, then each installed TV's page at 7 + its number",
        DECK_PAGES == list(range(1, 8)) + [7 + n for n, *_ in TVS] and max(DECK_PAGES) < min(
            p for p, (_, kind) in PAGES.items() if kind == "library"))
@@ -3957,7 +4008,7 @@ def tests():
         export()["instances"][conn]["enabled"] == (not placeholder(h)) for conn, h in hosts.items()))
     ok("the Wing, the Juice Goose, Companion's DMX target and the stations' docks are on VLAN 40, the Lobby", all(
         ip.startswith("192.168.40.") for ip in (WING_IP, POWER_IP, GATEWAY_IP))
-       and all(ip.startswith("192.168.40.") for _, ip, _ in DOOR_STATIONS if ip))
+       and all(ip.startswith("192.168.40.") for _, _, ip, _ in DOOR_STATIONS))
     ok("every Network Dock's deck joins a surface group that exists, and the docks use the integration the file has",
        all(group in SURFACE_GROUPS for *_, group in NETWORK_DOCKS)
        and len({key for key, *_ in NETWORK_DOCKS}) == len(NETWORK_DOCKS)

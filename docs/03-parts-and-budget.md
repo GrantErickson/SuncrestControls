@@ -1,11 +1,11 @@
 # Parts list and budget
 
-The control electronics come to about $2,230 for three door stations. About $1,640 comes from retail listings and about $595 is an assumption. Check prices before ordering.
+The control electronics come to about $1,660 for one door station and the rack deck. About $1,060 comes from retail listings and about $595 is an assumption. Check prices before ordering.
 
 | Item | Qty | Each (USD) | Total (USD) | Job | Price basis |
 | --- | --- | --- | --- | --- | --- |
-| [Stream Deck +](https://www.bhphotovideo.com/c/product/1972608-REG/elgato_stream_deck_with.html/overview) | 4 | 180 | 720 | Every station: three doors and the rack, 8 keys and 4 dials each | Listed, older listings show $200 |
-| [Elgato Network Dock](https://www.thomannmusic.com/elgato_stream_deck_network_dock.htm) | 3 | 83 | 249 | Puts each door deck on PoE Cat6 | Listed |
+| [Stream Deck +](https://www.bhphotovideo.com/c/product/1972608-REG/elgato_stream_deck_with.html/overview) | 2 | 180 | 360 | Every station: the entry door and the rack, 8 keys and 4 dials each. TODO (Grant): confirm the rack keeps its deck | Listed, older listings show $200 |
+| [Elgato Network Dock](https://www.thomannmusic.com/elgato_stream_deck_network_dock.htm) | 1 | 83 | 83 | Puts the entry door's deck on PoE Cat6 | Listed |
 | [ENTTEC DIN Ethergate Mk2 PoE, 71031](https://www.enttec.com/sku/71031) | 1 | 270 | 270 | The Lobby sACN DMX Gateway: turns Companion's sACN universe 20 into DMX, and hands over to the iPad by sACN priority. Grant named it on 2026-12-13. TODO: confirm whether it's already bought | Listed by ENTTEC |
 | [WiiM Pro Plus](https://www.whathifi.com/hi-fi/music-streamers/wiim-ultra-vs-wiim-pro-plus-which-five-star-music-streamer-is-the-best-option-for-you) | 1 | 219 | 219 | Playlist player | Review price, confirm |
 | [Denon DN-200BR](https://www.markertek.com/product/dn-200br/denon-dn-200br-stereo-bluetooth-audio-receiver) | 1 | 129 | 129 | Bluetooth receiver with XLR outputs | Listed, some retailers show it discontinued |
@@ -20,7 +20,7 @@ The [Juice Goose iP-1520](https://goknight.com/juice-goose-ip-1520-web-based-pow
 
 On 2026-11-21 the Juice Goose replaced the Furman CN-1800S sequencer, about $725, and the Shelly Pro 1 relay that switched it, $70. Companion now sends it commands directly.
 
-The counts above still assume three doors. The [Page](04-network-plan.md) has only two door drops, so if Grant drops Door 3, take one Stream Deck + and one dock off: three decks and two docks, about $263 less. The Page also names the switch, Lobby Pro 24 #1, a UniFi USW Pro 24 PoE, and the UPS, an APC BR1000MS. TODO: confirm whether they're bought with the building network and should leave this list.
+Grant wants one door station for now, at the entry door, and more later if needed (2026-12-13). Each more door adds a Stream Deck + and a dock, about $263. The Page also names the switch, Lobby Pro 24 #1, a UniFi USW Pro 24 PoE, and the UPS, an APC BR1000MS. TODO: confirm whether they're bought with the building network and should leave this list.
 
 Plan on one spare Stream Deck + and one spare dock once the design is proven. They are the parts most exposed to the public, and because every station uses the same deck, one spare covers them all.
 

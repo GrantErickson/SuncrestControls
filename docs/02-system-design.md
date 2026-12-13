@@ -19,7 +19,7 @@ The TVs are on the deck too: the Page has ten, six installed first and four pre-
 | Part that fails | What people notice | How to carry on |
 | --- | --- | --- |
 | Companion host | Buttons stop responding. Lights hold or go dark, depending on bench test 4 | Lighting iPad straight to the gateway, Wing app for audio |
-| One door station | That door stops responding | Use another door |
+| The door station | The entry door stops responding | Use the rack station |
 | Lobby sACN DMX Gateway | Lighting control is lost | A spare ENTTEC DIN Ethergate Mk2 |
 | Wing Rack | All lobby audio stops | No fallback. It's on Juice Goose pod 1 and powers down with the audio; if the Juice Goose fails, its slide switch turns every outlet on |
 | WiiM | Playlist stops | Use Bluetooth or the auditorium feed |
@@ -37,7 +37,7 @@ The Wing powers down with the audio, so it isn't worn when nobody uses it (Grant
 
 A [Springtree SMD-8](https://www.springtree.net/?p=21197) master with two satellites costs about $760 and needs no network. Its master even has a [built-in console switch](https://www.springtree.net/?p=21197). It remains the fallback if the bench tests fail.
 
-The matching parts here cost about $1,110 for three doors: the Stream Deck + decks, the docks, and the gateway that turns Companion's sACN into DMX. That extra $350 or so buys changeable labels, live levels and dials at every door, audio at the doors, saved looks, and a schedule. It also keeps a single system when the audio already needs Stream Decks.
+The matching parts here cost about $530 for the one door station Grant wants now: its Stream Deck + and dock, and the gateway that turns Companion's sACN into DMX. That's less than the Springtree, and it buys changeable labels, live levels and dials at the door, audio at the door, saved looks, and a schedule. Each more door adds about $263. It also keeps a single system when the audio already needs Stream Decks.
 
 ## Why Companion runs the lights
 

@@ -42,21 +42,19 @@ The artwork lives in Companion's image library, and each key refers to it by nam
 
 ## Add the surfaces
 
-Every station is a Stream Deck +, and they all share the same pages. The Page has three: the rack deck on USB at the Companion host, and two Lobby StreamDeck drops on Lobby Pro 24 #1 ports 10 and 11, each a deck on an Elgato Network Dock at the deck itself, with no adapter in the closet. The file includes a surface group for each deck, with its startup page and page permissions already set. Each door has its own group, because the decks in a group always show the same page. Companion knows decks by serial number, so a deck joins its group only once you add it, or once its serial is in build.py.
+Every station is a Stream Deck +, and they all share the same pages. There are two for now: the rack deck on USB at the Companion host, and the entry door's deck on an Elgato Network Dock at the deck itself, on the Page's first Lobby StreamDeck drop, Lobby Pro 24 #1 port 10, with no adapter in the closet. Grant wants one door station for now, and more later if needed (2026-12-13). The Page's second drop, port 11, 192.168.40.13, is kept for a later station. The file includes a surface group for each deck, with its startup page and page permissions already set. Each door has its own group, because the decks in a group always show the same page. Companion knows decks by serial number, so a deck joins its group only once you add it, or once its serial is in build.py.
 
 | Group | Station | Starts on | Can use |
 | --- | --- | --- | --- |
 | Rack | USB on the Companion host | Page 1, Home | Every deck page |
-| Door 1 | Network Dock at 192.168.40.12, Lobby Pro 24 #1 port 10 | Page 1, Home | Every deck page, until you lock it out of some |
-| Door 2 | Network Dock at 192.168.40.13, Lobby Pro 24 #1 port 11 | Page 1, Home | Every deck page, until you lock it out of some |
-| Door 3 | TODO: the Page has no third drop. The group stays until Grant decides whether to drop Door 3 | Page 1, Home | Every deck page |
+| Entry Door | Network Dock at 192.168.40.12, Lobby Pro 24 #1 port 10. TODO: confirm with the Page that this drop is the one at the entry door | Page 1, Home | Every deck page, until you lock it out of some |
 
-The file also carries a remote surface connection to each door's dock, at its address above, so a full reset import brings them back. Their decks' serials go into `NETWORK_DOCKS` in build.py once they're up, and then each deck lands in its group by itself.
+The file also carries a remote surface connection to the entry door's dock, at its address above, so a full reset import brings it back. Its deck's serial goes into `NETWORK_DOCKS` in build.py once it's up, and then the deck lands in its group by itself. A later door gets its own line in `DOOR_STATIONS` in build.py, and with it a group and a dock connection.
 
 1. Plug the rack Stream Deck + into the Companion host by USB. The install script handles Linux USB permissions.
-2. Power each door dock from its switch port, which must give 802.3af PoE, then set its static address on the dock itself: 192.168.40.12 for Door 1 and 192.168.40.13 for Door 2.
+2. Power the entry door's dock from its switch port, which must give 802.3af PoE, then set its static address on the dock itself: 192.168.40.12.
 3. In Companion, open [Surfaces, then Remote Surfaces](https://github.com/bitfocus/companion/blob/main/docs/user-guide/3_config/surfaces.md). The file already has a connection to each door's dock. If one isn't listed, click **Add Connection** beside it in the **Discover Surfaces** panel, or use **Add Remote Surface Connection**, choose **elgato**, and type its address. A dock has no row on the Surfaces page until it has a connection. [Elgato's guide](https://www.elgato.com/explorer/products/stream-deck/how-to-set-up-stream-deck-network-dock/) covers the dock itself.
-4. In the Configured Surfaces list, click each deck and set **Surface Group** to its group. The rack goes in Rack, and each door in its own Door group. Then put each door deck's serial in `NETWORK_DOCKS` in build.py, so the next import keeps it.
+4. In the Configured Surfaces list, click each deck and set **Surface Group** to its group. The rack goes in Rack, and the entry door's deck in Entry Door. Then put the door deck's serial in `NETWORK_DOCKS` in build.py, so the next import keeps it.
 5. On each Stream Deck +, turn off page turning by swiping the touch strip, so a stray swipe can't move a volunteer to another page.
 
 Groups also make a spare easy to swap in: put the new deck in the old one's group, and nothing else changes. Because every station is the same deck, one spare covers them all.
@@ -93,7 +91,7 @@ You can try the whole file at a desk before the church hardware exists. Lights a
 
 A deck outside any group also starts on page 1, so it shows Home before you assign it.
 
-To try a door's group, set the +'s **Surface Group** to **Door 1**. It works exactly like the rack until you take pages out of that group. Set it back to **Rack** when you finish.
+To try a door's group, set the +'s **Surface Group** to **Entry Door**. It works exactly like the rack until you take pages out of that group. Set it back to **Rack** when you finish.
 
 ## Loading a rebuilt file
 
@@ -228,6 +226,8 @@ Any station that can open More can leave iPad Mode. Lock a door out of More to k
 Companion sends the lights, so a restart matters. Five seconds after Companion starts, the **Startup recovery** trigger turns the `dmx` connection on and fades the lights back to where they were. In iPad Mode it keeps the connection off instead, so the iPad keeps the lights. It also sends the audio power state to the Juice Goose and the speaker plugs again, so they agree: with the audio on, it starts it again from pod 1, so the Wing gets its boot time.
 
 The **Audio starting** trigger runs every second. While the audio is starting, it waits until the Wing has had 15 seconds since pod 1 came on, then runs Power Ready, as [Audio power](#audio-power) describes. Leave it on.
+
+The **Return to Home** trigger sends a station back to Home once nobody has touched a key or dial for 60 seconds (Grant, 2026-12-13). The **Key pressed** trigger notes the time of every key press and dial push in `last_press`, and each dial notes its turns in `turn_ms`. Every 10 seconds, Return to Home checks both, and sets any station that's on another page back to Home. The timer counts touches on every station together, which is fine with one door station; with more, a busy rack keeps an idle door on its page. Change the 60 seconds with `HOME_AFTER_S` in build.py.
 
 The **Wing refresh** trigger runs every 2 seconds. Unless an audio dial is turning, it asks the Wing for the mic's level and mute, each source fader and each zone fader. That keeps the panels following the Wing even if the Wing's own report of a change goes missing. Leave it on.
 

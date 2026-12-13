@@ -4,7 +4,7 @@ This is every Stream Deck page, key by key, with what runs behind each one. It i
 
 Import [lobby.companionconfig](../config/stream-deck/lobby.companionconfig) into Companion instead of building these by hand. [Companion setup](07-companion-setup.md) has the steps.
 
-**Status:** The file has 381 buttons and has not yet been imported into a real Companion. Its format, every action and every button element were checked against the Companion 5.1.3 and module source, every expression in it was parsed and run, and its logic passed 292 simulated checks. [Bench test 13](09-testing.md) is the real proof.
+**Status:** The file has 381 buttons and has not yet been imported into a real Companion. Its format, every action and every button element were checked against the Companion 5.1.3 and module source, every expression in it was parsed and run, and its logic passed 297 simulated checks. [Bench test 13](09-testing.md) is the real proof.
 
 ## How a press reaches the hardware
 
@@ -588,6 +588,8 @@ Two rows for each TV, two TVs to a page: Send, On and Off, then a Show block for
 | Schedule: Night shutdown | Off | Off at first. Nightly 22:00: Close Up, which also leaves iPad Mode so doors can't stay locked |
 | Wing refresh | On | Every 2 seconds, unless an audio dial clicked in the last `turn_settle_ms`: asks the Wing for each level and mute the panels show, waits for the answers, then sets `wing_poll`. A panel whose dial clicked before that goes back to showing the Wing, so changes made on the Wing show up even if the Wing's own report of them was missed |
 | Audio starting | On | Every second: once the Wing has had 15 seconds since Turn Audio On turned on pod 1, marks the amplifiers coming on and runs Power Ready. Turn Audio On pressed again while the Wing boots doesn't restart the count, and Turn Audio Off stops it |
+| Key pressed | On | On any key press or dial push, on any station, notes the time in `last_press`, for Return to Home. A dial's turns note theirs in `turn_ms` |
+| Return to Home | On | Every 10 seconds: once no key or dial has been touched on any station for 60 seconds, sends each station that's on another page back to Home |
 
 The three schedule triggers import turned off. Set their times and turn them on after launch. The startup and Wing refresh triggers start on.
 
@@ -657,6 +659,7 @@ All of these keep their value through a restart, except `lt_saved`, `wing_poll`,
 | `audio_last` | The source last played, which a zone turned on from silence plays | Playlist |
 | `audio_power` | 1 while the audio system is on, 0 while it is off, 2 while the Wing boots and 3 while the amplifiers come on | 0 |
 | `audio_on_ms` | When Turn Audio On last turned on pod 1, from unixNow(), in ms | 0 |
+| `last_press` | When a key or dial was last pressed on any station, from unixNow(), in ms | 0 |
 | `tv1_src` | What the Lobby Main TV shows, or Off | Off |
 | `tv2_src` | What the Lobby Side TV shows, or Off | Off |
 | `tv5_src` | What the Kitchen TV shows, or Off | Off |

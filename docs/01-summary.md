@@ -1,6 +1,6 @@
 # Summary
 
-One controller, Bitfocus Companion, will run lobby lighting, audio and TVs from identical Stream Deck + stations at the doors and beside the rack. The core is configuration, not custom code. Lay people change light looks and playlists without touching it.
+One controller, Bitfocus Companion, will run lobby lighting, audio and TVs from identical Stream Deck + stations: one at the entry door and one beside the rack for now, with more doors later if needed. The core is configuration, not custom code. Lay people change light looks and playlists without touching it.
 
 The design is not final until the bench tests pass. Those tests are cheap, and they cover the few things the manufacturers' documents could not confirm.
 

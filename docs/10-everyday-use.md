@@ -22,7 +22,7 @@ The top row is the lights, the bottom row is the sound, and the dials fine-tune 
 | Turn Audio On, Auditorium or Music, while the sound is off | The key goes grey and says **Audio Starting** while the sound desk starts up. The sound plays about 20 seconds later, and the key turns green |
 | Auditorium | Inside speakers play the service. Press again to stop it |
 | Music | Inside speakers play the playlist. Press again to stop it |
-| More | Light Control, Audio Source, Audio Zones, Playlists, iPad Mode and the TVs |
+| More | Light Control, Audio Source, Audio Zones, Playlists, iPad Mode and the TVs. The station goes back to this main page by itself after a minute untouched |
 
 | Dial | Turn | Push |
 | --- | --- | --- |

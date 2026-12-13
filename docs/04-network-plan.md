@@ -25,9 +25,8 @@ The switch is Lobby Pro 24 #1, a UniFi USW Pro 24 PoE in the Lobby Rack.
 | Behringer WING Rack | 192.168.40.31, static. OSC on UDP 2223 | Lobby Pro 24 #1, port 2 | Juice Goose pod 1, on the Page. See [Audio power](06-audio-setup.md#audio-power) for the decision this needs |
 | Rack power, Juice Goose iP-1520 | 192.168.40.65, static. Console on UDP 30333 | Lobby Pro 24 #1, port 3 | Its own 20 A circuit |
 | Lobby sACN DMX Gateway | 192.168.40.20, static. sACN universe 20 | Lobby Pro 24 #1, port 4 | TODO: not in the Page values used here. It carries the lights, so it belongs on the UPS |
-| Door 1 station, a Stream Deck + on an Elgato Network Dock | 192.168.40.12, static, set on the dock | Lobby Pro 24 #1, port 10, a Lobby StreamDeck drop | 802.3af PoE from the switch. TODO for the Page: it lists ports 10 and 11 as plain RJ45, and should say PoE |
-| Door 2 station, the same | 192.168.40.13, static, set on the dock | Lobby Pro 24 #1, port 11, a Lobby StreamDeck drop | 802.3af PoE from the switch |
-| Door 3 station | TODO: the Page has no third drop. Keep or drop Door 3 is Grant's call | None | None |
+| Entry Door station, a Stream Deck + on an Elgato Network Dock | 192.168.40.12, static, set on the dock | Lobby Pro 24 #1, port 10, a Lobby StreamDeck drop | 802.3af PoE from the switch. TODO for the Page: it lists ports 10 and 11 as plain RJ45, and should say PoE |
+| Spare Lobby StreamDeck drop, kept for a later station | 192.168.40.13, kept free | Lobby Pro 24 #1, port 11 | 802.3af PoE from the switch, once a station uses it |
 | Rack station, a Stream Deck + | No address | USB on the Companion host | From the host |
 | WiiM Pro Plus | TODO: not on the Page. VLAN 40 static, .10 to .99 | TODO. It needs internet | TODO |
 | Speaker plug 1, Kasa EP10 | TODO: not on the Page. A DHCP reservation on VLAN 40 | Suncrest_Lobby Wi-Fi, 2.4 GHz | At the speaker |
@@ -57,7 +56,7 @@ Video reaches the TVs over SDI, not the network. The WING Rack, the Juice Goose 
 ## Steps
 
 1. Set up VLAN 40 as the Page has it: Suncrest_Lobby on it, IGMP snooping and the IGMP querier on, static .10 to .99 and DHCP .100 to .250. Plug each device into the Lobby Pro 24 #1 port in the table.
-2. Set the static addresses on the devices themselves: Companion, the WING Rack, the Juice Goose, the sACN gateway and the two Network Docks. Reserve addresses in DHCP for devices that can't set one, such as the Kasa plugs.
+2. Set the static addresses on the devices themselves: Companion, the WING Rack, the Juice Goose, the sACN gateway and the entry door's Network Dock. Reserve addresses in DHCP for devices that can't set one, such as the Kasa plugs.
 3. Give ports 10 and 11 802.3af PoE, which the [Network Docks need](https://www.elgato.com/explorer/products/stream-deck/how-to-set-up-stream-deck-network-dock/). Each dock sits at its deck, with no adapter in the closet.
 4. On Suncrest_Lobby, keep a 2.4 GHz band for the Kasa plugs, make sure it reaches the powered speakers, and let wired devices reach its clients, so Companion can reach the plugs.
 5. Add the two rules above on the UDM, and no others for these devices.

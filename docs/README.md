@@ -1,6 +1,6 @@
 # Suncrest Lobby Controls
 
-These documents plan the lobby's lighting, audio and TV controls, and give the steps to set them up. Bitfocus Companion runs both from Stream Decks at the doors and beside the rack.
+These documents plan the lobby's lighting, audio and TV controls, and give the steps to set them up. Bitfocus Companion runs both from Stream Decks at the entry door and beside the rack.
 
 The design is proposed, not final, until the bench tests in [Testing](09-testing.md) pass.
 
