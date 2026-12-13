@@ -4,7 +4,7 @@ This is every Stream Deck page, key by key, with what runs behind each one. It i
 
 Import [lobby.companionconfig](../config/stream-deck/lobby.companionconfig) into Companion instead of building these by hand. [Companion setup](07-companion-setup.md) has the steps.
 
-**Status:** The file has 404 buttons and has not yet been imported into a real Companion. Its format, every action and every button element were checked against the Companion 5.1.3 and module source, every expression in it was parsed and run, and its logic passed 280 simulated checks. [Bench test 13](09-testing.md) is the real proof.
+**Status:** The file has 379 buttons and has not yet been imported into a real Companion. Its format, every action and every button element were checked against the Companion 5.1.3 and module source, every expression in it was parsed and run, and its logic passed 282 simulated checks. [Bench test 13](09-testing.md) is the real proof.
 
 ## How a press reaches the hardware
 
@@ -17,7 +17,7 @@ Real keys don't talk to hardware directly. Each one runs a block on a Library pa
 | WiiM | `wiim`, https://192.168.40.x/ (TODO, off) | HTTPS GET to `httpapi.asp?command=` | `MCUKeyShortClick:1` |
 | Rack power | `power`, 192.168.40.65, UDP 30333 | Console commands to a Juice Goose iP-1520 through the generic TCP/UDP module, each ended with a carriage return | `DEACTIVATE`, then `SEQUP1` |
 | Powered speakers | `speaker1`, 192.168.40.x (TODO, off), `speaker2`, 192.168.40.x (TODO, off) | On and off through the TP-Link Kasa Smart Plug module, one connection a plug | Power On |
-| TVs | `tv1` to `tv7`, 192.168.10.x (TODO, off), VLAN 10 reservations, TCP 20060 | Sony's Simple IP control through the generic TCP/UDP module: 24-byte messages, each ended with a line feed | `*SCPOWR0000000000000001`, then `*SCINPT0000000100000001` for HDMI 1 |
+| TVs | `tv1`, `tv2`, `tv5` and `tv6`, 192.168.10.x (TODO, off), VLAN 10 reservations, TCP 20060 | Sony's Simple IP control through the generic TCP/UDP module: 24-byte messages, each ended with a line feed | `*SCPOWR0000000000000001`, then `*SCINPT0000000100000001` for HDMI 1 |
 | ATEM | `atem`, 192.168.30.20 on VLAN 30, 4 M/E Constellation HD | An output's source through the Blackmagic ATEM module | Output 18 takes `$(custom:atem_stream)` |
 
 An address with an x in it isn't on the [Suncrest Production Racks & Network Reference](https://suncrest-production-racks-and-network-otlb.pages.grok.bot/) yet. Its connection is in the file but turned off, until build.py has the real address. That page is the source of truth for every address.
@@ -36,7 +36,7 @@ The touch strip shows a live panel above each dial: what the dial does, its valu
 
 Labels are live text, so you can rename a key in Companion without touching its artwork. The artwork is in [config/stream-deck/icons](../config/stream-deck/icons): 144-pixel keys, drawn larger than the Stream Deck +'s 120-pixel keys so they stay sharp, and 200 by 100 touch strip panels, the size of each strip segment.
 
-Inside Companion the same 173 images live in the image library, stored once, and keys refer to them by name, such as `$(image:dawn_r0c2_level2_active)`. Replacing an image there changes every key that uses it.
+Inside Companion the same 168 images live in the image library, stored once, and keys refer to them by name, such as `$(image:dawn_r0c2_level2_active)`. Replacing an image there changes every key that uses it.
 
 ## Pages
 
@@ -192,17 +192,17 @@ Each zone is green while it plays and red while it's off. Tap a zone to pick it.
 
 ### Page 7: TVs
 
-A key for each of the 7 TVs: green while it's on, with what it shows above its name, and red while it's off. Tap one to open its page.
+A key for each of the 6 TVs installed: green while it's on, with what it shows above its name, and red while it's off. Tap one to open its page. The spare key is blank. The 4 TVs still to come have no key until they're installed, and then need a second TVs page or a new layout.
 
 | Key | Shows | Does | What runs behind it |
 | --- | --- | --- | --- |
-| `7/0/0` | Main Lobby | Opens the Main Lobby TV's page. Green while it's on, with what it shows above its name, and red while it's off | This surface goes to page 8 |
-| `7/0/1` | Right Lobby | Opens the Right Lobby TV's page. Green while it's on, with what it shows above its name, and red while it's off | This surface goes to page 9 |
-| `7/0/2` | Cafe | Opens the Cafe TV's page. Green while it's on, with what it shows above its name, and red while it's off | This surface goes to page 10 |
-| `7/0/3` | Entry Hall | Opens the Entry Hall TV's page. Green while it's on, with what it shows above its name, and red while it's off | This surface goes to page 11 |
+| `7/0/0` | Lobby Main | Opens the Lobby Main TV's page. Green while it's on, with what it shows above its name, and red while it's off | This surface goes to page 8 |
+| `7/0/1` | Lobby Side | Opens the Lobby Side TV's page. Green while it's on, with what it shows above its name, and red while it's off | This surface goes to page 9 |
+| `7/0/2` | Stage Left | Opens the Stage Left TV's page. Green while it's on, with what it shows above its name, and red while it's off | This surface goes to page 15 |
+| `7/0/3` | Blank, showing its piece of the picture | Nothing yet | Nothing |
 | `7/1/0` | Kitchen | Opens the Kitchen TV's page. Green while it's on, with what it shows above its name, and red while it's off | This surface goes to page 12 |
 | `7/1/1` | Meeting Room | Opens the Meeting Room TV's page. Green while it's on, with what it shows above its name, and red while it's off | This surface goes to page 13 |
-| `7/1/2` | Back Stage | Opens the Back Stage TV's page. Green while it's on, with what it shows above its name, and red while it's off | This surface goes to page 14 |
+| `7/1/2` | Stage Right | Opens the Stage Right TV's page. Green while it's on, with what it shows above its name, and red while it's off | This surface goes to page 14 |
 | `7/1/3` | Home | Opens Home | This surface goes to page 1 |
 | `7/2/0` | ALL LIGHTS (live) | Touch strip: the All Lights level, Off, or iPad | Nothing |
 | `7/2/1` | LINEAR (live) | Touch strip: the linear lights level | Nothing |
@@ -213,29 +213,28 @@ A key for each of the 7 TVs: green while it's on, with what it shows above its n
 | `7/3/2` | Dial: Volume | Turn for the volume of whatever is playing: the auditorium feed, music, Bluetooth or the lobby stage. It moves along the Wing fader's own scale, 1 dB a click near the top, 2 dB from -10 to -30 dB and 4 dB below, more when turned quickly, from -60 to +10 dB. Push to put it back to normal, -20 dB. Does nothing while the audio is off or nothing plays | Push:<br>&nbsp;&nbsp;Run `22/2/7` Volume Reset<br>Turn left:<br>&nbsp;&nbsp;Set `turn_n` from how fast the dial turned (see Dial speed)<br>&nbsp;&nbsp;Set `turn_held` to 1 if this dial clicked last and the Wing refresh hasn't run since (see Dial speed)<br>&nbsp;&nbsp;Set `turn_ms` to `unixNow()`<br>&nbsp;&nbsp;Set `turn_key` to `vol-`<br>&nbsp;&nbsp;Run `22/2/2` Volume Down<br>Turn right:<br>&nbsp;&nbsp;Set `turn_n` from how fast the dial turned (see Dial speed)<br>&nbsp;&nbsp;Set `turn_held` to 1 if this dial clicked last and the Wing refresh hasn't run since (see Dial speed)<br>&nbsp;&nbsp;Set `turn_ms` to `unixNow()`<br>&nbsp;&nbsp;Set `turn_key` to `vol+`<br>&nbsp;&nbsp;Run `22/2/1` Volume Up |
 | `7/3/3` | Dial: Mics | Turn for mic volume, along the Wing fader's own scale like Volume, from -80 to +10 dB: 1 dB a click near the top and more lower down, more when turned quickly. Turning down past -80 dB mutes the mic, and turning up from muted brings it back at -80 dB. Push to mute, or to unmute at the level it had. Does nothing while the audio is off | Push:<br>&nbsp;&nbsp;Run `22/2/5` Mic Mute<br>Turn left:<br>&nbsp;&nbsp;Set `turn_n` from how fast the dial turned (see Dial speed)<br>&nbsp;&nbsp;Set `turn_held` to 1 if this dial clicked last and the Wing refresh hasn't run since (see Dial speed)<br>&nbsp;&nbsp;Set `turn_ms` to `unixNow()`<br>&nbsp;&nbsp;Set `turn_key` to `mic-`<br>&nbsp;&nbsp;Run `22/2/4` Mic Down<br>Turn right:<br>&nbsp;&nbsp;Set `turn_n` from how fast the dial turned (see Dial speed)<br>&nbsp;&nbsp;Set `turn_held` to 1 if this dial clicked last and the Wing refresh hasn't run since (see Dial speed)<br>&nbsp;&nbsp;Set `turn_ms` to `unixNow()`<br>&nbsp;&nbsp;Set `turn_key` to `mic+`<br>&nbsp;&nbsp;Run `22/2/3` Mic Up |
 
-### Pages 8 to 14: each TV
+### Pages 8, 9 and 12 to 15: each TV
 
-Each TV has a page like this one, shown for the first TV. The first key names the TV and switches it, green and saying Turn Off while it's on, red and saying Turn On while it's off. The next five choose what it shows, turning it on if it's off, and the one it shows is lit. Back returns to TVs.
+Each TV has a page like this one, shown for the first TV. The first key names the TV and switches it, green and saying Turn Off while it's on, red and saying Turn On while it's off. The next five choose what it shows, turning it on if it's off, and the one it shows is lit. Back returns to TVs. A TV's page is 7 plus its number, so it stays put when the TVs still to come are installed.
 
 | Page | TV | Variable | Shows when it comes on |
 | --- | --- | --- | --- |
-| 8 | Main Lobby | `tv1_src` | Announcements |
-| 9 | Right Lobby | `tv2_src` | Announcements |
-| 10 | Cafe | `tv3_src` | Announcements |
-| 11 | Entry Hall | `tv4_src` | Announcements |
+| 8 | Lobby Main | `tv1_src` | Announcements |
+| 9 | Lobby Side | `tv2_src` | Announcements |
 | 12 | Kitchen | `tv5_src` | Stream |
 | 13 | Meeting Room | `tv6_src` | Announcements |
-| 14 | Back Stage | `tv7_src` | Stream |
+| 14 | Stage Right | `tv7_src` | Stream |
+| 15 | Stage Left | `tv8_src` | Stream |
 
 | Key | Shows | Does | What runs behind it |
 | --- | --- | --- | --- |
-| `8/0/0` | Turn Off | Names the TV. Green while it's on, saying Turn Off: press to turn it off. Red while it's off, saying Turn On: press to turn it on showing Announcements | If the Main Lobby TV is on:<br>&nbsp;&nbsp;Run `25/0/2` TV1 Off<br>Otherwise:<br>&nbsp;&nbsp;Run `25/0/1` TV1 On |
-| `8/0/1` | Stream | Shows the live stream on the Main Lobby TV, turning it on if it's off. Lit while it shows | Run `25/1/0` TV1 Stream |
-| `8/0/2` | Announcements | Shows the announcement slides on the Main Lobby TV, turning it on if it's off. Lit while it shows | Run `25/1/1` TV1 Announcements |
-| `8/0/3` | Custom | Shows the custom global signal on the Main Lobby TV, turning it on if it's off. Lit while it shows | Run `25/1/2` TV1 Custom |
-| `8/1/0` | SDI | Shows another ATEM source on the Main Lobby TV, turning it on if it's off. Lit while it shows | Run `25/1/3` TV1 SDI |
-| `8/1/1` | USB | Shows the USB stick in the TV on the Main Lobby TV, turning it on if it's off. Lit while it shows | Run `25/1/4` TV1 USB |
-| `8/1/2` | Local HDMI | Shows the HDMI input at the TV on the Main Lobby TV, turning it on if it's off. Lit while it shows | Run `25/1/5` TV1 Local HDMI |
+| `8/0/0` | Turn Off | Names the TV. Green while it's on, saying Turn Off: press to turn it off. Red while it's off, saying Turn On: press to turn it on showing Announcements | If the Lobby Main TV is on:<br>&nbsp;&nbsp;Run `25/0/2` TV1 Off<br>Otherwise:<br>&nbsp;&nbsp;Run `25/0/1` TV1 On |
+| `8/0/1` | Stream | Shows the live stream on the Lobby Main TV, turning it on if it's off. Lit while it shows | Run `25/1/0` TV1 Stream |
+| `8/0/2` | Announcements | Shows the announcement slides on the Lobby Main TV, turning it on if it's off. Lit while it shows | Run `25/1/1` TV1 Announcements |
+| `8/0/3` | Custom | Shows the custom global signal on the Lobby Main TV, turning it on if it's off. Lit while it shows | Run `25/1/2` TV1 Custom |
+| `8/1/0` | SDI | Shows another ATEM source on the Lobby Main TV, turning it on if it's off. Lit while it shows | Run `25/1/3` TV1 SDI |
+| `8/1/1` | USB | Shows the USB stick in the TV on the Lobby Main TV, turning it on if it's off. Lit while it shows | Run `25/1/4` TV1 USB |
+| `8/1/2` | Local HDMI | Shows the HDMI input at the TV on the Lobby Main TV, turning it on if it's off. Lit while it shows | Run `25/1/5` TV1 Local HDMI |
 | `8/1/3` | Back | Opens TVs, whose last key is Home | This surface goes to page 7 |
 | `8/2/0` | ALL LIGHTS (live) | Touch strip: the All Lights level, Off, or iPad | Nothing |
 | `8/2/1` | LINEAR (live) | Touch strip: the linear lights level | Nothing |
@@ -268,19 +267,24 @@ Five seconds after Companion starts, the startup trigger sends the Juice Goose a
 
 ## TVs
 
-Each of the 7 TVs keeps its state in one variable, `tv1_src` to `tv7_src`: what it shows, or Off. It can show the live stream (Stream), the announcement slides (Announcements), the custom global signal (Custom), another ATEM source (SDI), the USB stick in the TV (USB) or the HDMI input at the TV (Local HDMI). A TV that comes on shows its default, from this table, rather than what it showed last, so it's always predictable. Choosing what a TV shows turns it on.
+The Page has 10 TVs. 6 go in first, and only they are in the file. Each keeps its state in one variable, `tv1_src`, `tv2_src`, `tv5_src`, `tv6_src`, `tv7_src` and `tv8_src`: what it shows, or Off. It can show the live stream (Stream), the announcement slides (Announcements), the custom global signal (Custom), another ATEM source (SDI), the USB stick in the TV (USB) or the HDMI input at the TV (Local HDMI). A TV that comes on shows its default, from this table, rather than what it showed last, so it's always predictable. Choosing what a TV shows turns it on.
 
-| TV | Default | Connection | ATEM output | Its rows in the Library |
+| TV | Default | Connection | ATEM output, proposed | Its rows in the Library |
 | --- | --- | --- | --- | --- |
-| Main Lobby | Announcements | `tv1`, 192.168.10.x (TODO, off) | 18 | `25/0` and `25/1` |
-| Right Lobby | Announcements | `tv2`, 192.168.10.x (TODO, off) | 19 | `25/2` and `25/3` |
-| Cafe | Announcements | `tv3`, 192.168.10.x (TODO, off) | 20 | `26/0` and `26/1` |
-| Entry Hall | Announcements | `tv4`, 192.168.10.x (TODO, off) | 21 | `26/2` and `26/3` |
+| Lobby Main | Announcements | `tv1`, 192.168.10.x (TODO, off) | 18 | `25/0` and `25/1` |
+| Lobby Side | Announcements | `tv2`, 192.168.10.x (TODO, off) | 19 | `25/2` and `25/3` |
 | Kitchen | Stream | `tv5`, 192.168.10.x (TODO, off) | 22 | `27/0` and `27/1` |
 | Meeting Room | Announcements | `tv6`, 192.168.10.x (TODO, off) | 23 | `27/2` and `27/3` |
-| Back Stage | Stream | `tv7`, 192.168.10.x (TODO, off) | 24 | `28/0` and `28/1` |
+| Stage Right | Stream | None: its brand isn't confirmed, so it gets no Simple IP control (TODO, Grant) | 24 | `28/0` and `28/1` |
+| Stage Left | Stream | None: its brand isn't confirmed, so it gets no Simple IP control (TODO, Grant) | 17 | `29/0` and `29/1` |
+
+Still to come, pre-wired but not installed, so they're defined in build.py and left out of the file until `installed` is True: Cafe 1 (`tv3`, output 20), Cafe 2 (`tv4`, output 21), Mission Wall (`tv9`, output 16), Fireplace Mantle (`tv10`, output 15).
+
+The ATEM outputs are a proposal to check against the ATEM's output list, which also needs outputs for the attic confidence monitor and the multiview.
 
 Every block that changes a TV sets its variable, then runs that TV's Send block, the first on its first row. The second row has a Show block for each thing it can show. Only the Send blocks talk to the TVs and the ATEM. Off turns the TV off. Anything else turns it on, and then:
+
+A TV whose brand isn't confirmed gets only the ATEM column: Companion can't turn it on or off or change its input, so someone does that with its remote.
 
 | It shows | The ATEM | The TV |
 | --- | --- | --- |
@@ -495,47 +499,24 @@ Two rows for each TV, two TVs to a page: Send, On and Off, then a Show block for
 
 | Key | Block | Does | Sends |
 | --- | --- | --- | --- |
-| `25/0/0` | TV1 Send | Sends the Main Lobby TV what `tv1_src` says. Off turns it off. Anything else turns it on: Stream, Announcements and Custom set ATEM output 18 to that source and the TV to HDMI 1, and Local HDMI sets the TV to HDMI 2. 3 s later it sends the picture again, for a TV that was waking up. USB only turns it on: there's no USB input to pick | If the Main Lobby TV is off:<br>&nbsp;&nbsp;TV `tv1` turns off<br>Otherwise:<br>&nbsp;&nbsp;TV `tv1` turns on<br>&nbsp;&nbsp;If the Main Lobby TV shows Local HDMI:<br>&nbsp;&nbsp;&nbsp;&nbsp;TV `tv1` switches to HDMI 2<br>&nbsp;&nbsp;Otherwise:<br>&nbsp;&nbsp;&nbsp;&nbsp;If the Main Lobby TV shows Stream, Announcements, Custom or SDI:<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ATEM output 18 takes the source in `atem_stream`, `atem_announcements`, `atem_custom` or `atem_sdi`, for what `tv1_src` says<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TV `tv1` switches to HDMI 1<br>&nbsp;&nbsp;Wait 3 s<br>&nbsp;&nbsp;If the Main Lobby TV shows Local HDMI:<br>&nbsp;&nbsp;&nbsp;&nbsp;TV `tv1` switches to HDMI 2<br>&nbsp;&nbsp;Otherwise:<br>&nbsp;&nbsp;&nbsp;&nbsp;If the Main Lobby TV shows Stream, Announcements, Custom or SDI:<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ATEM output 18 takes the source in `atem_stream`, `atem_announcements`, `atem_custom` or `atem_sdi`, for what `tv1_src` says<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TV `tv1` switches to HDMI 1 |
-| `25/0/1` | TV1 On | Turns the Main Lobby TV on showing its default, the announcement slides. To change the default, point this at another Show block on the same row | Run `25/1/1` TV1 Announcements |
-| `25/0/2` | TV1 Off | Turns the Main Lobby TV off | Set `tv1_src` to `Off`<br>Wait 0.02 s<br>Run `25/0/0` TV1 Send |
-| `25/1/0` | TV1 Stream | The Main Lobby TV shows the live stream, turning on if it's off | Set `tv1_src` to `Stream`<br>Wait 0.02 s<br>Run `25/0/0` TV1 Send |
-| `25/1/1` | TV1 Announcements | The Main Lobby TV shows the announcement slides, turning on if it's off | Set `tv1_src` to `Announcements`<br>Wait 0.02 s<br>Run `25/0/0` TV1 Send |
-| `25/1/2` | TV1 Custom | The Main Lobby TV shows the custom global signal, turning on if it's off | Set `tv1_src` to `Custom`<br>Wait 0.02 s<br>Run `25/0/0` TV1 Send |
-| `25/1/3` | TV1 SDI | The Main Lobby TV shows another ATEM source, turning on if it's off | Set `tv1_src` to `SDI`<br>Wait 0.02 s<br>Run `25/0/0` TV1 Send |
-| `25/1/4` | TV1 USB | The Main Lobby TV shows the USB stick in the TV, turning on if it's off | Set `tv1_src` to `USB`<br>Wait 0.02 s<br>Run `25/0/0` TV1 Send |
-| `25/1/5` | TV1 Local HDMI | The Main Lobby TV shows the HDMI input at the TV, turning on if it's off | Set `tv1_src` to `Local HDMI`<br>Wait 0.02 s<br>Run `25/0/0` TV1 Send |
-| `25/2/0` | TV2 Send | Sends the Right Lobby TV what `tv2_src` says. Off turns it off. Anything else turns it on: Stream, Announcements and Custom set ATEM output 19 to that source and the TV to HDMI 1, and Local HDMI sets the TV to HDMI 2. 3 s later it sends the picture again, for a TV that was waking up. USB only turns it on: there's no USB input to pick | If the Right Lobby TV is off:<br>&nbsp;&nbsp;TV `tv2` turns off<br>Otherwise:<br>&nbsp;&nbsp;TV `tv2` turns on<br>&nbsp;&nbsp;If the Right Lobby TV shows Local HDMI:<br>&nbsp;&nbsp;&nbsp;&nbsp;TV `tv2` switches to HDMI 2<br>&nbsp;&nbsp;Otherwise:<br>&nbsp;&nbsp;&nbsp;&nbsp;If the Right Lobby TV shows Stream, Announcements, Custom or SDI:<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ATEM output 19 takes the source in `atem_stream`, `atem_announcements`, `atem_custom` or `atem_sdi`, for what `tv2_src` says<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TV `tv2` switches to HDMI 1<br>&nbsp;&nbsp;Wait 3 s<br>&nbsp;&nbsp;If the Right Lobby TV shows Local HDMI:<br>&nbsp;&nbsp;&nbsp;&nbsp;TV `tv2` switches to HDMI 2<br>&nbsp;&nbsp;Otherwise:<br>&nbsp;&nbsp;&nbsp;&nbsp;If the Right Lobby TV shows Stream, Announcements, Custom or SDI:<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ATEM output 19 takes the source in `atem_stream`, `atem_announcements`, `atem_custom` or `atem_sdi`, for what `tv2_src` says<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TV `tv2` switches to HDMI 1 |
-| `25/2/1` | TV2 On | Turns the Right Lobby TV on showing its default, the announcement slides. To change the default, point this at another Show block on the same row | Run `25/3/1` TV2 Announcements |
-| `25/2/2` | TV2 Off | Turns the Right Lobby TV off | Set `tv2_src` to `Off`<br>Wait 0.02 s<br>Run `25/2/0` TV2 Send |
-| `25/3/0` | TV2 Stream | The Right Lobby TV shows the live stream, turning on if it's off | Set `tv2_src` to `Stream`<br>Wait 0.02 s<br>Run `25/2/0` TV2 Send |
-| `25/3/1` | TV2 Announcements | The Right Lobby TV shows the announcement slides, turning on if it's off | Set `tv2_src` to `Announcements`<br>Wait 0.02 s<br>Run `25/2/0` TV2 Send |
-| `25/3/2` | TV2 Custom | The Right Lobby TV shows the custom global signal, turning on if it's off | Set `tv2_src` to `Custom`<br>Wait 0.02 s<br>Run `25/2/0` TV2 Send |
-| `25/3/3` | TV2 SDI | The Right Lobby TV shows another ATEM source, turning on if it's off | Set `tv2_src` to `SDI`<br>Wait 0.02 s<br>Run `25/2/0` TV2 Send |
-| `25/3/4` | TV2 USB | The Right Lobby TV shows the USB stick in the TV, turning on if it's off | Set `tv2_src` to `USB`<br>Wait 0.02 s<br>Run `25/2/0` TV2 Send |
-| `25/3/5` | TV2 Local HDMI | The Right Lobby TV shows the HDMI input at the TV, turning on if it's off | Set `tv2_src` to `Local HDMI`<br>Wait 0.02 s<br>Run `25/2/0` TV2 Send |
-
-### Page 26: TVs 3 and 4
-
-| Key | Block | Does | Sends |
-| --- | --- | --- | --- |
-| `26/0/0` | TV3 Send | Sends the Cafe TV what `tv3_src` says. Off turns it off. Anything else turns it on: Stream, Announcements and Custom set ATEM output 20 to that source and the TV to HDMI 1, and Local HDMI sets the TV to HDMI 2. 3 s later it sends the picture again, for a TV that was waking up. USB only turns it on: there's no USB input to pick | If the Cafe TV is off:<br>&nbsp;&nbsp;TV `tv3` turns off<br>Otherwise:<br>&nbsp;&nbsp;TV `tv3` turns on<br>&nbsp;&nbsp;If the Cafe TV shows Local HDMI:<br>&nbsp;&nbsp;&nbsp;&nbsp;TV `tv3` switches to HDMI 2<br>&nbsp;&nbsp;Otherwise:<br>&nbsp;&nbsp;&nbsp;&nbsp;If the Cafe TV shows Stream, Announcements, Custom or SDI:<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ATEM output 20 takes the source in `atem_stream`, `atem_announcements`, `atem_custom` or `atem_sdi`, for what `tv3_src` says<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TV `tv3` switches to HDMI 1<br>&nbsp;&nbsp;Wait 3 s<br>&nbsp;&nbsp;If the Cafe TV shows Local HDMI:<br>&nbsp;&nbsp;&nbsp;&nbsp;TV `tv3` switches to HDMI 2<br>&nbsp;&nbsp;Otherwise:<br>&nbsp;&nbsp;&nbsp;&nbsp;If the Cafe TV shows Stream, Announcements, Custom or SDI:<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ATEM output 20 takes the source in `atem_stream`, `atem_announcements`, `atem_custom` or `atem_sdi`, for what `tv3_src` says<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TV `tv3` switches to HDMI 1 |
-| `26/0/1` | TV3 On | Turns the Cafe TV on showing its default, the announcement slides. To change the default, point this at another Show block on the same row | Run `26/1/1` TV3 Announcements |
-| `26/0/2` | TV3 Off | Turns the Cafe TV off | Set `tv3_src` to `Off`<br>Wait 0.02 s<br>Run `26/0/0` TV3 Send |
-| `26/1/0` | TV3 Stream | The Cafe TV shows the live stream, turning on if it's off | Set `tv3_src` to `Stream`<br>Wait 0.02 s<br>Run `26/0/0` TV3 Send |
-| `26/1/1` | TV3 Announcements | The Cafe TV shows the announcement slides, turning on if it's off | Set `tv3_src` to `Announcements`<br>Wait 0.02 s<br>Run `26/0/0` TV3 Send |
-| `26/1/2` | TV3 Custom | The Cafe TV shows the custom global signal, turning on if it's off | Set `tv3_src` to `Custom`<br>Wait 0.02 s<br>Run `26/0/0` TV3 Send |
-| `26/1/3` | TV3 SDI | The Cafe TV shows another ATEM source, turning on if it's off | Set `tv3_src` to `SDI`<br>Wait 0.02 s<br>Run `26/0/0` TV3 Send |
-| `26/1/4` | TV3 USB | The Cafe TV shows the USB stick in the TV, turning on if it's off | Set `tv3_src` to `USB`<br>Wait 0.02 s<br>Run `26/0/0` TV3 Send |
-| `26/1/5` | TV3 Local HDMI | The Cafe TV shows the HDMI input at the TV, turning on if it's off | Set `tv3_src` to `Local HDMI`<br>Wait 0.02 s<br>Run `26/0/0` TV3 Send |
-| `26/2/0` | TV4 Send | Sends the Entry Hall TV what `tv4_src` says. Off turns it off. Anything else turns it on: Stream, Announcements and Custom set ATEM output 21 to that source and the TV to HDMI 1, and Local HDMI sets the TV to HDMI 2. 3 s later it sends the picture again, for a TV that was waking up. USB only turns it on: there's no USB input to pick | If the Entry Hall TV is off:<br>&nbsp;&nbsp;TV `tv4` turns off<br>Otherwise:<br>&nbsp;&nbsp;TV `tv4` turns on<br>&nbsp;&nbsp;If the Entry Hall TV shows Local HDMI:<br>&nbsp;&nbsp;&nbsp;&nbsp;TV `tv4` switches to HDMI 2<br>&nbsp;&nbsp;Otherwise:<br>&nbsp;&nbsp;&nbsp;&nbsp;If the Entry Hall TV shows Stream, Announcements, Custom or SDI:<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ATEM output 21 takes the source in `atem_stream`, `atem_announcements`, `atem_custom` or `atem_sdi`, for what `tv4_src` says<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TV `tv4` switches to HDMI 1<br>&nbsp;&nbsp;Wait 3 s<br>&nbsp;&nbsp;If the Entry Hall TV shows Local HDMI:<br>&nbsp;&nbsp;&nbsp;&nbsp;TV `tv4` switches to HDMI 2<br>&nbsp;&nbsp;Otherwise:<br>&nbsp;&nbsp;&nbsp;&nbsp;If the Entry Hall TV shows Stream, Announcements, Custom or SDI:<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ATEM output 21 takes the source in `atem_stream`, `atem_announcements`, `atem_custom` or `atem_sdi`, for what `tv4_src` says<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TV `tv4` switches to HDMI 1 |
-| `26/2/1` | TV4 On | Turns the Entry Hall TV on showing its default, the announcement slides. To change the default, point this at another Show block on the same row | Run `26/3/1` TV4 Announcements |
-| `26/2/2` | TV4 Off | Turns the Entry Hall TV off | Set `tv4_src` to `Off`<br>Wait 0.02 s<br>Run `26/2/0` TV4 Send |
-| `26/3/0` | TV4 Stream | The Entry Hall TV shows the live stream, turning on if it's off | Set `tv4_src` to `Stream`<br>Wait 0.02 s<br>Run `26/2/0` TV4 Send |
-| `26/3/1` | TV4 Announcements | The Entry Hall TV shows the announcement slides, turning on if it's off | Set `tv4_src` to `Announcements`<br>Wait 0.02 s<br>Run `26/2/0` TV4 Send |
-| `26/3/2` | TV4 Custom | The Entry Hall TV shows the custom global signal, turning on if it's off | Set `tv4_src` to `Custom`<br>Wait 0.02 s<br>Run `26/2/0` TV4 Send |
-| `26/3/3` | TV4 SDI | The Entry Hall TV shows another ATEM source, turning on if it's off | Set `tv4_src` to `SDI`<br>Wait 0.02 s<br>Run `26/2/0` TV4 Send |
-| `26/3/4` | TV4 USB | The Entry Hall TV shows the USB stick in the TV, turning on if it's off | Set `tv4_src` to `USB`<br>Wait 0.02 s<br>Run `26/2/0` TV4 Send |
-| `26/3/5` | TV4 Local HDMI | The Entry Hall TV shows the HDMI input at the TV, turning on if it's off | Set `tv4_src` to `Local HDMI`<br>Wait 0.02 s<br>Run `26/2/0` TV4 Send |
+| `25/0/0` | TV1 Send | Sends the Lobby Main TV what `tv1_src` says. Off turns it off. Anything else turns it on: Stream, Announcements and Custom set ATEM output 18 to that source and the TV to HDMI 1, and Local HDMI sets the TV to HDMI 2. 3 s later it sends the picture again, for a TV that was waking up. USB only turns it on: there's no USB input to pick | If the Lobby Main TV is off:<br>&nbsp;&nbsp;TV `tv1` turns off<br>Otherwise:<br>&nbsp;&nbsp;TV `tv1` turns on<br>&nbsp;&nbsp;If the Lobby Main TV shows Local HDMI:<br>&nbsp;&nbsp;&nbsp;&nbsp;TV `tv1` switches to HDMI 2<br>&nbsp;&nbsp;Otherwise:<br>&nbsp;&nbsp;&nbsp;&nbsp;If the Lobby Main TV shows Stream, Announcements, Custom or SDI:<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ATEM output 18 takes the source in `atem_stream`, `atem_announcements`, `atem_custom` or `atem_sdi`, for what `tv1_src` says<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TV `tv1` switches to HDMI 1<br>&nbsp;&nbsp;Wait 3 s<br>&nbsp;&nbsp;If the Lobby Main TV shows Local HDMI:<br>&nbsp;&nbsp;&nbsp;&nbsp;TV `tv1` switches to HDMI 2<br>&nbsp;&nbsp;Otherwise:<br>&nbsp;&nbsp;&nbsp;&nbsp;If the Lobby Main TV shows Stream, Announcements, Custom or SDI:<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ATEM output 18 takes the source in `atem_stream`, `atem_announcements`, `atem_custom` or `atem_sdi`, for what `tv1_src` says<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TV `tv1` switches to HDMI 1 |
+| `25/0/1` | TV1 On | Turns the Lobby Main TV on showing its default, the announcement slides. To change the default, point this at another Show block on the same row | Run `25/1/1` TV1 Announcements |
+| `25/0/2` | TV1 Off | Turns the Lobby Main TV off | Set `tv1_src` to `Off`<br>Wait 0.02 s<br>Run `25/0/0` TV1 Send |
+| `25/1/0` | TV1 Stream | The Lobby Main TV shows the live stream, turning on if it's off | Set `tv1_src` to `Stream`<br>Wait 0.02 s<br>Run `25/0/0` TV1 Send |
+| `25/1/1` | TV1 Announcements | The Lobby Main TV shows the announcement slides, turning on if it's off | Set `tv1_src` to `Announcements`<br>Wait 0.02 s<br>Run `25/0/0` TV1 Send |
+| `25/1/2` | TV1 Custom | The Lobby Main TV shows the custom global signal, turning on if it's off | Set `tv1_src` to `Custom`<br>Wait 0.02 s<br>Run `25/0/0` TV1 Send |
+| `25/1/3` | TV1 SDI | The Lobby Main TV shows another ATEM source, turning on if it's off | Set `tv1_src` to `SDI`<br>Wait 0.02 s<br>Run `25/0/0` TV1 Send |
+| `25/1/4` | TV1 USB | The Lobby Main TV shows the USB stick in the TV, turning on if it's off | Set `tv1_src` to `USB`<br>Wait 0.02 s<br>Run `25/0/0` TV1 Send |
+| `25/1/5` | TV1 Local HDMI | The Lobby Main TV shows the HDMI input at the TV, turning on if it's off | Set `tv1_src` to `Local HDMI`<br>Wait 0.02 s<br>Run `25/0/0` TV1 Send |
+| `25/2/0` | TV2 Send | Sends the Lobby Side TV what `tv2_src` says. Off turns it off. Anything else turns it on: Stream, Announcements and Custom set ATEM output 19 to that source and the TV to HDMI 1, and Local HDMI sets the TV to HDMI 2. 3 s later it sends the picture again, for a TV that was waking up. USB only turns it on: there's no USB input to pick | If the Lobby Side TV is off:<br>&nbsp;&nbsp;TV `tv2` turns off<br>Otherwise:<br>&nbsp;&nbsp;TV `tv2` turns on<br>&nbsp;&nbsp;If the Lobby Side TV shows Local HDMI:<br>&nbsp;&nbsp;&nbsp;&nbsp;TV `tv2` switches to HDMI 2<br>&nbsp;&nbsp;Otherwise:<br>&nbsp;&nbsp;&nbsp;&nbsp;If the Lobby Side TV shows Stream, Announcements, Custom or SDI:<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ATEM output 19 takes the source in `atem_stream`, `atem_announcements`, `atem_custom` or `atem_sdi`, for what `tv2_src` says<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TV `tv2` switches to HDMI 1<br>&nbsp;&nbsp;Wait 3 s<br>&nbsp;&nbsp;If the Lobby Side TV shows Local HDMI:<br>&nbsp;&nbsp;&nbsp;&nbsp;TV `tv2` switches to HDMI 2<br>&nbsp;&nbsp;Otherwise:<br>&nbsp;&nbsp;&nbsp;&nbsp;If the Lobby Side TV shows Stream, Announcements, Custom or SDI:<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ATEM output 19 takes the source in `atem_stream`, `atem_announcements`, `atem_custom` or `atem_sdi`, for what `tv2_src` says<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TV `tv2` switches to HDMI 1 |
+| `25/2/1` | TV2 On | Turns the Lobby Side TV on showing its default, the announcement slides. To change the default, point this at another Show block on the same row | Run `25/3/1` TV2 Announcements |
+| `25/2/2` | TV2 Off | Turns the Lobby Side TV off | Set `tv2_src` to `Off`<br>Wait 0.02 s<br>Run `25/2/0` TV2 Send |
+| `25/3/0` | TV2 Stream | The Lobby Side TV shows the live stream, turning on if it's off | Set `tv2_src` to `Stream`<br>Wait 0.02 s<br>Run `25/2/0` TV2 Send |
+| `25/3/1` | TV2 Announcements | The Lobby Side TV shows the announcement slides, turning on if it's off | Set `tv2_src` to `Announcements`<br>Wait 0.02 s<br>Run `25/2/0` TV2 Send |
+| `25/3/2` | TV2 Custom | The Lobby Side TV shows the custom global signal, turning on if it's off | Set `tv2_src` to `Custom`<br>Wait 0.02 s<br>Run `25/2/0` TV2 Send |
+| `25/3/3` | TV2 SDI | The Lobby Side TV shows another ATEM source, turning on if it's off | Set `tv2_src` to `SDI`<br>Wait 0.02 s<br>Run `25/2/0` TV2 Send |
+| `25/3/4` | TV2 USB | The Lobby Side TV shows the USB stick in the TV, turning on if it's off | Set `tv2_src` to `USB`<br>Wait 0.02 s<br>Run `25/2/0` TV2 Send |
+| `25/3/5` | TV2 Local HDMI | The Lobby Side TV shows the HDMI input at the TV, turning on if it's off | Set `tv2_src` to `Local HDMI`<br>Wait 0.02 s<br>Run `25/2/0` TV2 Send |
 
 ### Page 27: TVs 5 and 6
 
@@ -564,19 +545,33 @@ Two rows for each TV, two TVs to a page: Send, On and Off, then a Show block for
 
 | Key | Block | Does | Sends |
 | --- | --- | --- | --- |
-| `28/0/0` | TV7 Send | Sends the Back Stage TV what `tv7_src` says. Off turns it off. Anything else turns it on: Stream, Announcements and Custom set ATEM output 24 to that source and the TV to HDMI 1, and Local HDMI sets the TV to HDMI 2. 3 s later it sends the picture again, for a TV that was waking up. USB only turns it on: there's no USB input to pick | If the Back Stage TV is off:<br>&nbsp;&nbsp;TV `tv7` turns off<br>Otherwise:<br>&nbsp;&nbsp;TV `tv7` turns on<br>&nbsp;&nbsp;If the Back Stage TV shows Local HDMI:<br>&nbsp;&nbsp;&nbsp;&nbsp;TV `tv7` switches to HDMI 2<br>&nbsp;&nbsp;Otherwise:<br>&nbsp;&nbsp;&nbsp;&nbsp;If the Back Stage TV shows Stream, Announcements, Custom or SDI:<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ATEM output 24 takes the source in `atem_stream`, `atem_announcements`, `atem_custom` or `atem_sdi`, for what `tv7_src` says<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TV `tv7` switches to HDMI 1<br>&nbsp;&nbsp;Wait 3 s<br>&nbsp;&nbsp;If the Back Stage TV shows Local HDMI:<br>&nbsp;&nbsp;&nbsp;&nbsp;TV `tv7` switches to HDMI 2<br>&nbsp;&nbsp;Otherwise:<br>&nbsp;&nbsp;&nbsp;&nbsp;If the Back Stage TV shows Stream, Announcements, Custom or SDI:<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ATEM output 24 takes the source in `atem_stream`, `atem_announcements`, `atem_custom` or `atem_sdi`, for what `tv7_src` says<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TV `tv7` switches to HDMI 1 |
-| `28/0/1` | TV7 On | Turns the Back Stage TV on showing its default, the live stream. To change the default, point this at another Show block on the same row | Run `28/1/0` TV7 Stream |
-| `28/0/2` | TV7 Off | Turns the Back Stage TV off | Set `tv7_src` to `Off`<br>Wait 0.02 s<br>Run `28/0/0` TV7 Send |
-| `28/1/0` | TV7 Stream | The Back Stage TV shows the live stream, turning on if it's off | Set `tv7_src` to `Stream`<br>Wait 0.02 s<br>Run `28/0/0` TV7 Send |
-| `28/1/1` | TV7 Announcements | The Back Stage TV shows the announcement slides, turning on if it's off | Set `tv7_src` to `Announcements`<br>Wait 0.02 s<br>Run `28/0/0` TV7 Send |
-| `28/1/2` | TV7 Custom | The Back Stage TV shows the custom global signal, turning on if it's off | Set `tv7_src` to `Custom`<br>Wait 0.02 s<br>Run `28/0/0` TV7 Send |
-| `28/1/3` | TV7 SDI | The Back Stage TV shows another ATEM source, turning on if it's off | Set `tv7_src` to `SDI`<br>Wait 0.02 s<br>Run `28/0/0` TV7 Send |
-| `28/1/4` | TV7 USB | The Back Stage TV shows the USB stick in the TV, turning on if it's off | Set `tv7_src` to `USB`<br>Wait 0.02 s<br>Run `28/0/0` TV7 Send |
-| `28/1/5` | TV7 Local HDMI | The Back Stage TV shows the HDMI input at the TV, turning on if it's off | Set `tv7_src` to `Local HDMI`<br>Wait 0.02 s<br>Run `28/0/0` TV7 Send |
-| `28/2/0` | All TVs On | Turns on every TV that's off, each showing its default. TVs already on keep what they show | If the Main Lobby TV is off:<br>&nbsp;&nbsp;Run `25/0/1` TV1 On<br>If the Right Lobby TV is off:<br>&nbsp;&nbsp;Run `25/2/1` TV2 On<br>If the Cafe TV is off:<br>&nbsp;&nbsp;Run `26/0/1` TV3 On<br>If the Entry Hall TV is off:<br>&nbsp;&nbsp;Run `26/2/1` TV4 On<br>If the Kitchen TV is off:<br>&nbsp;&nbsp;Run `27/0/1` TV5 On<br>If the Meeting Room TV is off:<br>&nbsp;&nbsp;Run `27/2/1` TV6 On<br>If the Back Stage TV is off:<br>&nbsp;&nbsp;Run `28/0/1` TV7 On |
-| `28/2/1` | All TVs Off | Turns every TV off, including any Companion already thinks is off | Run `25/0/2` TV1 Off<br>Run `25/2/2` TV2 Off<br>Run `26/0/2` TV3 Off<br>Run `26/2/2` TV4 Off<br>Run `27/0/2` TV5 Off<br>Run `27/2/2` TV6 Off<br>Run `28/0/2` TV7 Off |
+| `28/0/0` | TV7 Send | Sets ATEM output 24 to the source for what `tv7_src` says, for Stream, Announcements, Custom and SDI. The Stage Right TV's brand isn't confirmed, so it has no Simple IP control: Companion can't turn it on or off or pick its input. TODO (Grant), once it's confirmed as a Sony | If the Stage Right TV shows Stream, Announcements, Custom or SDI:<br>&nbsp;&nbsp;ATEM output 24 takes the source in `atem_stream`, `atem_announcements`, `atem_custom` or `atem_sdi`, for what `tv7_src` says |
+| `28/0/1` | TV7 On | Turns the Stage Right TV on showing its default, the live stream. To change the default, point this at another Show block on the same row | Run `28/1/0` TV7 Stream |
+| `28/0/2` | TV7 Off | Turns the Stage Right TV off | Set `tv7_src` to `Off`<br>Wait 0.02 s<br>Run `28/0/0` TV7 Send |
+| `28/1/0` | TV7 Stream | The Stage Right TV shows the live stream, turning on if it's off | Set `tv7_src` to `Stream`<br>Wait 0.02 s<br>Run `28/0/0` TV7 Send |
+| `28/1/1` | TV7 Announcements | The Stage Right TV shows the announcement slides, turning on if it's off | Set `tv7_src` to `Announcements`<br>Wait 0.02 s<br>Run `28/0/0` TV7 Send |
+| `28/1/2` | TV7 Custom | The Stage Right TV shows the custom global signal, turning on if it's off | Set `tv7_src` to `Custom`<br>Wait 0.02 s<br>Run `28/0/0` TV7 Send |
+| `28/1/3` | TV7 SDI | The Stage Right TV shows another ATEM source, turning on if it's off | Set `tv7_src` to `SDI`<br>Wait 0.02 s<br>Run `28/0/0` TV7 Send |
+| `28/1/4` | TV7 USB | The Stage Right TV shows the USB stick in the TV, turning on if it's off | Set `tv7_src` to `USB`<br>Wait 0.02 s<br>Run `28/0/0` TV7 Send |
+| `28/1/5` | TV7 Local HDMI | The Stage Right TV shows the HDMI input at the TV, turning on if it's off | Set `tv7_src` to `Local HDMI`<br>Wait 0.02 s<br>Run `28/0/0` TV7 Send |
+| `28/2/0` | All TVs On | Turns on every TV that's off, each showing its default. TVs already on keep what they show | If the Lobby Main TV is off:<br>&nbsp;&nbsp;Run `25/0/1` TV1 On<br>If the Lobby Side TV is off:<br>&nbsp;&nbsp;Run `25/2/1` TV2 On<br>If the Kitchen TV is off:<br>&nbsp;&nbsp;Run `27/0/1` TV5 On<br>If the Meeting Room TV is off:<br>&nbsp;&nbsp;Run `27/2/1` TV6 On<br>If the Stage Right TV is off:<br>&nbsp;&nbsp;Run `28/0/1` TV7 On<br>If the Stage Left TV is off:<br>&nbsp;&nbsp;Run `29/0/1` TV8 On |
+| `28/2/1` | All TVs Off | Turns every TV off, including any Companion already thinks is off | Run `25/0/2` TV1 Off<br>Run `25/2/2` TV2 Off<br>Run `27/0/2` TV5 Off<br>Run `27/2/2` TV6 Off<br>Run `28/0/2` TV7 Off<br>Run `29/0/2` TV8 Off |
 | `28/2/2` | TVs On/Off | Turns every TV off if any is on, or every TV on if they're all off | If any TV is on:<br>&nbsp;&nbsp;Run `28/2/1` All TVs Off<br>Otherwise:<br>&nbsp;&nbsp;Run `28/2/0` All TVs On |
-| `28/2/3` | TVs Resend | Sends every TV its state again, so the TVs agree with Companion. The startup trigger runs it | Run `25/0/0` TV1 Send<br>Run `25/2/0` TV2 Send<br>Run `26/0/0` TV3 Send<br>Run `26/2/0` TV4 Send<br>Run `27/0/0` TV5 Send<br>Run `27/2/0` TV6 Send<br>Run `28/0/0` TV7 Send |
+| `28/2/3` | TVs Resend | Sends every TV its state again, so the TVs agree with Companion. The startup trigger runs it | Run `25/0/0` TV1 Send<br>Run `25/2/0` TV2 Send<br>Run `27/0/0` TV5 Send<br>Run `27/2/0` TV6 Send<br>Run `28/0/0` TV7 Send<br>Run `29/0/0` TV8 Send |
+
+### Page 29: TV 8
+
+| Key | Block | Does | Sends |
+| --- | --- | --- | --- |
+| `29/0/0` | TV8 Send | Sets ATEM output 17 to the source for what `tv8_src` says, for Stream, Announcements, Custom and SDI. The Stage Left TV's brand isn't confirmed, so it has no Simple IP control: Companion can't turn it on or off or pick its input. TODO (Grant), once it's confirmed as a Sony | If the Stage Left TV shows Stream, Announcements, Custom or SDI:<br>&nbsp;&nbsp;ATEM output 17 takes the source in `atem_stream`, `atem_announcements`, `atem_custom` or `atem_sdi`, for what `tv8_src` says |
+| `29/0/1` | TV8 On | Turns the Stage Left TV on showing its default, the live stream. To change the default, point this at another Show block on the same row | Run `29/1/0` TV8 Stream |
+| `29/0/2` | TV8 Off | Turns the Stage Left TV off | Set `tv8_src` to `Off`<br>Wait 0.02 s<br>Run `29/0/0` TV8 Send |
+| `29/1/0` | TV8 Stream | The Stage Left TV shows the live stream, turning on if it's off | Set `tv8_src` to `Stream`<br>Wait 0.02 s<br>Run `29/0/0` TV8 Send |
+| `29/1/1` | TV8 Announcements | The Stage Left TV shows the announcement slides, turning on if it's off | Set `tv8_src` to `Announcements`<br>Wait 0.02 s<br>Run `29/0/0` TV8 Send |
+| `29/1/2` | TV8 Custom | The Stage Left TV shows the custom global signal, turning on if it's off | Set `tv8_src` to `Custom`<br>Wait 0.02 s<br>Run `29/0/0` TV8 Send |
+| `29/1/3` | TV8 SDI | The Stage Left TV shows another ATEM source, turning on if it's off | Set `tv8_src` to `SDI`<br>Wait 0.02 s<br>Run `29/0/0` TV8 Send |
+| `29/1/4` | TV8 USB | The Stage Left TV shows the USB stick in the TV, turning on if it's off | Set `tv8_src` to `USB`<br>Wait 0.02 s<br>Run `29/0/0` TV8 Send |
+| `29/1/5` | TV8 Local HDMI | The Stage Left TV shows the HDMI input at the TV, turning on if it's off | Set `tv8_src` to `Local HDMI`<br>Wait 0.02 s<br>Run `29/0/0` TV8 Send |
 
 ## Triggers
 
@@ -655,13 +650,12 @@ All of these keep their value through a restart, except `lt_saved`, `wing_poll`,
 | `zone_pick` | The zone Audio Zones' dial and switch work on, 1 to 5 | 1 |
 | `audio_last` | The source last played, which a zone turned on from silence plays | Playlist |
 | `audio_power` | 1 while the audio system is on, 0 while the amplifiers are off | 0 |
-| `tv1_src` | What the Main Lobby TV shows, or Off | Off |
-| `tv2_src` | What the Right Lobby TV shows, or Off | Off |
-| `tv3_src` | What the Cafe TV shows, or Off | Off |
-| `tv4_src` | What the Entry Hall TV shows, or Off | Off |
+| `tv1_src` | What the Lobby Main TV shows, or Off | Off |
+| `tv2_src` | What the Lobby Side TV shows, or Off | Off |
 | `tv5_src` | What the Kitchen TV shows, or Off | Off |
 | `tv6_src` | What the Meeting Room TV shows, or Off | Off |
-| `tv7_src` | What the Back Stage TV shows, or Off | Off |
+| `tv7_src` | What the Stage Right TV shows, or Off | Off |
+| `tv8_src` | What the Stage Left TV shows, or Off | Off |
 | `atem_stream` | ATEM source number the TVs get for Stream, such as 10010 for M/E 1 Program | 10010 |
 | `atem_announcements` | ATEM source number the TVs get for Announcements, such as 10010 for M/E 1 Program | 20 |
 | `atem_custom` | ATEM source number the TVs get for Custom, such as 10010 for M/E 1 Program | 19 |

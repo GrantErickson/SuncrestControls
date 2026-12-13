@@ -6,7 +6,7 @@ Every button talks to Companion. Companion sends the lights itself as sACN unive
 
 Companion holds the looks, the Wing Rack holds the zones, and the iPad takes over lighting through the sACN gateway. The diagram's source is [system-design.svg](images/system-design.svg).
 
-The seven TVs are on the deck too. Companion keeps whether each is on and what it shows, and a TV that comes on shows its default. They're planned as Sony BRAVIA 3 II, each fed by its own output on the production ATEM, a 4 M/E Constellation HD, over SDI. Companion turns each one on or off and picks its input over the network with Sony's Simple IP control, and picks the source on its ATEM output. The diagram leaves them out. [TVs](15-tvs.md) has the plan.
+The TVs are on the deck too: the Page has ten, six installed first and four pre-wired for later, and only the six are in the file. Companion keeps whether each is on and what it shows, and a TV that comes on shows its default. Each is on VLAN 10 'Suncrest' with a DHCP reservation, and fed by its own output on the production ATEM, a 4 M/E Constellation HD in the Backstage Rack, over SDI. Companion turns each Sony on or off and picks its input over the network with Sony's Simple IP control, and picks the source on its ATEM output. The two backstage TVs' brand isn't known yet, so for now Companion only picks their ATEM output. The diagram leaves them out. [TVs](15-tvs.md) has the plan.
 
 ## Design rules
 

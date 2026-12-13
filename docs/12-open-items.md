@@ -20,6 +20,13 @@ The church's broader music license settles the licensing question, so these rema
 - [ ] Put each door deck's serial in `NETWORK_DOCKS` in build.py once it's up, so a full reset import puts it back in its group
 - [ ] **Decide: the Wing is on Juice Goose pod 1.** As built, Turn Audio Off sequences the pods down 3, 2, 1, so on the Page's wiring it cuts the WING Rack, and Companion can't talk to it until it boots again, 20 to 30 seconds after Turn Audio On. Option A: leave pod 1 out of Companion's sequence, so the Wing and the wireless receivers stay on and only pods 2 and 3 switch. Option B: keep pod 1 in, and wait at least 30 seconds before any Wing command and before pod 3 comes on. A is recommended. The power blocks are unchanged until then. See [Audio power](06-audio-setup.md#waiting-on-grant-the-wing-is-on-pod-1)
 - [ ] Confirm where the WiiM and the Bluetooth receiver plug in. The Page's pod map doesn't list them, and the old plan had them on the Juice Goose's unswitched outlet
+- [ ] **Confirm the TV matches.** The old Main Lobby and Right Lobby TVs became Lobby Main (`tv1`) and Lobby Side (`tv2`), which looks likely. The old Cafe became Cafe TV #1 (`tv3`), Back Stage became Stage Right (`tv7`), and Stage Left is new (`tv8`). The Page has no Entry Hall TV, so its slot, `tv4`, went to Cafe TV #2: confirm there's no Entry Hall TV
+- [ ] **Check the brand of the two backstage TVs**, Jim's donated 75" (Stage Right) and the repurposed Stage Left. Simple IP control needs a Sony BRAVIA, so until they're confirmed they have no connection: the deck picks their ATEM output, and someone turns them on with the remote. If one is a Sony, set its brand to "Sony" in `TV_ROSTER` and rebuild. If not, choose another way to control it, or leave it to the remote
+- [ ] Confirm that Lobby Main, Lobby Side and Meeting Room will be Sony BRAVIAs, under the rule that every TV is a Sony, and that the four future TVs will be too
+- [ ] **Confirm the ATEM outputs for ten TVs.** The proposal keeps TVs 1 to 7 on outputs 18 to 24 and puts Stage Left on 17, Mission Wall on 16 and Fireplace Mantle on 15. Check them against the ATEM's output list, beside the attic confidence monitor's Aux and the multiview
+- [ ] Give each TV its VLAN 10 reservation on the Page, and put it in `TV_IPS` in build.py, which turns its connection on
+- [ ] When the four future TVs go in, give them network ports on the Page, set `installed` in `TV_ROSTER`, and choose a layout: TVs holds six TVs, a spare and Home, so ten need a second page or another layout. See [Screen flow proposals](17-screen-flow-proposals.md), item 7
+- [ ] Review the [Screen flow proposals](17-screen-flow-proposals.md). None is built until Grant approves it
 
 ## Earlier items
 
@@ -41,14 +48,14 @@ The church's broader music license settles the licensing question, so these rema
 - [ ] Add up the current draw of everything on the Juice Goose, which is rated 20 A, and give it a 20 A circuit with a NEMA 5-20 receptacle
 - [x] What goes on Juice Goose pod 1. Closed by the Page: the WING Rack, the four Shure SLX receivers and a reserved antenna distro. Pod 2 is a buffer, pod 3 the amplifiers
 - [ ] Confirm which zone the powered speakers serve, and that the AV Wi-Fi reaches their Kasa plugs
-- [ ] Finish trying the Kitchen TV, a BRAVIA 3 II at 192.168.0.60, before ordering the rest: it answers Simple IP control and took HDMI 1, so check Remote start turns it on from standby and that it takes HDMI 2. See [TVs](15-tvs.md#setting-up-each-bravia-3-ii)
+- [ ] Finish trying the Kitchen TV, a BRAVIA 3 II tried on a bench network at 192.168.0.60 and due a VLAN 10 reservation, before ordering the rest: it answers Simple IP control and took HDMI 1, so check Remote start turns it on from standby and that it takes HDMI 2. See [TVs](15-tvs.md#setting-up-each-bravia-3-ii)
 - [ ] Decide whether a deck key should try to start the Kitchen TV's USB slideshow. If so, work through [What to try, in order](16-sony-usb-control.md#what-to-try-in-order), starting with whether Simple IP control takes remote keys. If not, choose a player on HDMI 2 or slides through the ATEM
-- [ ] Fill in the [TV sheet](../config/network/tvs.csv) as the TVs go up: location, size, serial, MAC address and firmware
+- [ ] Fill in the [TV sheet](../config/network/tvs.csv) as the TVs go up: serial, MAC address, reservation and firmware
 - [x] How Companion and the Wing app iPad reach the Wing and the Kitchen TV outside 192.168.50. Closed by the Page: the WING Rack is at 192.168.40.31 on VLAN 40 with Companion and the iPads, so it needs no route, and the TVs are VLAN 10 reservations that Companion reaches through a UDM rule on TCP 20060
 - [x] The ATEM's real address. Closed by the Page: 192.168.30.20 on VLAN 30, now in the `atem` connection. The UDM rule to it is in the list above
 - [ ] Choose the ATEM source for the SDI key, now Black, and whether to give the key a friendlier name
 - [ ] Count the ATEM's control connections with production, since Companion adds one
-- [ ] Confirm what each TV shows when it comes on. The proposal: the stream in the Kitchen and Back Stage, announcements everywhere else
+- [ ] Confirm what each TV shows when it comes on. The proposal: the stream in the Kitchen and on both backstage TVs, announcements everywhere else
 - [ ] Decide whether the morning schedules turn the TVs on
 - [ ] Later, not yet: one button that turns everything on, the lights, the audio and the TVs
 - [ ] Confirm battery lights come on with no help from DMX

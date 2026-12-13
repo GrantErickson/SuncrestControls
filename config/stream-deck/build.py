@@ -146,17 +146,36 @@ TV_CONTENT = [  # what a TV can show: name and label, icon, and what it is
     ("USB", "usb", "the USB stick in the TV"),
     ("Local HDMI", "hdmi", "the HDMI input at the TV"),
 ]
-TVS = [  # number, name, icon, what it shows when it comes on. The defaults are a proposal until confirmed
-    (1, "Main Lobby", "tv_lobby", "Announcements"),
-    (2, "Right Lobby", "tv_lobby_right", "Announcements"),
-    (3, "Cafe", "tv_cafe", "Announcements"),
-    (4, "Entry Hall", "tv_hall", "Announcements"),
-    (5, "Kitchen", "tv_kitchen", "Stream"),
-    (6, "Meeting Room", "tv_meeting", "Announcements"),
-    (7, "Back Stage", "tv_backstage", "Stream"),
+# The TVs (the Page): ten, each with a VLAN 10 reservation, a wired drop and an SDI run to the ATEM in the Backstage
+# Rack. Six go in first. The other four are pre-wired but not installed: they stay defined here and hidden, with no
+# key, page, Library block, variable or connection, until installed is True. A TV keeps its old number where the
+# Page has its match, so its variable, connection, page and Library rows stay where they were.
+# Simple IP control works only on a Sony BRAVIA. Where the brand isn't confirmed, the TV gets no connection and no
+# Simple IP message: its keys still route its ATEM output, but can't turn it on or off or change its input
+TV_ROSTER = [  # number, name, icon, what it shows when it comes on, installed, brand, its key on TVs
+    (1, "Lobby Main", "tv_lobby", "Announcements", True, "Sony", "7/0/0"),      # 100". Was Main Lobby: TODO (Grant)
+    (2, "Lobby Side", "tv_lobby_right", "Announcements", True, "Sony", "7/0/1"),  # 75". Was Right Lobby: TODO (Grant)
+    (3, "Cafe 1", "tv_cafe", "Announcements", False, "Sony", None),             # future. Was Cafe
+    (4, "Cafe 2", "tv_cafe", "Announcements", False, "Sony", None),             # future. Was Entry Hall, which has no
+                                                                                # TV on the Page: TODO (Grant)
+    (5, "Kitchen", "tv_kitchen", "Stream", True, "Sony", "7/1/0"),              # 55" BRAVIA 3 II K-55XR30M2, tested
+    (6, "Meeting Room", "tv_meeting", "Announcements", True, "Sony", "7/1/1"),  # 65"
+    (7, "Stage Right", "tv_stage_right", "Stream", True, None, "7/1/2"),        # 75", donated by Jim. Was Back Stage.
+                                                                                # Brand unknown: TODO (Grant)
+    (8, "Stage Left", "tv_stage_left", "Stream", True, None, "7/0/2"),          # an existing TV, repurposed. Brand
+                                                                                # unknown: TODO (Grant)
+    (9, "Mission Wall", "tv_mission", "Announcements", False, "Sony", None),    # future
+    (10, "Fireplace Mantle", "tv_mantle", "Announcements", False, "Sony", None),  # future
 ]
-TV_AUX = {n: 17 + n for n, *_ in TVS}  # the ATEM output feeding each TV. A proposal: the Constellation's last seven
-                                        # of 24, leaving the low numbers to production
+# "Sony" on a TV not yet bought follows the rule that every TV is a Sony BRAVIA (the user, 2026-12-02). The defaults
+# are a proposal until confirmed
+TVS = [(n, name, icon, default) for n, name, icon, default, installed, *_ in TV_ROSTER if installed]  # on the TVs page
+SIMPLE_IP = {n for n, *_, installed, brand, _ in TV_ROSTER if installed and brand == "Sony"}  # the TVs Companion talks to
+TV_KEY = {n: key for n, *_, installed, _, key in TV_ROSTER if installed}
+# The ATEM output feeding each TV. A proposal, TODO (Grant), check it against the ATEM's output list: the first seven
+# keep the Constellation's last seven outputs, 18 to 24, and the rest count down from 17. The attic confidence monitor's
+# Aux and the multiview need outputs too
+TV_AUX = {**{n: 17 + n for n in range(1, 8)}, 8: 17, 9: 16, 10: 15}
 ATEM_SOURCES = {  # what the ATEM sends a TV for each kind of content: the variable that holds its source number, the
                   # number to start with and what that is (the user, 2026-11-22)
     "Stream": ("atem_stream", "10010", "M/E 1 Program"),
@@ -410,7 +429,7 @@ def power_down():
 
 
 ATEM_UPGRADE = 10  # bmd-atem 4.5.0 has eleven. Its expression upgrade renumbers aux outputs, so it must not run on these
-TV_CONNS = {f"tv{n}": n for n, *_ in TVS}
+TV_CONNS = {f"tv{n}": n for n, *_ in TVS if n in SIMPLE_IP}
 TV_POWER = {"power_on": "*SCPOWR0000000000000001", "power_off": "*SCPOWR0000000000000000"}
 
 
@@ -462,20 +481,25 @@ def from_atem(n):
 
 def tv_picture(n):
     """Sends TV n's picture for what tv<n>_src says: an ATEM source on the ATEM's output to it and the TV on the ATEM's
-    input, or the TV on its local HDMI input. Nothing for Off, or for USB, which waits until it's tried on a TV."""
+    input, or the TV on its local HDMI input. Nothing for Off, or for USB, which waits until it's tried on a TV.
+    A TV without Simple IP control gets only its ATEM output."""
     src = f"$(custom:tv{n}_src)"
     *rest, last = ATEM_SOURCES
     pick = f"$(custom:{ATEM_SOURCES[last][0]})"
     for c in reversed(rest):
         pick = f"{src} == '{c}' ? $(custom:{ATEM_SOURCES[c][0]}) : ({pick})"
+    route = action("atem", "aux", upgrade=ATEM_UPGRADE, aux=TV_AUX[n], input=expr(pick))
+    if n not in SIMPLE_IP:
+        return when(from_atem(n), [route])
     return when(f"{src} == 'Local HDMI'", [tv_input(n, TV_LOCAL_HDMI)], [
-        when(from_atem(n), [action("atem", "aux", upgrade=ATEM_UPGRADE, aux=TV_AUX[n], input=expr(pick)),
-                         tv_input(n, TV_ATEM_HDMI)])])
+        when(from_atem(n), [route, tv_input(n, TV_ATEM_HDMI)])])
 
 
 def tv_send(n):
     """Everything TV n's Send block does: off, or on and showing what tv<n>_src says, then the picture again once
-    a TV that was off has woken."""
+    a TV that was off has woken. For a TV without Simple IP control, only its ATEM output, once."""
+    if n not in SIMPLE_IP:
+        return [tv_picture(n)]
     return [when(f"$(custom:tv{n}_src) == 'Off'", [tv_power(n, False)],
                  [tv_power(n, True), tv_picture(n), wait(TV_WAKE_MS), tv_picture(n)])]
 
@@ -753,17 +777,34 @@ class Key:
         return f"{self.page}/{self.row}/{self.col}"
 
 
+TV_LIB_FIRST = 25  # each TV has two rows in the Library, two TVs a page from page 25
+ALL_TVS_PAGE = 28  # the blocks for every TV, on the third row of TV 7's page. TV 8 on start from page 29
+
+
+def tv_rows(n):
+    """The page and first row of TV n's two Library rows."""
+    i = n - 1 if n <= 7 else n  # TV 8 on skips the rest of page 28, where the All TVs blocks are
+    return TV_LIB_FIRST + i // 2, 2 * (i % 2)
+
+
+def tv_library_title(page):
+    tvs = [str(n) for n, *_ in TVS if tv_rows(n)[0] == page]
+    parts = ([("TVs " if len(tvs) > 1 else "TV ") + " and ".join(tvs)] if tvs else []) + (
+        ["All TVs"] if page == ALL_TVS_PAGE else [])
+    return "Library: " + " and ".join(parts)
+
+
+TV_PAGE = {n: 7 + n for n, *_ in TVS}  # each installed TV's page, 7 + its number, so a TV's page stays put as others
+                                       # are installed. A TV not installed leaves its page out
 PAGES = {  # every station is a Stream Deck +, and they all share these pages
     1: ("Home", "deck"), 2: ("More", "deck"), 3: ("Playlists", "deck"), 4: ("Light Control", "deck"),
     5: ("Audio Source", "deck"), 6: ("Audio Zones", "deck"), 7: ("TVs", "deck"),
-    **{7 + n: (f"{name} TV", "deck") for n, name, *_ in TVS},  # pages 8 to 14, one for each TV
+    **{TV_PAGE[n]: (f"{name} TV", "deck") for n, name, *_ in TVS},  # one for each installed TV
     20: ("Library: Zones", "library"), 21: ("Library: Music and Rooms", "library"),
     22: ("Library: Lights and Dials", "library"), 23: ("Library: Light Areas", "library"),
     24: ("Library: Zone Switches and Bluetooth", "library"),
-    25: ("Library: TVs 1 and 2", "library"), 26: ("Library: TVs 3 and 4", "library"),
-    27: ("Library: TVs 5 and 6", "library"), 28: ("Library: TV 7 and All TVs", "library"),
+    **{page: (tv_library_title(page), "library") for page in sorted({tv_rows(n)[0] for n, *_ in TVS} | {ALL_TVS_PAGE})},
 }
-TV_PAGE = {n: 7 + n for n, *_ in TVS}
 BOUNDS = {"deck": (4, 4), "library": (4, 8)}
 KEYS: dict[str, Key] = {}
 
@@ -808,14 +849,6 @@ IPAD_KEY = "2/1/0"  # iPad Mode, on More
 TVS_KEY = "2/1/1"   # the switch for every TV, on More
 
 
-TV_LIB_FIRST = 25  # each TV has two rows in the Library, two TVs a page from page 25
-
-
-def tv_rows(n):
-    """The page and first row of TV n's two Library rows."""
-    return TV_LIB_FIRST + (n - 1) // 2, 2 * ((n - 1) % 2)
-
-
 def tv_block(n, col):
     """Library location of a TV's block. Its first row holds Send, On and Off, columns 0 to 2. Its second holds a
     Show block for each thing it can show, numbered on from 3."""
@@ -828,7 +861,7 @@ TV_ON_LOC = {n: tv_block(n, 1) for n, *_ in TVS}
 TV_OFF_LOC = {n: tv_block(n, 2) for n, *_ in TVS}
 TV_SHOW = {n: {c: tv_block(n, 3 + i) for i, (c, *_rest) in enumerate(TV_CONTENT)} for n, *_ in TVS}
 TV_SENT = {loc: n for n, loc in TV_SEND.items()}
-ALL_TVS_ON, ALL_TVS_OFF, TVS_TOGGLE, TVS_RESEND = "28/2/0", "28/2/1", "28/2/2", "28/2/3"
+ALL_TVS_ON, ALL_TVS_OFF, TVS_TOGGLE, TVS_RESEND = (f"{ALL_TVS_PAGE}/2/{c}" for c in range(4))
 
 
 def lib(loc, label, down, does):
@@ -1050,7 +1083,7 @@ def build_library():
     lib(BT_RESET, "Bluetooth\nReset", [when(POWERED, [wing_level(bt_sel, SRC_NORMAL), setvar(bt_var, SRC_NORMAL)])],
         f"Puts Bluetooth back to its normal level, {SRC_NORMAL} dB. Only while the audio is on")
 
-    # Pages 25 and 26: a row for each TV, then the blocks for every TV. A TV's state lives in tv<n>_src, and
+    # Pages 25 to 29: two rows for each installed TV, then the blocks for every TV. A TV's state lives in tv<n>_src, and
     # only its Send block talks to the TV and the video system
     content_noun = {c: what for c, _, what in TV_CONTENT}
     for n, name, _, default in TVS:
@@ -1058,7 +1091,11 @@ def build_library():
             f"Sends the {name} TV what `tv{n}_src` says. Off turns it off. Anything else turns it on: Stream, "
             f"Announcements and Custom set ATEM output {TV_AUX[n]} to that source and the TV to HDMI {TV_ATEM_HDMI}, "
             f"and Local HDMI sets the TV to HDMI {TV_LOCAL_HDMI}. {TV_WAKE_MS / 1000:g} s later it sends the "
-            "picture again, for a TV that was waking up. USB only turns it on: there's no USB input to pick")
+            "picture again, for a TV that was waking up. USB only turns it on: there's no USB input to pick"
+            if n in SIMPLE_IP else
+            f"Sets ATEM output {TV_AUX[n]} to the source for what `tv{n}_src` says, for Stream, Announcements, "
+            f"Custom and SDI. The {name} TV's brand isn't confirmed, so it has no Simple IP control: Companion can't "
+            "turn it on or off or pick its input. TODO (Grant), once it's confirmed as a Sony")
         lib(TV_ON_LOC[n], f"TV{n}\nOn", [press(TV_SHOW[n][default])],
             f"Turns the {name} TV on showing its default, {content_noun[default]}. To change the default, point "
             "this at another Show block on the same row")
@@ -1397,12 +1434,15 @@ def build_pages():
     nav(6, 1, 2, 2, "Back", "back", "Opens More")
     nav(6, 1, 3, 1, "Home", "home")
     deck_dials(6, "zone")
-    # Page 7, TVs: tap a TV to open its page
-    for i, tv in enumerate(TVS):
-        tv_key(7, *divmod(i, 4), tv)
+    # Page 7, TVs: tap a TV to open its page. Each installed TV has its own key, and the rest stay blank
+    for tv in TVS:
+        tv_key(*at(TV_KEY[tv[0]]), tv)
     nav(7, 1, 3, 1, "Home", "home")
+    for r, c in ((r, c) for r in range(2) for c in range(4)):
+        if f"7/{r}/{c}" not in KEYS:
+            blank(7, r, c)
     deck_dials(7)
-    # Pages 8 to 14, one for each TV: its switch, then what it can show
+    # A page for each installed TV: its switch, then what it can show
     for tv in TVS:
         p = TV_PAGE[tv[0]]
         tv_switch_key(p, 0, 0, tv)
@@ -1662,10 +1702,15 @@ GLYPHS.update({
     "tv_lobby_right": _on_screen(f'<g transform="translate(-3.2 1.4) scale(.86)">{GLYPHS["lobby"]}</g>'
                                  '<path d="M17 12.6h6M20.2 9.6l3 3-3 3"/>', 0.6),
     "tv_cafe": _on_screen(GLYPHS["cup"]),
-    "tv_hall": _on_screen(GLYPHS["hall"]),
     "tv_kitchen": _on_screen(GLYPHS["chef"]),
     "tv_meeting": _on_screen(GLYPHS["meeting"]),
-    "tv_backstage": _on_screen(GLYPHS["curtains"]),
+    # The stage curtains, with an arrow to the side the TV is on
+    "tv_stage_right": _on_screen(f'<g transform="translate(-3.2 1.4) scale(.86)">{GLYPHS["curtains"]}</g>'
+                                 '<path d="M17 12.6h6M20.2 9.6l3 3-3 3"/>', 0.6),
+    "tv_stage_left": _on_screen(f'<g transform="translate(6.56 1.4) scale(.86)">{GLYPHS["curtains"]}</g>'
+                                '<path d="M7 12.6H1M3.8 9.6l-3 3 3 3"/>', 0.6),
+    "tv_mission": _on_screen(GLYPHS["church"]),
+    "tv_mantle": _on_screen(GLYPHS["flame"]),
     "tv_power": _on_screen(GLYPHS["power"], 0.52),
     # Two screens, for the key that opens TVs
     "tvs": ('<path d="M6 6.8V6a1.5 1.5 0 0 1 1.5-1.5h12A1.5 1.5 0 0 1 21 6v7.5a1.5 1.5 0 0 1-1.5 1.5H17.5"/>'
@@ -3203,7 +3248,9 @@ def tests():
     groups = surface_groups()
     ok("every station starts on Home with every page", all(
         g["startup_page"] == 1 and g["allowed_pages"] == DECK_PAGES for g in groups.values()) and len(groups) == 4)
-    ok("pages are numbered from 1 with no gaps", DECK_PAGES == list(range(1, len(DECK_PAGES) + 1)))
+    ok("the pages run from Home to TVs, 1 to 7, then each installed TV's page at 7 + its number",
+       DECK_PAGES == list(range(1, 8)) + [7 + n for n, *_ in TVS] and max(DECK_PAGES) < min(
+           p for p, (_, kind) in PAGES.items() if kind == "library"))
     ok("every page fills its 8 keys, 4 strip panels and 4 dials, so its picture stays whole",
        all(f"{p}/{r}/{c}" in KEYS for p in DECK_PAGES for r in range(4) for c in range(4)))
     ok("every page has a picture", all(p in PAGE_PICTURE for p in DECK_PAGES))
@@ -3615,7 +3662,9 @@ def tests():
     ok("a playlist key turns the system on", s.vars["audio_power"] == "1" and s.hears(1) == "Playlist")
     # TVs
     defaults = [d for *_, d in TVS]
-    tv_keys = {n: f"7/{r}/{c}" for n, (r, c) in ((tv[0], divmod(i, 4)) for i, tv in enumerate(TVS))}
+    default_of = {n: d for n, *_, d in TVS}
+    tv_keys = dict(TV_KEY)
+    sony_tv = TVS[0][0]  # a TV on Simple IP control, for the checks below
 
     def tv_states(st):
         return [st.vars[f"tv{n}_src"] for n, *_ in TVS]
@@ -3639,19 +3688,20 @@ def tests():
     ok("each TV's key is green and shows what it shows", all(
         label_of(s, tv_keys[n])[1] == "on" and s.eval(KEYS[tv_keys[n]].sub) == d for n, *_, d in TVS))
     s.log.clear()
-    s.press(content_key(3, "Stream"))
-    ok("a content key switches its TV and lights, and only that TV is sent anything", s.vars["tv3_src"] == "Stream"
-       and lit(s, content_key(3, "Stream")) and not lit(s, content_key(3, "Announcements"))
-       and tv_sends(s) == [("tv", 3, "Stream")] and s.eval(KEYS[tv_keys[3]].sub) == "Stream")
-    s.press(f"{TV_PAGE[3]}/0/0")
-    ok("a TV's switch turns it off, turning red and saying Turn On", s.vars["tv3_src"] == "Off"
-       and label_of(s, f"{TV_PAGE[3]}/0/0") == ("Turn On", "active") and label_of(s, tv_keys[3])[1] == "active"
-       and not any(lit(s, content_key(3, c)) for c, *_ in TV_CONTENT) and tv_sends(s)[-1] == ("tv", 3, "Off"))
+    t1 = sony_tv
+    s.press(content_key(t1, "Stream"))
+    ok("a content key switches its TV and lights, and only that TV is sent anything", s.vars[f"tv{t1}_src"] == "Stream"
+       and lit(s, content_key(t1, "Stream")) and not lit(s, content_key(t1, "Announcements"))
+       and tv_sends(s) == [("tv", t1, "Stream")] and s.eval(KEYS[tv_keys[t1]].sub) == "Stream")
+    s.press(f"{TV_PAGE[t1]}/0/0")
+    ok("a TV's switch turns it off, turning red and saying Turn On", s.vars[f"tv{t1}_src"] == "Off"
+       and label_of(s, f"{TV_PAGE[t1]}/0/0") == ("Turn On", "active") and label_of(s, tv_keys[t1])[1] == "active"
+       and not any(lit(s, content_key(t1, c)) for c, *_ in TV_CONTENT) and tv_sends(s)[-1] == ("tv", t1, "Off"))
     ok("with some TVs on, the TVs key stays green and says how many",
        label_of(s, TVS_KEY) == ("Turn TVs Off", "on") and s.eval(KEYS[TVS_KEY].sub) == f"{len(TVS) - 1} of {len(TVS)} on")
-    s.press(f"{TV_PAGE[3]}/0/0")
-    ok("a TV turned back on shows its default, not what it showed last", s.vars["tv3_src"] == defaults[2]
-       and label_of(s, f"{TV_PAGE[3]}/0/0") == ("Turn Off", "on"))
+    s.press(f"{TV_PAGE[t1]}/0/0")
+    ok("a TV turned back on shows its default, not what it showed last", s.vars[f"tv{t1}_src"] == default_of[t1]
+       and label_of(s, f"{TV_PAGE[t1]}/0/0") == ("Turn Off", "on"))
     s.press(f"{TV_PAGE[6]}/0/0")
     s.press(content_key(6, "Local HDMI"))
     ok("a content key turns its TV on if it's off", s.vars["tv6_src"] == "Local HDMI")
@@ -3663,13 +3713,13 @@ def tests():
     s.press(content_key(5, "Local HDMI"))
     s.press(ALL_TVS_ON)
     ok("All TVs On leaves a TV that's already on showing what it shows",
-       tv_states(s) == defaults[:4] + ["Local HDMI"] + defaults[5:])
+       tv_states(s) == [("Local HDMI" if n == 5 else d) for n, *_, d in TVS])
     s = Sim()
     s.press("2/1/2")
     ok("TVs on More opens the TVs page", s.page == 7)
-    s.press(tv_keys[4])
-    ok("a TV's key opens its page", s.page == TV_PAGE[4])
-    s.press(f"{TV_PAGE[4]}/1/3")
+    s.press(tv_keys[5])
+    ok("a TV's key opens its page", s.page == TV_PAGE[5])
+    s.press(f"{TV_PAGE[5]}/1/3")
     ok("Back on a TV's page returns to TVs", s.page == 7)
     ok("every TV page names its TV, then offers each thing it can show, then Back", all(
         s.eval(KEYS[f"{TV_PAGE[n]}/0/0"].sub) == name
@@ -3687,7 +3737,7 @@ def tests():
     s.log.clear()
     s.press(CLOSE_UP)
     ok("Close Up turns every TV off", tv_states(s) == ["Off"] * len(TVS)
-       and all(("tv%d" % n, "power_off") in s.log for n, *_ in TVS))
+       and all(("tv%d" % n, "power_off") in s.log for n in SIMPLE_IP))
 
     # What reaches the TVs and the ATEM
     def hw(st, n):
@@ -3695,36 +3745,56 @@ def tests():
 
     def picture(st, n, content):
         var = ATEM_SOURCES[content][0]
-        return [("atem", TV_AUX[n], st.vars[var]), (f"tv{n}", f"hdmi{TV_ATEM_HDMI}")]
+        return [("atem", TV_AUX[n], st.vars[var])] + ([(f"tv{n}", f"hdmi{TV_ATEM_HDMI}")] if n in SIMPLE_IP else [])
 
     s = Sim()
-    s.press(content_key(3, "Stream"))
+    t1 = sony_tv
+    on1 = (f"tv{t1}", "power_on")
+    s.press(content_key(t1, "Stream"))
     ok("Stream turns the TV on, gives its ATEM output the Stream source and sets the TV to the ATEM's input, "
-       "then sends the picture again", hw(s, 3) == [("tv3", "power_on")] + picture(s, 3, "Stream") * 2
+       "then sends the picture again", hw(s, t1) == [on1] + picture(s, t1, "Stream") * 2
        and s.vars["atem_stream"] == ATEM_SOURCES["Stream"][1])
     for content in ("Announcements", "Custom", "SDI"):
         s.vars[ATEM_SOURCES[content][0]] = "7"
         s.log.clear()
-        s.press(content_key(3, content))
-        ok(f"{content} sends the source in its variable", hw(s, 3) == [("tv3", "power_on")] + picture(s, 3, content) * 2
-           and hw(s, 3)[1] == ("atem", TV_AUX[3], "7"))
+        s.press(content_key(t1, content))
+        ok(f"{content} sends the source in its variable", hw(s, t1) == [on1] + picture(s, t1, content) * 2
+           and hw(s, t1)[1] == ("atem", TV_AUX[t1], "7"))
     s.log.clear()
-    s.press(content_key(3, "Local HDMI"))
+    s.press(content_key(t1, "Local HDMI"))
     ok("Local HDMI sets the TV to its own input and leaves the ATEM alone",
-       hw(s, 3) == [("tv3", "power_on")] + [("tv3", f"hdmi{TV_LOCAL_HDMI}")] * 2)
+       hw(s, t1) == [on1] + [(f"tv{t1}", f"hdmi{TV_LOCAL_HDMI}")] * 2)
     s.log.clear()
-    s.press(content_key(3, "USB"))
-    ok("USB only turns the TV on for now", hw(s, 3) == [("tv3", "power_on")])
+    s.press(content_key(t1, "USB"))
+    ok("USB only turns the TV on for now", hw(s, t1) == [on1])
     s.log.clear()
-    s.press(f"{TV_PAGE[3]}/0/0")
-    ok("a TV's switch turns it off and sends nothing else", hw(s, 3) == [("tv3", "power_off")])
+    s.press(f"{TV_PAGE[t1]}/0/0")
+    ok("a TV's switch turns it off and sends nothing else", hw(s, t1) == [(f"tv{t1}", "power_off")])
+    unknown = [n for n, *_ in TVS if n not in SIMPLE_IP]
+    s = Sim()
+    for n in unknown:
+        s.press(content_key(n, "Stream"))
+        s.press(content_key(n, "Local HDMI"))
+        s.press(f"{TV_PAGE[n]}/0/0")
+    ok("a TV whose brand isn't confirmed gets no connection and no Simple IP message: Stream only routes its ATEM "
+       "output, once", all(f"tv{n}" not in export()["instances"] for n in unknown)
+       and [e for e in s.log if e[0] != "tv"] == [e for n in unknown for e in [("atem", TV_AUX[n], s.vars["atem_stream"])]]
+       and not any(a["connectionId"] not in ("internal", "atem") for n in unknown for a in walk(KEYS[TV_SEND[n]].down)))
     s = Sim()
     s.press(content_key(5, "Stream"))
     ok("a TV's keys reach only that TV and its own ATEM output", all(
         e[0] == "tv5" or e == ("atem", TV_AUX[5], s.vars["atem_stream"])
         for e in s.log if e[0] in TV_CONNS or e[0] == "atem"))
-    ok("every TV has its own ATEM output", len(set(TV_AUX.values())) == len(TVS))
+    ok("every TV on the Page, installed or not, has its own ATEM output", set(TV_AUX) == {n for n, *_ in TV_ROSTER}
+       and len(set(TV_AUX.values())) == len(TV_ROSTER) and all(1 <= o <= 24 for o in TV_AUX.values()))
     file_text = json.dumps(export())
+    hidden = [n for n, *_, installed, _, _ in TV_ROSTER if not installed]
+    ok(f"only the {len(TVS)} installed TVs show, and the {len(hidden)} still to come have no key, page, block, variable "
+       "or connection", len(TV_ROSTER) == 10 and len(TVS) == 6 and len(hidden) == 4
+       and sorted(k.label for k in KEYS.values() if k.page == 7 and k.row < 2 and k.kind != "blank")
+       == sorted([name for _, name, *_ in TVS] + ["Home"])
+       and not any(re.search(rf"\btv{n}(\b|_)", file_text) or n in TV_PAGE for n in hidden)
+       and all(f"tv{n}_src" in Sim().vars for n, *_ in TVS))
     ok("nothing in the file uses 192.168.50, now VLAN 50 Door_Access", "192.168.50." not in file_text)
     dmx = export()["instances"]["dmx"]
     ok(f"the lights go out as sACN universe {SACN_UNIVERSE}, sent only to the Lobby sACN DMX Gateway",
@@ -3760,8 +3830,8 @@ def tests():
            and m["options"]["id_send"]["value"].startswith("*SC") for m in sent)
        and sent[0]["options"]["id_send"]["value"] == "*SCINPT0000000100000001")
     tv_conns = [c for conn, c in export()["instances"].items() if conn in TV_CONNS]
-    ok("every TV is a Sony on Simple IP control, through the generic TCP/UDP module on TCP port 20060",
-       len(tv_conns) == len(TVS)
+    ok("every TV known to be a Sony is on Simple IP control, through the generic TCP/UDP module on TCP port 20060",
+       len(tv_conns) == len(SIMPLE_IP) == len(TV_CONNS)
        and all(c["moduleId"] == "generic-tcp-udp" and c["config"]["port"] == TV_PORT and c["config"]["prot"] == "tcp"
                for c in tv_conns)
        and all(a["definitionId"] == "send" for n, *_ in TVS for a in walk(KEYS[TV_SEND[n]].down)
@@ -3775,7 +3845,8 @@ def tests():
            ALL_TVS_ON, ALL_TVS_OFF, TVS_TOGGLE, TVS_RESEND}) == len(TVS) * (3 + len(TV_CONTENT)) + 4)
     s.press(TVS_KEY)
     ok("Turn TVs On turns each TV on once and sends it its default", all(
-        hw(s, n) == [(f"tv{n}", "power_on")] + picture(s, n, d) * 2 for n, *_, d in TVS))
+        hw(s, n) == ([(f"tv{n}", "power_on")] + picture(s, n, d) * 2 if n in SIMPLE_IP else picture(s, n, d))
+        for n, *_, d in TVS))
     # Every display evaluates in every state without an error
     states = [Sim(), Sim(), Sim(), Sim(connected=False), Sim()]
     states[1].press(TVS_KEY)
@@ -3942,6 +4013,24 @@ def library_table(number):
     return "\n".join(rows)
 
 
+def page_list_conns():
+    """The TV connections in words, such as `tv1`, `tv2`, `tv5` and `tv6`."""
+    names = [f"`{c}`" for c in TV_CONNS]
+    return ", ".join(names[:-1]) + " and " + names[-1] if len(names) > 1 else "".join(names)
+
+
+def page_list(pages):
+    """Page numbers in words: 8, 9 and 12 to 15. A run of three or more reads as from one to another."""
+    pages, runs = sorted(pages), []
+    for p in pages:
+        if runs and p == runs[-1][-1] + 1:
+            runs[-1].append(p)
+        else:
+            runs.append([p])
+    words = [f"{r[0]} to {r[-1]}" if len(r) > 2 else ", ".join(map(str, r)) for r in runs]
+    return ", ".join(words[:-1]) + " and " + words[-1] if len(words) > 1 else words[0]
+
+
 def write_doc(count, checks):
     t = []
     a = t.append
@@ -3965,8 +4054,8 @@ def write_doc(count, checks):
       f"the generic TCP/UDP module, each ended with a carriage return | `DEACTIVATE`, then `SEQUP{SEQ_SECONDS}` |\n"
       f"| Powered speakers | {', '.join(f'`{c}`, {addr(ip)}' for c, ip in SPEAKER_PLUGS)} | On and off through "
       "the TP-Link Kasa Smart Plug module, one connection a plug | Power On |\n"
-      f"| TVs | `tv1` to `tv{len(TVS)}`, "
-      + (f"{addr(TV_IP)}, VLAN 10 reservations" if not TV_IPS else ", ".join(f"`tv{n}` {tv_ip(n)}" for n, *_ in TVS))
+      f"| TVs | {page_list_conns()}, "
+      + (f"{addr(TV_IP)}, VLAN 10 reservations" if not TV_IPS else ", ".join(f"`tv{n}` {tv_ip(n)}" for n in SIMPLE_IP))
       + f", TCP {TV_PORT} | Sony's Simple IP "
       "control through the generic TCP/UDP module: 24-byte messages, each ended with a line feed | "
       f"`{TV_POWER['power_on']}`, then `*SCINPT00000001{TV_ATEM_HDMI:08d}` for HDMI {TV_ATEM_HDMI} |\n"
@@ -4017,8 +4106,10 @@ def write_doc(count, checks):
     notes = {
         2: "More is the jumping-off point to the pages below it. Its dials match Home's. Turn TVs On and Off "
            "switches every TV at once, and TVs opens the page for each TV.",
-        7: f"A key for each of the {len(TVS)} TVs: green while it's on, with what it shows above its name, and red "
-           "while it's off. Tap one to open its page.",
+        7: f"A key for each of the {len(TVS)} TVs installed: green while it's on, with what it shows above its name, "
+           "and red while it's off. Tap one to open its page. The spare key is blank. The "
+           f"{len(TV_ROSTER) - len(TVS)} TVs still to come have no key until they're installed, and then need a "
+           "second TVs page or a new layout.",
         3: f"{len(PLAYLISTS)} playlists and Home. Each playlist key plays its WiiM preset of the same number and is "
            "lit while it plays. In a silent room it starts music inside, the way Music on Home does. For music "
            "outside too, switch the entries on in Audio Zones. The Music Everywhere block stays in the Library for "
@@ -4033,15 +4124,16 @@ def write_doc(count, checks):
            "Vestibule then turns that zone on or off, and the Zone dial sets its volume. A zone switched on plays what the other zones are playing, or the source played last if "
            "nothing is, and turns the audio system on if it's off.",
     }
-    first_tv, last_tv = TV_PAGE[TVS[0][0]], TV_PAGE[TVS[-1][0]]
+    first_tv = TV_PAGE[TVS[0][0]]
     for n in DECK_PAGES:
-        if first_tv < n <= last_tv:
+        if n in TV_PAGE.values() and n != first_tv:
             continue  # the TV pages are alike, so the first one stands for them all
         if n == first_tv:
-            a(f"### Pages {first_tv} to {last_tv}: each TV\n")
+            a(f"### Pages {page_list(TV_PAGE.values())}: each TV\n")
             a("Each TV has a page like this one, shown for the first TV. The first key names the TV and switches it, "
               "green and saying Turn Off while it's on, red and saying Turn On while it's off. The next five choose "
-              "what it shows, turning it on if it's off, and the one it shows is lit. Back returns to TVs.\n")
+              "what it shows, turning it on if it's off, and the one it shows is lit. Back returns to TVs. A TV's "
+              "page is 7 plus its number, so it stays put when the TVs still to come are installed.\n")
             a("| Page | TV | Variable | Shows when it comes on |\n| --- | --- | --- | --- |")
             for tn, name, _, default in TVS:
                 a(f"| {TV_PAGE[tn]} | {name} | `tv{tn}_src` | {default} |")
@@ -4088,19 +4180,29 @@ def write_doc(count, checks):
       "`audio_power`, so they always agree. To use a different power switch, change only those two blocks and that "
       "trigger. To add a powered speaker, add its plug to `SPEAKER_PLUGS` in build.py.\n")
     a("## TVs\n")
-    a(f"Each of the {len(TVS)} TVs keeps its state in one variable, `tv1_src` to `tv{len(TVS)}_src`: what it shows, "
-      "or Off. It can show " + ", ".join(f"{what} ({c})" for c, _, what in TV_CONTENT[:-1])
+    a(f"The Page has {len(TV_ROSTER)} TVs. {len(TVS)} go in first, and only they are in the file. Each keeps its "
+      "state in one variable, " + ", ".join(f"`tv{n}_src`" for n, *_ in TVS[:-1]) + f" and `tv{TVS[-1][0]}_src`: "
+      "what it shows, or Off. It can show " + ", ".join(f"{what} ({c})" for c, _, what in TV_CONTENT[:-1])
       + f" or {TV_CONTENT[-1][2]} ({TV_CONTENT[-1][0]}). A TV that comes on shows its default, from this "
       "table, rather than what it showed last, so it's always predictable. Choosing what a TV shows turns it on.\n")
-    a("| TV | Default | Connection | ATEM output | Its rows in the Library |\n| --- | --- | --- | --- | --- |")
+    a("| TV | Default | Connection | ATEM output, proposed | Its rows in the Library |\n"
+      "| --- | --- | --- | --- | --- |")
     for tn, name, _, default in TVS:
         pg, row = tv_rows(tn)
-        a(f"| {name} | {default} | `tv{tn}`, {addr(tv_ip(tn))} | "
-          f"{TV_AUX[tn]} | `{pg}/{row}` and `{pg}/{row + 1}` |")
+        conn = (f"`tv{tn}`, {addr(tv_ip(tn))}" if tn in SIMPLE_IP
+                else "None: its brand isn't confirmed, so it gets no Simple IP control (TODO, Grant)")
+        a(f"| {name} | {default} | {conn} | {TV_AUX[tn]} | `{pg}/{row}` and `{pg}/{row + 1}` |")
     a("")
+    a("Still to come, pre-wired but not installed, so they're defined in build.py and left out of the file until "
+      "`installed` is True: " + ", ".join(f"{name} (`tv{n}`, output {TV_AUX[n]})"
+                                         for n, name, *_, installed, _, _ in TV_ROSTER if not installed) + ".\n")
+    a("The ATEM outputs are a proposal to check against the ATEM's output list, which also needs outputs for the attic "
+      "confidence monitor and the multiview.\n")
     a("Every block that changes a TV sets its variable, then runs that TV's Send block, the first on its first row. "
       "The second row has a Show block for each thing it can show. Only "
       "the Send blocks talk to the TVs and the ATEM. Off turns the TV off. Anything else turns it on, and then:\n")
+    a("A TV whose brand isn't confirmed gets only the ATEM column: Companion can't turn it on or off or change its "
+      "input, so someone does that with its remote.\n")
     a("| It shows | The ATEM | The TV |\n| --- | --- | --- |")
     for c, (var, number, what) in ATEM_SOURCES.items():
         a(f"| {c} | The TV's output takes the source in `{var}`, {number} to start with: {what} | HDMI {TV_ATEM_HDMI} |")
@@ -4295,9 +4397,9 @@ def sample_state(ipad=False):
     s.turn("4/3/2", "right")
     s.press(SCENE_LOC["Music Inside"])
     s.wing[f"ch{MIC_CH}_level"] = -8.0
-    s.press(TVS_KEY)  # every TV on, then Back Stage off and Cafe switched to the stream
+    s.press(TVS_KEY)  # every TV on, then Stage Right off and Lobby Main switched to the stream
     s.press(f"{TV_PAGE[7]}/0/0")
-    s.press(f"{TV_PAGE[3]}/0/1")
+    s.press(f"{TV_PAGE[1]}/0/1")
     if ipad:
         s.press(IPAD_KEY, held=True)
     return s
@@ -4370,17 +4472,17 @@ def main():
         write_doc(len(KEYS), count)
         live, ipad, off = sample_state(), sample_state(ipad=True), sample_state()
         off.press("1/1/0")
-        cafe = TV_PAGE[3]
+        first = TV_PAGE[TVS[0][0]]
         shown = [n for n in DECK_PAGES if n not in TV_PAGE.values()]
         for cards, name, width, height, title, note in (
                 ([(n, f"Page {n}: {PAGES[n][0]}", live) for n in shown]
-                 + [(cafe, f"Pages {TV_PAGE[1]} to {TV_PAGE[len(TVS)]}: each TV, here the {PAGES[cafe][0]}", live),
+                 + [(first, f"Pages {page_list(TV_PAGE.values())}: each TV, here the {PAGES[first][0]}", live),
                     (1, "Home in iPad Mode", ipad), (1, "Home with the audio off", off),
                     (4, "Light Control in iPad Mode", ipad)],
                  "stream-deck-pages", 1720, 2100, "Stream Deck + pages, shared by every station",
                  "The touch strip shows each dial's value live. Shown with Lights 2 at 80%, music playing inside, "
                  "the mics at -8 dB, the Fireplace turned off, Chandeliers picked and turned up, Lobby picked "
-                 "on Audio Zones, and every TV on but Back Stage, with the Cafe TV switched to the stream. The last "
+                 "on Audio Zones, and every TV on but Stage Right, with the Lobby Main TV switched to the stream. The last "
                  "three cards show the lights locked in iPad Mode, and the audio system off, with the power key red "
                  "and saying Turn Audio On, and the audio dials greyed out."),):
             page = layout(cards, tmp / name, width, title, note)

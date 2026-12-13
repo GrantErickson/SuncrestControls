@@ -19,7 +19,7 @@ Companion holds the button layouts, the logic and the lights. Every page, artwor
 
 1. Open [Import/Export](https://github.com/bitfocus/companion/blob/main/docs/user-guide/3_config/import-export.md) and choose [lobby.companionconfig](../config/stream-deck/lobby.companionconfig).
 2. On the **Full Import** tab, leave every available category selected, including the **Image Library** and all three under **Surfaces**, and choose **Full Reset & Import**. It replaces everything in Companion with the file, so do the same each time you load a rebuilt file. See [Loading a rebuilt file](#loading-a-rebuilt-file).
-3. Open Connections and confirm the fourteen below. Companion uses the newest installed version of each module, so if one reports a missing module, install it from the Modules page. A connection whose address isn't on the [Page](04-network-plan.md) yet comes in turned off: see the table.
+3. Open Connections and confirm the eleven below. Companion uses the newest installed version of each module, so if one reports a missing module, install it from the Modules page. A connection whose address isn't on the [Page](04-network-plan.md) yet comes in turned off: see the table.
 4. Run [bench test 13](09-testing.md).
 
 | Connection | Module | Settings in the file |
@@ -30,11 +30,11 @@ Companion holds the button layouts, the logic and the lights. Every page, artwor
 | `power` | [generic-tcp-udp](https://github.com/bitfocus/companion-module-generic-tcp-udp) | UDP to 192.168.40.65, port 30333, the Juice Goose iP-1520 that sequences the rack's switched outlets |
 | `speaker1`, `speaker2` | [tplink-kasasmartplug](https://github.com/bitfocus/companion-module-tplink-kasasmartplug) | Plug IP 192.168.40.x for both, network scan off, polling on. The Kasa plugs on the powered speakers. **Off**: TODO, the plugs aren't on the Page yet |
 | `atem` | [bmd-atem](https://github.com/bitfocus/companion-module-bmd-atem) | 192.168.30.20 on VLAN 30, model 4 M/E Constellation HD. The production ATEM, which feeds each TV from its own output. Needs the UDM rule from 192.168.40.10 on UDP 9910 |
-| `tv1` to `tv7` | [generic-tcp-udp](https://github.com/bitfocus/companion-module-generic-tcp-udp) | TCP to 192.168.10.x, port 20060, Sony's Simple IP control. **Off**: TODO, each TV's VLAN 10 reservation isn't assigned yet. Needs the UDM rule from 192.168.40.10 on TCP 20060 |
+| `tv1`, `tv2`, `tv5`, `tv6` | [generic-tcp-udp](https://github.com/bitfocus/companion-module-generic-tcp-udp) | TCP to 192.168.10.x, port 20060, Sony's Simple IP control, for Lobby Main, Lobby Side, Kitchen and Meeting Room. **Off**: TODO, each TV's VLAN 10 reservation isn't assigned yet. Needs the UDM rule from 192.168.40.10 on TCP 20060. Stage Right (`tv7`) and Stage Left (`tv8`) get no connection until their brand is confirmed as a Sony, and the four TVs still to come none until they're installed |
 
 The Wing module's stable releases can't take expressions in their options, so every dial sets its fader from a variable instead: the level box's **Use Variables** is ticked, with a variable such as `$(custom:mic_level)`. Leave it that way. Version 2.4 converts these by itself when it's installed.
 
-The WiiM uses a self-signed certificate, which is why the file accepts it. The file holds pages, variables, triggers, connections, 173 artwork images, the Elgato Stream Deck surface integration, and four surface groups. It doesn't hold the decks themselves or passwords, so add those next. The TVs need no key. [TVs](15-tvs.md#setting-up-each-bravia-3-ii) has the settings on each TV, and the [TV sheet](../config/network/tvs.csv) lists them.
+The WiiM uses a self-signed certificate, which is why the file accepts it. The file holds pages, variables, triggers, connections, 168 artwork images, the Elgato Stream Deck surface integration, and four surface groups. It doesn't hold the decks themselves or passwords, so add those next. The TVs need no key. [TVs](15-tvs.md#setting-up-each-bravia-3-ii) has the settings on each TV, and the [TV sheet](../config/network/tvs.csv) lists them.
 
 Companion 5 drives USB Stream Decks through a surface integration. A full reset replaces the integrations with the ones in the file, which is why the file carries the Elgato one. An import that resets surfaces from a file without it leaves every Stream Deck showing Offline.
 
@@ -74,7 +74,7 @@ Every station starts with every page. To keep a door to the basics, open **Surfa
 | 5, Audio Source | Auditorium, Music, Bluetooth, Lobby Stage and the Bluetooth level | Playing Bluetooth or the Lobby Stage, and setting the Bluetooth level |
 | 6, Audio Zones | Each zone on or off, and its volume | Changing a single zone |
 | 7, TVs | A key for each TV, opening its page | Reaching any single TV. Turn TVs On and Off stays on More |
-| 8 to 14, one for each TV | That TV on or off, and what it shows | Changing that TV. Take out the pages of TVs a door has no business with |
+| 8, 9 and 12 to 15, one for each installed TV | That TV on or off, and what it shows | Changing that TV. Take out the pages of TVs a door has no business with |
 
 A key that opens a page the group can't use sends that deck to its first allowed page instead, which is Home. So on a door locked out of More, **More** simply stays on Home. Companion 5.1.3's surface groups work this way.
 
@@ -116,10 +116,11 @@ A full reset clears the rest of Companion as well, so the file carries what woul
 | 5 | Audio Source | Every station, unless locked out |
 | 6 | Audio Zones | Every station, unless locked out |
 | 7 | TVs | Every station, unless locked out |
-| 8 to 14 | Main Lobby TV, Right Lobby TV, Cafe TV, Entry Hall TV, Kitchen TV, Meeting Room TV, Back Stage TV | Every station, unless locked out |
-| 20 to 26 | Library, the shared building blocks | No surface |
+| 8, 9 | Lobby Main TV, Lobby Side TV | Every station, unless locked out |
+| 12 to 15 | Kitchen TV, Meeting Room TV, Stage Right TV, Stage Left TV | Every station, unless locked out |
+| 20 to 25, 27 to 29 | Library, the shared building blocks | No surface |
 
-The Library is why this stays maintainable. Each real key runs a Library block with **Button: Trigger press and release**, so a change happens in one place. Pages 15 to 19 are empty.
+The Library is why this stays maintainable. Each real key runs a Library block with **Button: Trigger press and release**, so a change happens in one place. A TV's page is 7 plus its number, so it stays put as the other TVs are installed. Pages 10, 11, 16 and 17 wait for the four TVs still to come, and 18, 19 and 26 are empty.
 
 ## The main page
 
@@ -170,7 +171,7 @@ More is the jumping-off point. Its dials match Home's, and **Home** is in the bo
 - **Audio Zones** has a key for each zone: Lobby, Main Entry, North Entry, Bathrooms and Vestibule. Tap one to pick it. The switch beside Vestibule names the picked zone and turns it on or off: green and saying Turn Off while it plays, red and saying Turn On while it's off. A zone switched on plays what the other zones are playing, or the source played last if nothing is, and turns the audio system on if it's off. The third dial, Zone, sets the picked zone's volume.
 
 - **Turn TVs Off** or **Turn TVs On** switches every TV at once. It's green while any TV is on, saying Turn TVs Off, with how many are on when it isn't all of them. It's red while they're all off, saying Turn TVs On, and a press turns each TV on showing its default.
-- **TVs** opens a page with a key for each TV: Main Lobby, Right Lobby, Cafe, Entry Hall, Kitchen, Meeting Room and Back Stage. Each is green while that TV is on, with what it shows above its name, and red while it's off. Tap one to open that TV's page.
+- **TVs** opens a page with a key for each installed TV: Lobby Main, Lobby Side and Stage Left on the top row, then Kitchen, Meeting Room, Stage Right and Home. The top row's last key is a blank spare. Each is green while that TV is on, with what it shows above its name, and red while it's off. Tap one to open that TV's page. Stage Right and Stage Left only pick what their ATEM output shows until their brand is confirmed.
 - **Each TV's page** starts with a switch that names the TV: green and saying Turn Off while it's on, red and saying Turn On while it's off. The next six keys choose what it shows: Stream, Announcements, Custom, SDI, USB and Local HDMI. The one it shows is lit, and choosing one turns the TV on. Back returns to TVs, whose last key is Home. [TVs](15-tvs.md) has the defaults and how the TVs connect.
 
 Blank keys show their piece of the page's picture and do nothing.

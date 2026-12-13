@@ -1,6 +1,6 @@
 # Starting a USB slideshow on a Sony
 
-Can a deck key start a slideshow from a USB stick in a Sony BRAVIA? This page collects every way to control the TV and what each can do with the stick. It was researched on 2026-11-28 against the Kitchen TV, a BRAVIA 3 II (K-55XR30M2) on Google TV at 192.168.0.60, by querying the TV itself and reading Sony's and Google's documents. [TVs](15-tvs.md#usb) has how the deck's USB key works today and how to prepare a stick.
+Can a deck key start a slideshow from a USB stick in a Sony BRAVIA? This page collects every way to control the TV and what each can do with the stick. It was researched on 2026-11-28 against the Kitchen TV, a BRAVIA 3 II (K-55XR30M2) on Google TV, then on a bench network at 192.168.0.60 (it now gets a VLAN 10 reservation), by querying the TV itself and reading Sony's and Google's documents. [TVs](15-tvs.md#usb) has how the deck's USB key works today and how to prepare a stick.
 
 ## The short answer
 

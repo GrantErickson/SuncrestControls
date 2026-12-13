@@ -48,7 +48,7 @@ When you leave for the night, press **Lights Off** and **Turn Audio Off**, then 
 
 Press **More**. The key beside **iPad Mode** switches every TV at once: green and saying **Turn TVs Off** while any is on, red and saying **Turn TVs On** while they're all off. Each TV comes on showing what it usually shows.
 
-To change one TV, press **More**, then **TVs**, then that TV. Green means it's on, and the line above its name says what it shows. On its page:
+To change one TV, press **More**, then **TVs**, then that TV: **Lobby Main**, **Lobby Side**, **Stage Left**, **Kitchen**, **Meeting Room** or **Stage Right**. Green means it's on, and the line above its name says what it shows. On its page:
 
 | Press | What happens |
 | --- | --- |
@@ -61,6 +61,8 @@ To change one TV, press **More**, then **TVs**, then that TV. Green means it's o
 | Local HDMI | A laptop or player plugged in at that TV |
 
 The one it shows is lit. Choosing one turns the TV on if it's off. **Back** returns to the list of TVs.
+
+For now the deck can't turn the two backstage TVs, **Stage Left** and **Stage Right**, on or off. Turn them on with their remote and pick the input the switcher feeds. The deck still chooses what that input shows.
 
 ## Playing music from a phone
 
