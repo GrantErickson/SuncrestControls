@@ -37803,7 +37803,7 @@
             },
             "page": {
              "isExpression": false,
-             "value": 15
+             "value": 13
             }
            }
           }
@@ -38363,7 +38363,7 @@
             },
             "page": {
              "isExpression": false,
-             "value": 12
+             "value": 10
             }
            }
           }
@@ -38769,7 +38769,7 @@
             },
             "page": {
              "isExpression": false,
-             "value": 13
+             "value": 11
             }
            }
           }
@@ -39175,7 +39175,7 @@
             },
             "page": {
              "isExpression": false,
-             "value": 14
+             "value": 12
             }
            }
           }
@@ -54434,7 +54434,7 @@
     "maxRow": 3
    }
   },
-  "12": {
+  "10": {
    "name": "Kitchen TV",
    "controls": {
     "0": {
@@ -54444,7 +54444,7 @@
        "stepProgression": "auto",
        "rotaryActions": false,
        "canModifyStyleInApis": false,
-       "notes": "Names the TV. Green while it's on, saying Turn Off: press to turn it off. Red while it's off, saying Turn On: press to turn it on showing Stream"
+       "notes": "Names the TV. Green while it's on, saying Turn Off: press to turn it off. Red while it's off, saying Turn On: press to turn it on showing Announcements"
       },
       "style": {
        "layers": [
@@ -54866,7 +54866,7 @@
               "options": {
                "location": {
                 "isExpression": false,
-                "value": "27/0/2"
+                "value": "26/0/2"
                },
                "force": {
                 "isExpression": false,
@@ -54888,7 +54888,7 @@
               "options": {
                "location": {
                 "isExpression": false,
-                "value": "27/0/1"
+                "value": "26/0/1"
                },
                "force": {
                 "isExpression": false,
@@ -55183,7 +55183,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "27/1/0"
+             "value": "26/1/0"
             },
             "force": {
              "isExpression": false,
@@ -55475,7 +55475,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "27/1/1"
+             "value": "26/1/1"
             },
             "force": {
              "isExpression": false,
@@ -55767,7 +55767,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "27/1/2"
+             "value": "26/1/2"
             },
             "force": {
              "isExpression": false,
@@ -56061,7 +56061,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "27/1/3"
+             "value": "26/1/3"
             },
             "force": {
              "isExpression": false,
@@ -56353,7 +56353,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "27/1/4"
+             "value": "26/1/4"
             },
             "force": {
              "isExpression": false,
@@ -56645,7 +56645,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "27/1/5"
+             "value": "26/1/5"
             },
             "force": {
              "isExpression": false,
@@ -60260,7 +60260,7 @@
     "maxRow": 3
    }
   },
-  "13": {
+  "11": {
    "name": "Meeting Room TV",
    "controls": {
     "0": {
@@ -60692,7 +60692,7 @@
               "options": {
                "location": {
                 "isExpression": false,
-                "value": "27/2/2"
+                "value": "26/2/2"
                },
                "force": {
                 "isExpression": false,
@@ -60714,7 +60714,7 @@
               "options": {
                "location": {
                 "isExpression": false,
-                "value": "27/2/1"
+                "value": "26/2/1"
                },
                "force": {
                 "isExpression": false,
@@ -61009,7 +61009,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "27/3/0"
+             "value": "26/3/0"
             },
             "force": {
              "isExpression": false,
@@ -61301,7 +61301,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "27/3/1"
+             "value": "26/3/1"
             },
             "force": {
              "isExpression": false,
@@ -61593,7 +61593,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "27/3/2"
+             "value": "26/3/2"
             },
             "force": {
              "isExpression": false,
@@ -61887,7 +61887,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "27/3/3"
+             "value": "26/3/3"
             },
             "force": {
              "isExpression": false,
@@ -62179,7 +62179,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "27/3/4"
+             "value": "26/3/4"
             },
             "force": {
              "isExpression": false,
@@ -62471,7 +62471,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "27/3/5"
+             "value": "26/3/5"
             },
             "force": {
              "isExpression": false,
@@ -66086,7 +66086,7 @@
     "maxRow": 3
    }
   },
-  "14": {
+  "12": {
    "name": "Stage Right TV",
    "controls": {
     "0": {
@@ -66096,7 +66096,7 @@
        "stepProgression": "auto",
        "rotaryActions": false,
        "canModifyStyleInApis": false,
-       "notes": "Names the TV. Green while it's on, saying Turn Off: press to turn it off. Red while it's off, saying Turn On: press to turn it on showing Stream"
+       "notes": "Names the TV. Green while it's on, saying Turn Off: press to turn it off. Red while it's off, saying Turn On: press to turn it on showing Announcements"
       },
       "style": {
        "layers": [
@@ -66518,7 +66518,7 @@
               "options": {
                "location": {
                 "isExpression": false,
-                "value": "28/0/2"
+                "value": "27/0/2"
                },
                "force": {
                 "isExpression": false,
@@ -66540,7 +66540,7 @@
               "options": {
                "location": {
                 "isExpression": false,
-                "value": "28/0/1"
+                "value": "27/0/1"
                },
                "force": {
                 "isExpression": false,
@@ -66835,7 +66835,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "28/1/0"
+             "value": "27/1/0"
             },
             "force": {
              "isExpression": false,
@@ -67127,7 +67127,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "28/1/1"
+             "value": "27/1/1"
             },
             "force": {
              "isExpression": false,
@@ -67419,7 +67419,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "28/1/2"
+             "value": "27/1/2"
             },
             "force": {
              "isExpression": false,
@@ -67713,7 +67713,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "28/1/3"
+             "value": "27/1/3"
             },
             "force": {
              "isExpression": false,
@@ -68005,7 +68005,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "28/1/4"
+             "value": "27/1/4"
             },
             "force": {
              "isExpression": false,
@@ -68297,7 +68297,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "28/1/5"
+             "value": "27/1/5"
             },
             "force": {
              "isExpression": false,
@@ -71912,7 +71912,7 @@
     "maxRow": 3
    }
   },
-  "15": {
+  "13": {
    "name": "Stage Left TV",
    "controls": {
     "0": {
@@ -71922,7 +71922,7 @@
        "stepProgression": "auto",
        "rotaryActions": false,
        "canModifyStyleInApis": false,
-       "notes": "Names the TV. Green while it's on, saying Turn Off: press to turn it off. Red while it's off, saying Turn On: press to turn it on showing Stream"
+       "notes": "Names the TV. Green while it's on, saying Turn Off: press to turn it off. Red while it's off, saying Turn On: press to turn it on showing Announcements"
       },
       "style": {
        "layers": [
@@ -72344,7 +72344,7 @@
               "options": {
                "location": {
                 "isExpression": false,
-                "value": "29/0/2"
+                "value": "27/2/2"
                },
                "force": {
                 "isExpression": false,
@@ -72366,7 +72366,7 @@
               "options": {
                "location": {
                 "isExpression": false,
-                "value": "29/0/1"
+                "value": "27/2/1"
                },
                "force": {
                 "isExpression": false,
@@ -72661,7 +72661,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "29/1/0"
+             "value": "27/3/0"
             },
             "force": {
              "isExpression": false,
@@ -72953,7 +72953,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "29/1/1"
+             "value": "27/3/1"
             },
             "force": {
              "isExpression": false,
@@ -73245,7 +73245,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "29/1/2"
+             "value": "27/3/2"
             },
             "force": {
              "isExpression": false,
@@ -73539,7 +73539,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "29/1/3"
+             "value": "27/3/3"
             },
             "force": {
              "isExpression": false,
@@ -73831,7 +73831,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "29/1/4"
+             "value": "27/3/4"
             },
             "force": {
              "isExpression": false,
@@ -74123,7 +74123,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "29/1/5"
+             "value": "27/3/5"
             },
             "force": {
              "isExpression": false,
@@ -124444,7 +124444,7 @@
     "maxRow": 3
    }
   },
-  "27": {
+  "26": {
    "name": "Library: TVs 5 and 6",
    "controls": {
     "0": {
@@ -124909,7 +124909,7 @@
        "stepProgression": "auto",
        "rotaryActions": false,
        "canModifyStyleInApis": false,
-       "notes": "Turns the Kitchen TV on showing its default, the live stream. To change the default, point this at another Show block on the same row"
+       "notes": "Turns the Kitchen TV on showing its default, the announcement slides. To change the default, point this at another Show block on the same row"
       },
       "style": {
        "layers": [
@@ -125081,7 +125081,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "27/1/0"
+             "value": "26/1/1"
             },
             "force": {
              "isExpression": false,
@@ -125313,7 +125313,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "27/0/0"
+             "value": "26/0/0"
             },
             "force": {
              "isExpression": false,
@@ -125547,7 +125547,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "27/0/0"
+             "value": "26/0/0"
             },
             "force": {
              "isExpression": false,
@@ -125779,7 +125779,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "27/0/0"
+             "value": "26/0/0"
             },
             "force": {
              "isExpression": false,
@@ -126011,7 +126011,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "27/0/0"
+             "value": "26/0/0"
             },
             "force": {
              "isExpression": false,
@@ -126243,7 +126243,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "27/0/0"
+             "value": "26/0/0"
             },
             "force": {
              "isExpression": false,
@@ -126475,7 +126475,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "27/0/0"
+             "value": "26/0/0"
             },
             "force": {
              "isExpression": false,
@@ -126707,7 +126707,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "27/0/0"
+             "value": "26/0/0"
             },
             "force": {
              "isExpression": false,
@@ -127364,7 +127364,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "27/3/1"
+             "value": "26/3/1"
             },
             "force": {
              "isExpression": false,
@@ -127596,7 +127596,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "27/2/0"
+             "value": "26/2/0"
             },
             "force": {
              "isExpression": false,
@@ -127830,7 +127830,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "27/2/0"
+             "value": "26/2/0"
             },
             "force": {
              "isExpression": false,
@@ -128062,7 +128062,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "27/2/0"
+             "value": "26/2/0"
             },
             "force": {
              "isExpression": false,
@@ -128294,7 +128294,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "27/2/0"
+             "value": "26/2/0"
             },
             "force": {
              "isExpression": false,
@@ -128526,7 +128526,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "27/2/0"
+             "value": "26/2/0"
             },
             "force": {
              "isExpression": false,
@@ -128758,7 +128758,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "27/2/0"
+             "value": "26/2/0"
             },
             "force": {
              "isExpression": false,
@@ -128990,7 +128990,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "27/2/0"
+             "value": "26/2/0"
             },
             "force": {
              "isExpression": false,
@@ -129021,8 +129021,8 @@
     "maxRow": 3
    }
   },
-  "28": {
-   "name": "Library: TV 7 and All TVs",
+  "27": {
+   "name": "Library: TVs 7 and 8",
    "controls": {
     "0": {
      "0": {
@@ -129031,7 +129031,7 @@
        "stepProgression": "auto",
        "rotaryActions": false,
        "canModifyStyleInApis": false,
-       "notes": "Sets ATEM output 24 to the source for what `tv7_src` says, for Stream, Announcements, Custom and SDI. The Stage Right TV's brand isn't confirmed, so it has no Simple IP control: Companion can't turn it on or off or pick its input. TODO (Grant), once it's confirmed as a Sony"
+       "notes": "Sets ATEM output 24 to the source for what `tv7_src` says, for Stream, Announcements, Custom and SDI. The Stage Right TV is turned on by hand for now, so it has no Simple IP control: Companion doesn't turn it on or off or pick its input"
       },
       "style": {
        "layers": [
@@ -129254,7 +129254,7 @@
        "stepProgression": "auto",
        "rotaryActions": false,
        "canModifyStyleInApis": false,
-       "notes": "Turns the Stage Right TV on showing its default, the live stream. To change the default, point this at another Show block on the same row"
+       "notes": "Turns the Stage Right TV on showing its default, the announcement slides. To change the default, point this at another Show block on the same row"
       },
       "style": {
        "layers": [
@@ -129426,7 +129426,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "28/1/0"
+             "value": "27/1/1"
             },
             "force": {
              "isExpression": false,
@@ -129658,7 +129658,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "28/0/0"
+             "value": "27/0/0"
             },
             "force": {
              "isExpression": false,
@@ -129892,7 +129892,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "28/0/0"
+             "value": "27/0/0"
             },
             "force": {
              "isExpression": false,
@@ -130124,7 +130124,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "28/0/0"
+             "value": "27/0/0"
             },
             "force": {
              "isExpression": false,
@@ -130356,7 +130356,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "28/0/0"
+             "value": "27/0/0"
             },
             "force": {
              "isExpression": false,
@@ -130588,7 +130588,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "28/0/0"
+             "value": "27/0/0"
             },
             "force": {
              "isExpression": false,
@@ -130820,7 +130820,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "28/0/0"
+             "value": "27/0/0"
             },
             "force": {
              "isExpression": false,
@@ -131052,7 +131052,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "28/0/0"
+             "value": "27/0/0"
             },
             "force": {
              "isExpression": false,
@@ -131075,6 +131075,2068 @@
       "localVariables": []
      }
     },
+    "2": {
+     "0": {
+      "type": "button-layered",
+      "options": {
+       "stepProgression": "auto",
+       "rotaryActions": false,
+       "canModifyStyleInApis": false,
+       "notes": "Sets ATEM output 17 to the source for what `tv8_src` says, for Stream, Announcements, Custom and SDI. The Stage Left TV is turned on by hand for now, so it has no Simple IP control: Companion doesn't turn it on or off or pick its input"
+      },
+      "style": {
+       "layers": [
+        {
+         "id": "canvas",
+         "name": "Canvas",
+         "usage": "auto",
+         "type": "canvas",
+         "decoration": {
+          "isExpression": false,
+          "value": "border"
+         },
+         "showStatusIcons": {
+          "isExpression": false,
+          "value": "none"
+         }
+        },
+        {
+         "id": "bg",
+         "name": "Background",
+         "usage": "auto",
+         "type": "box",
+         "pinnedProperties": [
+          "color"
+         ],
+         "enabled": {
+          "isExpression": false,
+          "value": true
+         },
+         "opacity": {
+          "isExpression": false,
+          "value": 100
+         },
+         "x": {
+          "isExpression": false,
+          "value": 0
+         },
+         "y": {
+          "isExpression": false,
+          "value": 0
+         },
+         "width": {
+          "isExpression": false,
+          "value": 100
+         },
+         "height": {
+          "isExpression": false,
+          "value": 100
+         },
+         "rotation": {
+          "isExpression": false,
+          "value": 0
+         },
+         "color": {
+          "isExpression": false,
+          "value": "#13171c"
+         },
+         "cornerRadius": {
+          "isExpression": false,
+          "value": 0
+         },
+         "borderWidth": {
+          "isExpression": false,
+          "value": 0
+         },
+         "borderColor": {
+          "isExpression": false,
+          "value": 0
+         },
+         "borderPosition": {
+          "isExpression": false,
+          "value": "inside"
+         }
+        },
+        {
+         "id": "label",
+         "name": "Label",
+         "usage": "auto",
+         "type": "text",
+         "pinnedProperties": [
+          "text",
+          "fontsize",
+          "fontsizeAllowShrink",
+          "color",
+          "halign",
+          "valign"
+         ],
+         "enabled": {
+          "isExpression": false,
+          "value": true
+         },
+         "opacity": {
+          "isExpression": false,
+          "value": 100
+         },
+         "x": {
+          "isExpression": false,
+          "value": 4
+         },
+         "y": {
+          "isExpression": false,
+          "value": 4
+         },
+         "width": {
+          "isExpression": false,
+          "value": 92
+         },
+         "height": {
+          "isExpression": false,
+          "value": 92
+         },
+         "rotation": {
+          "isExpression": false,
+          "value": 0
+         },
+         "text": {
+          "isExpression": false,
+          "value": "TV8\nSend"
+         },
+         "fontsize": {
+          "isExpression": false,
+          "value": 30
+         },
+         "fontsizeAllowShrink": {
+          "isExpression": false,
+          "value": true
+         },
+         "font": {
+          "isExpression": false,
+          "value": "companion-sans"
+         },
+         "weight": {
+          "isExpression": false,
+          "value": "normal"
+         },
+         "styles": {
+          "isExpression": false,
+          "value": []
+         },
+         "color": {
+          "isExpression": false,
+          "value": 13226459
+         },
+         "outlineColor": {
+          "isExpression": false,
+          "value": 4278190080
+         },
+         "halign": {
+          "isExpression": false,
+          "value": "center"
+         },
+         "valign": {
+          "isExpression": false,
+          "value": "center"
+         }
+        }
+       ]
+      },
+      "feedbacks": [],
+      "steps": {
+       "0": {
+        "action_sets": {
+         "down": [
+          {
+           "type": "action",
+           "id": "e01399",
+           "definitionId": "logic_if",
+           "connectionId": "internal",
+           "options": {},
+           "children": {
+            "condition": [
+             {
+              "type": "feedback",
+              "id": "e01398",
+              "definitionId": "check_expression",
+              "connectionId": "internal",
+              "options": {
+               "expression": {
+                "isExpression": true,
+                "value": "$(custom:tv8_src) == 'Stream' || $(custom:tv8_src) == 'Announcements' || $(custom:tv8_src) == 'Custom' || $(custom:tv8_src) == 'SDI'"
+               }
+              }
+             }
+            ],
+            "actions": [
+             {
+              "type": "action",
+              "id": "e01397",
+              "definitionId": "aux",
+              "connectionId": "atem",
+              "options": {
+               "aux": {
+                "isExpression": false,
+                "value": 17
+               },
+               "input": {
+                "isExpression": true,
+                "value": "$(custom:tv8_src) == 'Stream' ? $(custom:atem_stream) : ($(custom:tv8_src) == 'Announcements' ? $(custom:atem_announcements) : ($(custom:tv8_src) == 'Custom' ? $(custom:atem_custom) : ($(custom:atem_sdi))))"
+               }
+              },
+              "upgradeIndex": 10
+             }
+            ],
+            "else_actions": []
+           }
+          }
+         ],
+         "up": []
+        },
+        "options": {
+         "runWhileHeld": []
+        }
+       }
+      },
+      "localVariables": []
+     },
+     "1": {
+      "type": "button-layered",
+      "options": {
+       "stepProgression": "auto",
+       "rotaryActions": false,
+       "canModifyStyleInApis": false,
+       "notes": "Turns the Stage Left TV on showing its default, the announcement slides. To change the default, point this at another Show block on the same row"
+      },
+      "style": {
+       "layers": [
+        {
+         "id": "canvas",
+         "name": "Canvas",
+         "usage": "auto",
+         "type": "canvas",
+         "decoration": {
+          "isExpression": false,
+          "value": "border"
+         },
+         "showStatusIcons": {
+          "isExpression": false,
+          "value": "none"
+         }
+        },
+        {
+         "id": "bg",
+         "name": "Background",
+         "usage": "auto",
+         "type": "box",
+         "pinnedProperties": [
+          "color"
+         ],
+         "enabled": {
+          "isExpression": false,
+          "value": true
+         },
+         "opacity": {
+          "isExpression": false,
+          "value": 100
+         },
+         "x": {
+          "isExpression": false,
+          "value": 0
+         },
+         "y": {
+          "isExpression": false,
+          "value": 0
+         },
+         "width": {
+          "isExpression": false,
+          "value": 100
+         },
+         "height": {
+          "isExpression": false,
+          "value": 100
+         },
+         "rotation": {
+          "isExpression": false,
+          "value": 0
+         },
+         "color": {
+          "isExpression": false,
+          "value": "#13171c"
+         },
+         "cornerRadius": {
+          "isExpression": false,
+          "value": 0
+         },
+         "borderWidth": {
+          "isExpression": false,
+          "value": 0
+         },
+         "borderColor": {
+          "isExpression": false,
+          "value": 0
+         },
+         "borderPosition": {
+          "isExpression": false,
+          "value": "inside"
+         }
+        },
+        {
+         "id": "label",
+         "name": "Label",
+         "usage": "auto",
+         "type": "text",
+         "pinnedProperties": [
+          "text",
+          "fontsize",
+          "fontsizeAllowShrink",
+          "color",
+          "halign",
+          "valign"
+         ],
+         "enabled": {
+          "isExpression": false,
+          "value": true
+         },
+         "opacity": {
+          "isExpression": false,
+          "value": 100
+         },
+         "x": {
+          "isExpression": false,
+          "value": 4
+         },
+         "y": {
+          "isExpression": false,
+          "value": 4
+         },
+         "width": {
+          "isExpression": false,
+          "value": 92
+         },
+         "height": {
+          "isExpression": false,
+          "value": 92
+         },
+         "rotation": {
+          "isExpression": false,
+          "value": 0
+         },
+         "text": {
+          "isExpression": false,
+          "value": "TV8\nOn"
+         },
+         "fontsize": {
+          "isExpression": false,
+          "value": 30
+         },
+         "fontsizeAllowShrink": {
+          "isExpression": false,
+          "value": true
+         },
+         "font": {
+          "isExpression": false,
+          "value": "companion-sans"
+         },
+         "weight": {
+          "isExpression": false,
+          "value": "normal"
+         },
+         "styles": {
+          "isExpression": false,
+          "value": []
+         },
+         "color": {
+          "isExpression": false,
+          "value": 13226459
+         },
+         "outlineColor": {
+          "isExpression": false,
+          "value": 4278190080
+         },
+         "halign": {
+          "isExpression": false,
+          "value": "center"
+         },
+         "valign": {
+          "isExpression": false,
+          "value": "center"
+         }
+        }
+       ]
+      },
+      "feedbacks": [],
+      "steps": {
+       "0": {
+        "action_sets": {
+         "down": [
+          {
+           "type": "action",
+           "id": "e01400",
+           "definitionId": "button_pressrelease",
+           "connectionId": "internal",
+           "options": {
+            "location": {
+             "isExpression": false,
+             "value": "27/3/1"
+            },
+            "force": {
+             "isExpression": false,
+             "value": true
+            },
+            "duration": {
+             "isExpression": false,
+             "value": 0
+            }
+           }
+          }
+         ],
+         "up": []
+        },
+        "options": {
+         "runWhileHeld": []
+        }
+       }
+      },
+      "localVariables": []
+     },
+     "2": {
+      "type": "button-layered",
+      "options": {
+       "stepProgression": "auto",
+       "rotaryActions": false,
+       "canModifyStyleInApis": false,
+       "notes": "Turns the Stage Left TV off"
+      },
+      "style": {
+       "layers": [
+        {
+         "id": "canvas",
+         "name": "Canvas",
+         "usage": "auto",
+         "type": "canvas",
+         "decoration": {
+          "isExpression": false,
+          "value": "border"
+         },
+         "showStatusIcons": {
+          "isExpression": false,
+          "value": "none"
+         }
+        },
+        {
+         "id": "bg",
+         "name": "Background",
+         "usage": "auto",
+         "type": "box",
+         "pinnedProperties": [
+          "color"
+         ],
+         "enabled": {
+          "isExpression": false,
+          "value": true
+         },
+         "opacity": {
+          "isExpression": false,
+          "value": 100
+         },
+         "x": {
+          "isExpression": false,
+          "value": 0
+         },
+         "y": {
+          "isExpression": false,
+          "value": 0
+         },
+         "width": {
+          "isExpression": false,
+          "value": 100
+         },
+         "height": {
+          "isExpression": false,
+          "value": 100
+         },
+         "rotation": {
+          "isExpression": false,
+          "value": 0
+         },
+         "color": {
+          "isExpression": false,
+          "value": "#13171c"
+         },
+         "cornerRadius": {
+          "isExpression": false,
+          "value": 0
+         },
+         "borderWidth": {
+          "isExpression": false,
+          "value": 0
+         },
+         "borderColor": {
+          "isExpression": false,
+          "value": 0
+         },
+         "borderPosition": {
+          "isExpression": false,
+          "value": "inside"
+         }
+        },
+        {
+         "id": "label",
+         "name": "Label",
+         "usage": "auto",
+         "type": "text",
+         "pinnedProperties": [
+          "text",
+          "fontsize",
+          "fontsizeAllowShrink",
+          "color",
+          "halign",
+          "valign"
+         ],
+         "enabled": {
+          "isExpression": false,
+          "value": true
+         },
+         "opacity": {
+          "isExpression": false,
+          "value": 100
+         },
+         "x": {
+          "isExpression": false,
+          "value": 4
+         },
+         "y": {
+          "isExpression": false,
+          "value": 4
+         },
+         "width": {
+          "isExpression": false,
+          "value": 92
+         },
+         "height": {
+          "isExpression": false,
+          "value": 92
+         },
+         "rotation": {
+          "isExpression": false,
+          "value": 0
+         },
+         "text": {
+          "isExpression": false,
+          "value": "TV8\nOff"
+         },
+         "fontsize": {
+          "isExpression": false,
+          "value": 30
+         },
+         "fontsizeAllowShrink": {
+          "isExpression": false,
+          "value": true
+         },
+         "font": {
+          "isExpression": false,
+          "value": "companion-sans"
+         },
+         "weight": {
+          "isExpression": false,
+          "value": "normal"
+         },
+         "styles": {
+          "isExpression": false,
+          "value": []
+         },
+         "color": {
+          "isExpression": false,
+          "value": 13226459
+         },
+         "outlineColor": {
+          "isExpression": false,
+          "value": 4278190080
+         },
+         "halign": {
+          "isExpression": false,
+          "value": "center"
+         },
+         "valign": {
+          "isExpression": false,
+          "value": "center"
+         }
+        }
+       ]
+      },
+      "feedbacks": [],
+      "steps": {
+       "0": {
+        "action_sets": {
+         "down": [
+          {
+           "type": "action",
+           "id": "e01401",
+           "definitionId": "custom_variable_set_value",
+           "connectionId": "internal",
+           "options": {
+            "name": {
+             "isExpression": false,
+             "value": "tv8_src"
+            },
+            "create": {
+             "isExpression": false,
+             "value": false
+            },
+            "value": {
+             "isExpression": false,
+             "value": "Off"
+            }
+           }
+          },
+          {
+           "type": "action",
+           "id": "e01402",
+           "definitionId": "wait",
+           "connectionId": "internal",
+           "options": {
+            "time": {
+             "isExpression": true,
+             "value": "20"
+            }
+           }
+          },
+          {
+           "type": "action",
+           "id": "e01403",
+           "definitionId": "button_pressrelease",
+           "connectionId": "internal",
+           "options": {
+            "location": {
+             "isExpression": false,
+             "value": "27/2/0"
+            },
+            "force": {
+             "isExpression": false,
+             "value": true
+            },
+            "duration": {
+             "isExpression": false,
+             "value": 0
+            }
+           }
+          }
+         ],
+         "up": []
+        },
+        "options": {
+         "runWhileHeld": []
+        }
+       }
+      },
+      "localVariables": []
+     }
+    },
+    "3": {
+     "0": {
+      "type": "button-layered",
+      "options": {
+       "stepProgression": "auto",
+       "rotaryActions": false,
+       "canModifyStyleInApis": false,
+       "notes": "The Stage Left TV shows the live stream, turning on if it's off"
+      },
+      "style": {
+       "layers": [
+        {
+         "id": "canvas",
+         "name": "Canvas",
+         "usage": "auto",
+         "type": "canvas",
+         "decoration": {
+          "isExpression": false,
+          "value": "border"
+         },
+         "showStatusIcons": {
+          "isExpression": false,
+          "value": "none"
+         }
+        },
+        {
+         "id": "bg",
+         "name": "Background",
+         "usage": "auto",
+         "type": "box",
+         "pinnedProperties": [
+          "color"
+         ],
+         "enabled": {
+          "isExpression": false,
+          "value": true
+         },
+         "opacity": {
+          "isExpression": false,
+          "value": 100
+         },
+         "x": {
+          "isExpression": false,
+          "value": 0
+         },
+         "y": {
+          "isExpression": false,
+          "value": 0
+         },
+         "width": {
+          "isExpression": false,
+          "value": 100
+         },
+         "height": {
+          "isExpression": false,
+          "value": 100
+         },
+         "rotation": {
+          "isExpression": false,
+          "value": 0
+         },
+         "color": {
+          "isExpression": false,
+          "value": "#13171c"
+         },
+         "cornerRadius": {
+          "isExpression": false,
+          "value": 0
+         },
+         "borderWidth": {
+          "isExpression": false,
+          "value": 0
+         },
+         "borderColor": {
+          "isExpression": false,
+          "value": 0
+         },
+         "borderPosition": {
+          "isExpression": false,
+          "value": "inside"
+         }
+        },
+        {
+         "id": "label",
+         "name": "Label",
+         "usage": "auto",
+         "type": "text",
+         "pinnedProperties": [
+          "text",
+          "fontsize",
+          "fontsizeAllowShrink",
+          "color",
+          "halign",
+          "valign"
+         ],
+         "enabled": {
+          "isExpression": false,
+          "value": true
+         },
+         "opacity": {
+          "isExpression": false,
+          "value": 100
+         },
+         "x": {
+          "isExpression": false,
+          "value": 4
+         },
+         "y": {
+          "isExpression": false,
+          "value": 4
+         },
+         "width": {
+          "isExpression": false,
+          "value": 92
+         },
+         "height": {
+          "isExpression": false,
+          "value": 92
+         },
+         "rotation": {
+          "isExpression": false,
+          "value": 0
+         },
+         "text": {
+          "isExpression": false,
+          "value": "TV8\nStream"
+         },
+         "fontsize": {
+          "isExpression": false,
+          "value": 30
+         },
+         "fontsizeAllowShrink": {
+          "isExpression": false,
+          "value": true
+         },
+         "font": {
+          "isExpression": false,
+          "value": "companion-sans"
+         },
+         "weight": {
+          "isExpression": false,
+          "value": "normal"
+         },
+         "styles": {
+          "isExpression": false,
+          "value": []
+         },
+         "color": {
+          "isExpression": false,
+          "value": 13226459
+         },
+         "outlineColor": {
+          "isExpression": false,
+          "value": 4278190080
+         },
+         "halign": {
+          "isExpression": false,
+          "value": "center"
+         },
+         "valign": {
+          "isExpression": false,
+          "value": "center"
+         }
+        }
+       ]
+      },
+      "feedbacks": [],
+      "steps": {
+       "0": {
+        "action_sets": {
+         "down": [
+          {
+           "type": "action",
+           "id": "e01404",
+           "definitionId": "custom_variable_set_value",
+           "connectionId": "internal",
+           "options": {
+            "name": {
+             "isExpression": false,
+             "value": "tv8_src"
+            },
+            "create": {
+             "isExpression": false,
+             "value": false
+            },
+            "value": {
+             "isExpression": false,
+             "value": "Stream"
+            }
+           }
+          },
+          {
+           "type": "action",
+           "id": "e01405",
+           "definitionId": "wait",
+           "connectionId": "internal",
+           "options": {
+            "time": {
+             "isExpression": true,
+             "value": "20"
+            }
+           }
+          },
+          {
+           "type": "action",
+           "id": "e01406",
+           "definitionId": "button_pressrelease",
+           "connectionId": "internal",
+           "options": {
+            "location": {
+             "isExpression": false,
+             "value": "27/2/0"
+            },
+            "force": {
+             "isExpression": false,
+             "value": true
+            },
+            "duration": {
+             "isExpression": false,
+             "value": 0
+            }
+           }
+          }
+         ],
+         "up": []
+        },
+        "options": {
+         "runWhileHeld": []
+        }
+       }
+      },
+      "localVariables": []
+     },
+     "1": {
+      "type": "button-layered",
+      "options": {
+       "stepProgression": "auto",
+       "rotaryActions": false,
+       "canModifyStyleInApis": false,
+       "notes": "The Stage Left TV shows the announcement slides, turning on if it's off"
+      },
+      "style": {
+       "layers": [
+        {
+         "id": "canvas",
+         "name": "Canvas",
+         "usage": "auto",
+         "type": "canvas",
+         "decoration": {
+          "isExpression": false,
+          "value": "border"
+         },
+         "showStatusIcons": {
+          "isExpression": false,
+          "value": "none"
+         }
+        },
+        {
+         "id": "bg",
+         "name": "Background",
+         "usage": "auto",
+         "type": "box",
+         "pinnedProperties": [
+          "color"
+         ],
+         "enabled": {
+          "isExpression": false,
+          "value": true
+         },
+         "opacity": {
+          "isExpression": false,
+          "value": 100
+         },
+         "x": {
+          "isExpression": false,
+          "value": 0
+         },
+         "y": {
+          "isExpression": false,
+          "value": 0
+         },
+         "width": {
+          "isExpression": false,
+          "value": 100
+         },
+         "height": {
+          "isExpression": false,
+          "value": 100
+         },
+         "rotation": {
+          "isExpression": false,
+          "value": 0
+         },
+         "color": {
+          "isExpression": false,
+          "value": "#13171c"
+         },
+         "cornerRadius": {
+          "isExpression": false,
+          "value": 0
+         },
+         "borderWidth": {
+          "isExpression": false,
+          "value": 0
+         },
+         "borderColor": {
+          "isExpression": false,
+          "value": 0
+         },
+         "borderPosition": {
+          "isExpression": false,
+          "value": "inside"
+         }
+        },
+        {
+         "id": "label",
+         "name": "Label",
+         "usage": "auto",
+         "type": "text",
+         "pinnedProperties": [
+          "text",
+          "fontsize",
+          "fontsizeAllowShrink",
+          "color",
+          "halign",
+          "valign"
+         ],
+         "enabled": {
+          "isExpression": false,
+          "value": true
+         },
+         "opacity": {
+          "isExpression": false,
+          "value": 100
+         },
+         "x": {
+          "isExpression": false,
+          "value": 4
+         },
+         "y": {
+          "isExpression": false,
+          "value": 4
+         },
+         "width": {
+          "isExpression": false,
+          "value": 92
+         },
+         "height": {
+          "isExpression": false,
+          "value": 92
+         },
+         "rotation": {
+          "isExpression": false,
+          "value": 0
+         },
+         "text": {
+          "isExpression": false,
+          "value": "TV8\nAnnouncements"
+         },
+         "fontsize": {
+          "isExpression": false,
+          "value": 30
+         },
+         "fontsizeAllowShrink": {
+          "isExpression": false,
+          "value": true
+         },
+         "font": {
+          "isExpression": false,
+          "value": "companion-sans"
+         },
+         "weight": {
+          "isExpression": false,
+          "value": "normal"
+         },
+         "styles": {
+          "isExpression": false,
+          "value": []
+         },
+         "color": {
+          "isExpression": false,
+          "value": 13226459
+         },
+         "outlineColor": {
+          "isExpression": false,
+          "value": 4278190080
+         },
+         "halign": {
+          "isExpression": false,
+          "value": "center"
+         },
+         "valign": {
+          "isExpression": false,
+          "value": "center"
+         }
+        }
+       ]
+      },
+      "feedbacks": [],
+      "steps": {
+       "0": {
+        "action_sets": {
+         "down": [
+          {
+           "type": "action",
+           "id": "e01407",
+           "definitionId": "custom_variable_set_value",
+           "connectionId": "internal",
+           "options": {
+            "name": {
+             "isExpression": false,
+             "value": "tv8_src"
+            },
+            "create": {
+             "isExpression": false,
+             "value": false
+            },
+            "value": {
+             "isExpression": false,
+             "value": "Announcements"
+            }
+           }
+          },
+          {
+           "type": "action",
+           "id": "e01408",
+           "definitionId": "wait",
+           "connectionId": "internal",
+           "options": {
+            "time": {
+             "isExpression": true,
+             "value": "20"
+            }
+           }
+          },
+          {
+           "type": "action",
+           "id": "e01409",
+           "definitionId": "button_pressrelease",
+           "connectionId": "internal",
+           "options": {
+            "location": {
+             "isExpression": false,
+             "value": "27/2/0"
+            },
+            "force": {
+             "isExpression": false,
+             "value": true
+            },
+            "duration": {
+             "isExpression": false,
+             "value": 0
+            }
+           }
+          }
+         ],
+         "up": []
+        },
+        "options": {
+         "runWhileHeld": []
+        }
+       }
+      },
+      "localVariables": []
+     },
+     "2": {
+      "type": "button-layered",
+      "options": {
+       "stepProgression": "auto",
+       "rotaryActions": false,
+       "canModifyStyleInApis": false,
+       "notes": "The Stage Left TV shows the custom global signal, turning on if it's off"
+      },
+      "style": {
+       "layers": [
+        {
+         "id": "canvas",
+         "name": "Canvas",
+         "usage": "auto",
+         "type": "canvas",
+         "decoration": {
+          "isExpression": false,
+          "value": "border"
+         },
+         "showStatusIcons": {
+          "isExpression": false,
+          "value": "none"
+         }
+        },
+        {
+         "id": "bg",
+         "name": "Background",
+         "usage": "auto",
+         "type": "box",
+         "pinnedProperties": [
+          "color"
+         ],
+         "enabled": {
+          "isExpression": false,
+          "value": true
+         },
+         "opacity": {
+          "isExpression": false,
+          "value": 100
+         },
+         "x": {
+          "isExpression": false,
+          "value": 0
+         },
+         "y": {
+          "isExpression": false,
+          "value": 0
+         },
+         "width": {
+          "isExpression": false,
+          "value": 100
+         },
+         "height": {
+          "isExpression": false,
+          "value": 100
+         },
+         "rotation": {
+          "isExpression": false,
+          "value": 0
+         },
+         "color": {
+          "isExpression": false,
+          "value": "#13171c"
+         },
+         "cornerRadius": {
+          "isExpression": false,
+          "value": 0
+         },
+         "borderWidth": {
+          "isExpression": false,
+          "value": 0
+         },
+         "borderColor": {
+          "isExpression": false,
+          "value": 0
+         },
+         "borderPosition": {
+          "isExpression": false,
+          "value": "inside"
+         }
+        },
+        {
+         "id": "label",
+         "name": "Label",
+         "usage": "auto",
+         "type": "text",
+         "pinnedProperties": [
+          "text",
+          "fontsize",
+          "fontsizeAllowShrink",
+          "color",
+          "halign",
+          "valign"
+         ],
+         "enabled": {
+          "isExpression": false,
+          "value": true
+         },
+         "opacity": {
+          "isExpression": false,
+          "value": 100
+         },
+         "x": {
+          "isExpression": false,
+          "value": 4
+         },
+         "y": {
+          "isExpression": false,
+          "value": 4
+         },
+         "width": {
+          "isExpression": false,
+          "value": 92
+         },
+         "height": {
+          "isExpression": false,
+          "value": 92
+         },
+         "rotation": {
+          "isExpression": false,
+          "value": 0
+         },
+         "text": {
+          "isExpression": false,
+          "value": "TV8\nCustom"
+         },
+         "fontsize": {
+          "isExpression": false,
+          "value": 30
+         },
+         "fontsizeAllowShrink": {
+          "isExpression": false,
+          "value": true
+         },
+         "font": {
+          "isExpression": false,
+          "value": "companion-sans"
+         },
+         "weight": {
+          "isExpression": false,
+          "value": "normal"
+         },
+         "styles": {
+          "isExpression": false,
+          "value": []
+         },
+         "color": {
+          "isExpression": false,
+          "value": 13226459
+         },
+         "outlineColor": {
+          "isExpression": false,
+          "value": 4278190080
+         },
+         "halign": {
+          "isExpression": false,
+          "value": "center"
+         },
+         "valign": {
+          "isExpression": false,
+          "value": "center"
+         }
+        }
+       ]
+      },
+      "feedbacks": [],
+      "steps": {
+       "0": {
+        "action_sets": {
+         "down": [
+          {
+           "type": "action",
+           "id": "e01410",
+           "definitionId": "custom_variable_set_value",
+           "connectionId": "internal",
+           "options": {
+            "name": {
+             "isExpression": false,
+             "value": "tv8_src"
+            },
+            "create": {
+             "isExpression": false,
+             "value": false
+            },
+            "value": {
+             "isExpression": false,
+             "value": "Custom"
+            }
+           }
+          },
+          {
+           "type": "action",
+           "id": "e01411",
+           "definitionId": "wait",
+           "connectionId": "internal",
+           "options": {
+            "time": {
+             "isExpression": true,
+             "value": "20"
+            }
+           }
+          },
+          {
+           "type": "action",
+           "id": "e01412",
+           "definitionId": "button_pressrelease",
+           "connectionId": "internal",
+           "options": {
+            "location": {
+             "isExpression": false,
+             "value": "27/2/0"
+            },
+            "force": {
+             "isExpression": false,
+             "value": true
+            },
+            "duration": {
+             "isExpression": false,
+             "value": 0
+            }
+           }
+          }
+         ],
+         "up": []
+        },
+        "options": {
+         "runWhileHeld": []
+        }
+       }
+      },
+      "localVariables": []
+     },
+     "3": {
+      "type": "button-layered",
+      "options": {
+       "stepProgression": "auto",
+       "rotaryActions": false,
+       "canModifyStyleInApis": false,
+       "notes": "The Stage Left TV shows another ATEM source, turning on if it's off"
+      },
+      "style": {
+       "layers": [
+        {
+         "id": "canvas",
+         "name": "Canvas",
+         "usage": "auto",
+         "type": "canvas",
+         "decoration": {
+          "isExpression": false,
+          "value": "border"
+         },
+         "showStatusIcons": {
+          "isExpression": false,
+          "value": "none"
+         }
+        },
+        {
+         "id": "bg",
+         "name": "Background",
+         "usage": "auto",
+         "type": "box",
+         "pinnedProperties": [
+          "color"
+         ],
+         "enabled": {
+          "isExpression": false,
+          "value": true
+         },
+         "opacity": {
+          "isExpression": false,
+          "value": 100
+         },
+         "x": {
+          "isExpression": false,
+          "value": 0
+         },
+         "y": {
+          "isExpression": false,
+          "value": 0
+         },
+         "width": {
+          "isExpression": false,
+          "value": 100
+         },
+         "height": {
+          "isExpression": false,
+          "value": 100
+         },
+         "rotation": {
+          "isExpression": false,
+          "value": 0
+         },
+         "color": {
+          "isExpression": false,
+          "value": "#13171c"
+         },
+         "cornerRadius": {
+          "isExpression": false,
+          "value": 0
+         },
+         "borderWidth": {
+          "isExpression": false,
+          "value": 0
+         },
+         "borderColor": {
+          "isExpression": false,
+          "value": 0
+         },
+         "borderPosition": {
+          "isExpression": false,
+          "value": "inside"
+         }
+        },
+        {
+         "id": "label",
+         "name": "Label",
+         "usage": "auto",
+         "type": "text",
+         "pinnedProperties": [
+          "text",
+          "fontsize",
+          "fontsizeAllowShrink",
+          "color",
+          "halign",
+          "valign"
+         ],
+         "enabled": {
+          "isExpression": false,
+          "value": true
+         },
+         "opacity": {
+          "isExpression": false,
+          "value": 100
+         },
+         "x": {
+          "isExpression": false,
+          "value": 4
+         },
+         "y": {
+          "isExpression": false,
+          "value": 4
+         },
+         "width": {
+          "isExpression": false,
+          "value": 92
+         },
+         "height": {
+          "isExpression": false,
+          "value": 92
+         },
+         "rotation": {
+          "isExpression": false,
+          "value": 0
+         },
+         "text": {
+          "isExpression": false,
+          "value": "TV8\nSDI"
+         },
+         "fontsize": {
+          "isExpression": false,
+          "value": 30
+         },
+         "fontsizeAllowShrink": {
+          "isExpression": false,
+          "value": true
+         },
+         "font": {
+          "isExpression": false,
+          "value": "companion-sans"
+         },
+         "weight": {
+          "isExpression": false,
+          "value": "normal"
+         },
+         "styles": {
+          "isExpression": false,
+          "value": []
+         },
+         "color": {
+          "isExpression": false,
+          "value": 13226459
+         },
+         "outlineColor": {
+          "isExpression": false,
+          "value": 4278190080
+         },
+         "halign": {
+          "isExpression": false,
+          "value": "center"
+         },
+         "valign": {
+          "isExpression": false,
+          "value": "center"
+         }
+        }
+       ]
+      },
+      "feedbacks": [],
+      "steps": {
+       "0": {
+        "action_sets": {
+         "down": [
+          {
+           "type": "action",
+           "id": "e01413",
+           "definitionId": "custom_variable_set_value",
+           "connectionId": "internal",
+           "options": {
+            "name": {
+             "isExpression": false,
+             "value": "tv8_src"
+            },
+            "create": {
+             "isExpression": false,
+             "value": false
+            },
+            "value": {
+             "isExpression": false,
+             "value": "SDI"
+            }
+           }
+          },
+          {
+           "type": "action",
+           "id": "e01414",
+           "definitionId": "wait",
+           "connectionId": "internal",
+           "options": {
+            "time": {
+             "isExpression": true,
+             "value": "20"
+            }
+           }
+          },
+          {
+           "type": "action",
+           "id": "e01415",
+           "definitionId": "button_pressrelease",
+           "connectionId": "internal",
+           "options": {
+            "location": {
+             "isExpression": false,
+             "value": "27/2/0"
+            },
+            "force": {
+             "isExpression": false,
+             "value": true
+            },
+            "duration": {
+             "isExpression": false,
+             "value": 0
+            }
+           }
+          }
+         ],
+         "up": []
+        },
+        "options": {
+         "runWhileHeld": []
+        }
+       }
+      },
+      "localVariables": []
+     },
+     "4": {
+      "type": "button-layered",
+      "options": {
+       "stepProgression": "auto",
+       "rotaryActions": false,
+       "canModifyStyleInApis": false,
+       "notes": "The Stage Left TV shows the USB stick in the TV, turning on if it's off"
+      },
+      "style": {
+       "layers": [
+        {
+         "id": "canvas",
+         "name": "Canvas",
+         "usage": "auto",
+         "type": "canvas",
+         "decoration": {
+          "isExpression": false,
+          "value": "border"
+         },
+         "showStatusIcons": {
+          "isExpression": false,
+          "value": "none"
+         }
+        },
+        {
+         "id": "bg",
+         "name": "Background",
+         "usage": "auto",
+         "type": "box",
+         "pinnedProperties": [
+          "color"
+         ],
+         "enabled": {
+          "isExpression": false,
+          "value": true
+         },
+         "opacity": {
+          "isExpression": false,
+          "value": 100
+         },
+         "x": {
+          "isExpression": false,
+          "value": 0
+         },
+         "y": {
+          "isExpression": false,
+          "value": 0
+         },
+         "width": {
+          "isExpression": false,
+          "value": 100
+         },
+         "height": {
+          "isExpression": false,
+          "value": 100
+         },
+         "rotation": {
+          "isExpression": false,
+          "value": 0
+         },
+         "color": {
+          "isExpression": false,
+          "value": "#13171c"
+         },
+         "cornerRadius": {
+          "isExpression": false,
+          "value": 0
+         },
+         "borderWidth": {
+          "isExpression": false,
+          "value": 0
+         },
+         "borderColor": {
+          "isExpression": false,
+          "value": 0
+         },
+         "borderPosition": {
+          "isExpression": false,
+          "value": "inside"
+         }
+        },
+        {
+         "id": "label",
+         "name": "Label",
+         "usage": "auto",
+         "type": "text",
+         "pinnedProperties": [
+          "text",
+          "fontsize",
+          "fontsizeAllowShrink",
+          "color",
+          "halign",
+          "valign"
+         ],
+         "enabled": {
+          "isExpression": false,
+          "value": true
+         },
+         "opacity": {
+          "isExpression": false,
+          "value": 100
+         },
+         "x": {
+          "isExpression": false,
+          "value": 4
+         },
+         "y": {
+          "isExpression": false,
+          "value": 4
+         },
+         "width": {
+          "isExpression": false,
+          "value": 92
+         },
+         "height": {
+          "isExpression": false,
+          "value": 92
+         },
+         "rotation": {
+          "isExpression": false,
+          "value": 0
+         },
+         "text": {
+          "isExpression": false,
+          "value": "TV8\nUSB"
+         },
+         "fontsize": {
+          "isExpression": false,
+          "value": 30
+         },
+         "fontsizeAllowShrink": {
+          "isExpression": false,
+          "value": true
+         },
+         "font": {
+          "isExpression": false,
+          "value": "companion-sans"
+         },
+         "weight": {
+          "isExpression": false,
+          "value": "normal"
+         },
+         "styles": {
+          "isExpression": false,
+          "value": []
+         },
+         "color": {
+          "isExpression": false,
+          "value": 13226459
+         },
+         "outlineColor": {
+          "isExpression": false,
+          "value": 4278190080
+         },
+         "halign": {
+          "isExpression": false,
+          "value": "center"
+         },
+         "valign": {
+          "isExpression": false,
+          "value": "center"
+         }
+        }
+       ]
+      },
+      "feedbacks": [],
+      "steps": {
+       "0": {
+        "action_sets": {
+         "down": [
+          {
+           "type": "action",
+           "id": "e01416",
+           "definitionId": "custom_variable_set_value",
+           "connectionId": "internal",
+           "options": {
+            "name": {
+             "isExpression": false,
+             "value": "tv8_src"
+            },
+            "create": {
+             "isExpression": false,
+             "value": false
+            },
+            "value": {
+             "isExpression": false,
+             "value": "USB"
+            }
+           }
+          },
+          {
+           "type": "action",
+           "id": "e01417",
+           "definitionId": "wait",
+           "connectionId": "internal",
+           "options": {
+            "time": {
+             "isExpression": true,
+             "value": "20"
+            }
+           }
+          },
+          {
+           "type": "action",
+           "id": "e01418",
+           "definitionId": "button_pressrelease",
+           "connectionId": "internal",
+           "options": {
+            "location": {
+             "isExpression": false,
+             "value": "27/2/0"
+            },
+            "force": {
+             "isExpression": false,
+             "value": true
+            },
+            "duration": {
+             "isExpression": false,
+             "value": 0
+            }
+           }
+          }
+         ],
+         "up": []
+        },
+        "options": {
+         "runWhileHeld": []
+        }
+       }
+      },
+      "localVariables": []
+     },
+     "5": {
+      "type": "button-layered",
+      "options": {
+       "stepProgression": "auto",
+       "rotaryActions": false,
+       "canModifyStyleInApis": false,
+       "notes": "The Stage Left TV shows the HDMI input at the TV, turning on if it's off"
+      },
+      "style": {
+       "layers": [
+        {
+         "id": "canvas",
+         "name": "Canvas",
+         "usage": "auto",
+         "type": "canvas",
+         "decoration": {
+          "isExpression": false,
+          "value": "border"
+         },
+         "showStatusIcons": {
+          "isExpression": false,
+          "value": "none"
+         }
+        },
+        {
+         "id": "bg",
+         "name": "Background",
+         "usage": "auto",
+         "type": "box",
+         "pinnedProperties": [
+          "color"
+         ],
+         "enabled": {
+          "isExpression": false,
+          "value": true
+         },
+         "opacity": {
+          "isExpression": false,
+          "value": 100
+         },
+         "x": {
+          "isExpression": false,
+          "value": 0
+         },
+         "y": {
+          "isExpression": false,
+          "value": 0
+         },
+         "width": {
+          "isExpression": false,
+          "value": 100
+         },
+         "height": {
+          "isExpression": false,
+          "value": 100
+         },
+         "rotation": {
+          "isExpression": false,
+          "value": 0
+         },
+         "color": {
+          "isExpression": false,
+          "value": "#13171c"
+         },
+         "cornerRadius": {
+          "isExpression": false,
+          "value": 0
+         },
+         "borderWidth": {
+          "isExpression": false,
+          "value": 0
+         },
+         "borderColor": {
+          "isExpression": false,
+          "value": 0
+         },
+         "borderPosition": {
+          "isExpression": false,
+          "value": "inside"
+         }
+        },
+        {
+         "id": "label",
+         "name": "Label",
+         "usage": "auto",
+         "type": "text",
+         "pinnedProperties": [
+          "text",
+          "fontsize",
+          "fontsizeAllowShrink",
+          "color",
+          "halign",
+          "valign"
+         ],
+         "enabled": {
+          "isExpression": false,
+          "value": true
+         },
+         "opacity": {
+          "isExpression": false,
+          "value": 100
+         },
+         "x": {
+          "isExpression": false,
+          "value": 4
+         },
+         "y": {
+          "isExpression": false,
+          "value": 4
+         },
+         "width": {
+          "isExpression": false,
+          "value": 92
+         },
+         "height": {
+          "isExpression": false,
+          "value": 92
+         },
+         "rotation": {
+          "isExpression": false,
+          "value": 0
+         },
+         "text": {
+          "isExpression": false,
+          "value": "TV8\nLocal HDMI"
+         },
+         "fontsize": {
+          "isExpression": false,
+          "value": 30
+         },
+         "fontsizeAllowShrink": {
+          "isExpression": false,
+          "value": true
+         },
+         "font": {
+          "isExpression": false,
+          "value": "companion-sans"
+         },
+         "weight": {
+          "isExpression": false,
+          "value": "normal"
+         },
+         "styles": {
+          "isExpression": false,
+          "value": []
+         },
+         "color": {
+          "isExpression": false,
+          "value": 13226459
+         },
+         "outlineColor": {
+          "isExpression": false,
+          "value": 4278190080
+         },
+         "halign": {
+          "isExpression": false,
+          "value": "center"
+         },
+         "valign": {
+          "isExpression": false,
+          "value": "center"
+         }
+        }
+       ]
+      },
+      "feedbacks": [],
+      "steps": {
+       "0": {
+        "action_sets": {
+         "down": [
+          {
+           "type": "action",
+           "id": "e01419",
+           "definitionId": "custom_variable_set_value",
+           "connectionId": "internal",
+           "options": {
+            "name": {
+             "isExpression": false,
+             "value": "tv8_src"
+            },
+            "create": {
+             "isExpression": false,
+             "value": false
+            },
+            "value": {
+             "isExpression": false,
+             "value": "Local HDMI"
+            }
+           }
+          },
+          {
+           "type": "action",
+           "id": "e01420",
+           "definitionId": "wait",
+           "connectionId": "internal",
+           "options": {
+            "time": {
+             "isExpression": true,
+             "value": "20"
+            }
+           }
+          },
+          {
+           "type": "action",
+           "id": "e01421",
+           "definitionId": "button_pressrelease",
+           "connectionId": "internal",
+           "options": {
+            "location": {
+             "isExpression": false,
+             "value": "27/2/0"
+            },
+            "force": {
+             "isExpression": false,
+             "value": true
+            },
+            "duration": {
+             "isExpression": false,
+             "value": 0
+            }
+           }
+          }
+         ],
+         "up": []
+        },
+        "options": {
+         "runWhileHeld": []
+        }
+       }
+      },
+      "localVariables": []
+     }
+    }
+   },
+   "gridSize": {
+    "minColumn": 0,
+    "maxColumn": 7,
+    "minRow": 0,
+    "maxRow": 3
+   }
+  },
+  "28": {
+   "name": "Library: All TVs",
+   "controls": {
     "2": {
      "0": {
       "type": "button-layered",
@@ -131368,7 +133430,7 @@
               "options": {
                "location": {
                 "isExpression": false,
-                "value": "27/0/1"
+                "value": "26/0/1"
                },
                "force": {
                 "isExpression": false,
@@ -131414,7 +133476,7 @@
               "options": {
                "location": {
                 "isExpression": false,
-                "value": "27/2/1"
+                "value": "26/2/1"
                },
                "force": {
                 "isExpression": false,
@@ -131460,7 +133522,7 @@
               "options": {
                "location": {
                 "isExpression": false,
-                "value": "28/0/1"
+                "value": "27/0/1"
                },
                "force": {
                 "isExpression": false,
@@ -131506,7 +133568,7 @@
               "options": {
                "location": {
                 "isExpression": false,
-                "value": "29/0/1"
+                "value": "27/2/1"
                },
                "force": {
                 "isExpression": false,
@@ -131750,7 +133812,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "27/0/2"
+             "value": "26/0/2"
             },
             "force": {
              "isExpression": false,
@@ -131770,7 +133832,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "27/2/2"
+             "value": "26/2/2"
             },
             "force": {
              "isExpression": false,
@@ -131790,7 +133852,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "28/0/2"
+             "value": "27/0/2"
             },
             "force": {
              "isExpression": false,
@@ -131810,7 +133872,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "29/0/2"
+             "value": "27/2/2"
             },
             "force": {
              "isExpression": false,
@@ -132297,7 +134359,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "27/0/0"
+             "value": "26/0/0"
             },
             "force": {
              "isExpression": false,
@@ -132317,7 +134379,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "27/2/0"
+             "value": "26/2/0"
             },
             "force": {
              "isExpression": false,
@@ -132337,7 +134399,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "28/0/0"
+             "value": "27/0/0"
             },
             "force": {
              "isExpression": false,
@@ -132357,2069 +134419,7 @@
            "options": {
             "location": {
              "isExpression": false,
-             "value": "29/0/0"
-            },
-            "force": {
-             "isExpression": false,
-             "value": true
-            },
-            "duration": {
-             "isExpression": false,
-             "value": 0
-            }
-           }
-          }
-         ],
-         "up": []
-        },
-        "options": {
-         "runWhileHeld": []
-        }
-       }
-      },
-      "localVariables": []
-     }
-    }
-   },
-   "gridSize": {
-    "minColumn": 0,
-    "maxColumn": 7,
-    "minRow": 0,
-    "maxRow": 3
-   }
-  },
-  "29": {
-   "name": "Library: TV 8",
-   "controls": {
-    "0": {
-     "0": {
-      "type": "button-layered",
-      "options": {
-       "stepProgression": "auto",
-       "rotaryActions": false,
-       "canModifyStyleInApis": false,
-       "notes": "Sets ATEM output 17 to the source for what `tv8_src` says, for Stream, Announcements, Custom and SDI. The Stage Left TV's brand isn't confirmed, so it has no Simple IP control: Companion can't turn it on or off or pick its input. TODO (Grant), once it's confirmed as a Sony"
-      },
-      "style": {
-       "layers": [
-        {
-         "id": "canvas",
-         "name": "Canvas",
-         "usage": "auto",
-         "type": "canvas",
-         "decoration": {
-          "isExpression": false,
-          "value": "border"
-         },
-         "showStatusIcons": {
-          "isExpression": false,
-          "value": "none"
-         }
-        },
-        {
-         "id": "bg",
-         "name": "Background",
-         "usage": "auto",
-         "type": "box",
-         "pinnedProperties": [
-          "color"
-         ],
-         "enabled": {
-          "isExpression": false,
-          "value": true
-         },
-         "opacity": {
-          "isExpression": false,
-          "value": 100
-         },
-         "x": {
-          "isExpression": false,
-          "value": 0
-         },
-         "y": {
-          "isExpression": false,
-          "value": 0
-         },
-         "width": {
-          "isExpression": false,
-          "value": 100
-         },
-         "height": {
-          "isExpression": false,
-          "value": 100
-         },
-         "rotation": {
-          "isExpression": false,
-          "value": 0
-         },
-         "color": {
-          "isExpression": false,
-          "value": "#13171c"
-         },
-         "cornerRadius": {
-          "isExpression": false,
-          "value": 0
-         },
-         "borderWidth": {
-          "isExpression": false,
-          "value": 0
-         },
-         "borderColor": {
-          "isExpression": false,
-          "value": 0
-         },
-         "borderPosition": {
-          "isExpression": false,
-          "value": "inside"
-         }
-        },
-        {
-         "id": "label",
-         "name": "Label",
-         "usage": "auto",
-         "type": "text",
-         "pinnedProperties": [
-          "text",
-          "fontsize",
-          "fontsizeAllowShrink",
-          "color",
-          "halign",
-          "valign"
-         ],
-         "enabled": {
-          "isExpression": false,
-          "value": true
-         },
-         "opacity": {
-          "isExpression": false,
-          "value": 100
-         },
-         "x": {
-          "isExpression": false,
-          "value": 4
-         },
-         "y": {
-          "isExpression": false,
-          "value": 4
-         },
-         "width": {
-          "isExpression": false,
-          "value": 92
-         },
-         "height": {
-          "isExpression": false,
-          "value": 92
-         },
-         "rotation": {
-          "isExpression": false,
-          "value": 0
-         },
-         "text": {
-          "isExpression": false,
-          "value": "TV8\nSend"
-         },
-         "fontsize": {
-          "isExpression": false,
-          "value": 30
-         },
-         "fontsizeAllowShrink": {
-          "isExpression": false,
-          "value": true
-         },
-         "font": {
-          "isExpression": false,
-          "value": "companion-sans"
-         },
-         "weight": {
-          "isExpression": false,
-          "value": "normal"
-         },
-         "styles": {
-          "isExpression": false,
-          "value": []
-         },
-         "color": {
-          "isExpression": false,
-          "value": 13226459
-         },
-         "outlineColor": {
-          "isExpression": false,
-          "value": 4278190080
-         },
-         "halign": {
-          "isExpression": false,
-          "value": "center"
-         },
-         "valign": {
-          "isExpression": false,
-          "value": "center"
-         }
-        }
-       ]
-      },
-      "feedbacks": [],
-      "steps": {
-       "0": {
-        "action_sets": {
-         "down": [
-          {
-           "type": "action",
-           "id": "e01399",
-           "definitionId": "logic_if",
-           "connectionId": "internal",
-           "options": {},
-           "children": {
-            "condition": [
-             {
-              "type": "feedback",
-              "id": "e01398",
-              "definitionId": "check_expression",
-              "connectionId": "internal",
-              "options": {
-               "expression": {
-                "isExpression": true,
-                "value": "$(custom:tv8_src) == 'Stream' || $(custom:tv8_src) == 'Announcements' || $(custom:tv8_src) == 'Custom' || $(custom:tv8_src) == 'SDI'"
-               }
-              }
-             }
-            ],
-            "actions": [
-             {
-              "type": "action",
-              "id": "e01397",
-              "definitionId": "aux",
-              "connectionId": "atem",
-              "options": {
-               "aux": {
-                "isExpression": false,
-                "value": 17
-               },
-               "input": {
-                "isExpression": true,
-                "value": "$(custom:tv8_src) == 'Stream' ? $(custom:atem_stream) : ($(custom:tv8_src) == 'Announcements' ? $(custom:atem_announcements) : ($(custom:tv8_src) == 'Custom' ? $(custom:atem_custom) : ($(custom:atem_sdi))))"
-               }
-              },
-              "upgradeIndex": 10
-             }
-            ],
-            "else_actions": []
-           }
-          }
-         ],
-         "up": []
-        },
-        "options": {
-         "runWhileHeld": []
-        }
-       }
-      },
-      "localVariables": []
-     },
-     "1": {
-      "type": "button-layered",
-      "options": {
-       "stepProgression": "auto",
-       "rotaryActions": false,
-       "canModifyStyleInApis": false,
-       "notes": "Turns the Stage Left TV on showing its default, the live stream. To change the default, point this at another Show block on the same row"
-      },
-      "style": {
-       "layers": [
-        {
-         "id": "canvas",
-         "name": "Canvas",
-         "usage": "auto",
-         "type": "canvas",
-         "decoration": {
-          "isExpression": false,
-          "value": "border"
-         },
-         "showStatusIcons": {
-          "isExpression": false,
-          "value": "none"
-         }
-        },
-        {
-         "id": "bg",
-         "name": "Background",
-         "usage": "auto",
-         "type": "box",
-         "pinnedProperties": [
-          "color"
-         ],
-         "enabled": {
-          "isExpression": false,
-          "value": true
-         },
-         "opacity": {
-          "isExpression": false,
-          "value": 100
-         },
-         "x": {
-          "isExpression": false,
-          "value": 0
-         },
-         "y": {
-          "isExpression": false,
-          "value": 0
-         },
-         "width": {
-          "isExpression": false,
-          "value": 100
-         },
-         "height": {
-          "isExpression": false,
-          "value": 100
-         },
-         "rotation": {
-          "isExpression": false,
-          "value": 0
-         },
-         "color": {
-          "isExpression": false,
-          "value": "#13171c"
-         },
-         "cornerRadius": {
-          "isExpression": false,
-          "value": 0
-         },
-         "borderWidth": {
-          "isExpression": false,
-          "value": 0
-         },
-         "borderColor": {
-          "isExpression": false,
-          "value": 0
-         },
-         "borderPosition": {
-          "isExpression": false,
-          "value": "inside"
-         }
-        },
-        {
-         "id": "label",
-         "name": "Label",
-         "usage": "auto",
-         "type": "text",
-         "pinnedProperties": [
-          "text",
-          "fontsize",
-          "fontsizeAllowShrink",
-          "color",
-          "halign",
-          "valign"
-         ],
-         "enabled": {
-          "isExpression": false,
-          "value": true
-         },
-         "opacity": {
-          "isExpression": false,
-          "value": 100
-         },
-         "x": {
-          "isExpression": false,
-          "value": 4
-         },
-         "y": {
-          "isExpression": false,
-          "value": 4
-         },
-         "width": {
-          "isExpression": false,
-          "value": 92
-         },
-         "height": {
-          "isExpression": false,
-          "value": 92
-         },
-         "rotation": {
-          "isExpression": false,
-          "value": 0
-         },
-         "text": {
-          "isExpression": false,
-          "value": "TV8\nOn"
-         },
-         "fontsize": {
-          "isExpression": false,
-          "value": 30
-         },
-         "fontsizeAllowShrink": {
-          "isExpression": false,
-          "value": true
-         },
-         "font": {
-          "isExpression": false,
-          "value": "companion-sans"
-         },
-         "weight": {
-          "isExpression": false,
-          "value": "normal"
-         },
-         "styles": {
-          "isExpression": false,
-          "value": []
-         },
-         "color": {
-          "isExpression": false,
-          "value": 13226459
-         },
-         "outlineColor": {
-          "isExpression": false,
-          "value": 4278190080
-         },
-         "halign": {
-          "isExpression": false,
-          "value": "center"
-         },
-         "valign": {
-          "isExpression": false,
-          "value": "center"
-         }
-        }
-       ]
-      },
-      "feedbacks": [],
-      "steps": {
-       "0": {
-        "action_sets": {
-         "down": [
-          {
-           "type": "action",
-           "id": "e01400",
-           "definitionId": "button_pressrelease",
-           "connectionId": "internal",
-           "options": {
-            "location": {
-             "isExpression": false,
-             "value": "29/1/0"
-            },
-            "force": {
-             "isExpression": false,
-             "value": true
-            },
-            "duration": {
-             "isExpression": false,
-             "value": 0
-            }
-           }
-          }
-         ],
-         "up": []
-        },
-        "options": {
-         "runWhileHeld": []
-        }
-       }
-      },
-      "localVariables": []
-     },
-     "2": {
-      "type": "button-layered",
-      "options": {
-       "stepProgression": "auto",
-       "rotaryActions": false,
-       "canModifyStyleInApis": false,
-       "notes": "Turns the Stage Left TV off"
-      },
-      "style": {
-       "layers": [
-        {
-         "id": "canvas",
-         "name": "Canvas",
-         "usage": "auto",
-         "type": "canvas",
-         "decoration": {
-          "isExpression": false,
-          "value": "border"
-         },
-         "showStatusIcons": {
-          "isExpression": false,
-          "value": "none"
-         }
-        },
-        {
-         "id": "bg",
-         "name": "Background",
-         "usage": "auto",
-         "type": "box",
-         "pinnedProperties": [
-          "color"
-         ],
-         "enabled": {
-          "isExpression": false,
-          "value": true
-         },
-         "opacity": {
-          "isExpression": false,
-          "value": 100
-         },
-         "x": {
-          "isExpression": false,
-          "value": 0
-         },
-         "y": {
-          "isExpression": false,
-          "value": 0
-         },
-         "width": {
-          "isExpression": false,
-          "value": 100
-         },
-         "height": {
-          "isExpression": false,
-          "value": 100
-         },
-         "rotation": {
-          "isExpression": false,
-          "value": 0
-         },
-         "color": {
-          "isExpression": false,
-          "value": "#13171c"
-         },
-         "cornerRadius": {
-          "isExpression": false,
-          "value": 0
-         },
-         "borderWidth": {
-          "isExpression": false,
-          "value": 0
-         },
-         "borderColor": {
-          "isExpression": false,
-          "value": 0
-         },
-         "borderPosition": {
-          "isExpression": false,
-          "value": "inside"
-         }
-        },
-        {
-         "id": "label",
-         "name": "Label",
-         "usage": "auto",
-         "type": "text",
-         "pinnedProperties": [
-          "text",
-          "fontsize",
-          "fontsizeAllowShrink",
-          "color",
-          "halign",
-          "valign"
-         ],
-         "enabled": {
-          "isExpression": false,
-          "value": true
-         },
-         "opacity": {
-          "isExpression": false,
-          "value": 100
-         },
-         "x": {
-          "isExpression": false,
-          "value": 4
-         },
-         "y": {
-          "isExpression": false,
-          "value": 4
-         },
-         "width": {
-          "isExpression": false,
-          "value": 92
-         },
-         "height": {
-          "isExpression": false,
-          "value": 92
-         },
-         "rotation": {
-          "isExpression": false,
-          "value": 0
-         },
-         "text": {
-          "isExpression": false,
-          "value": "TV8\nOff"
-         },
-         "fontsize": {
-          "isExpression": false,
-          "value": 30
-         },
-         "fontsizeAllowShrink": {
-          "isExpression": false,
-          "value": true
-         },
-         "font": {
-          "isExpression": false,
-          "value": "companion-sans"
-         },
-         "weight": {
-          "isExpression": false,
-          "value": "normal"
-         },
-         "styles": {
-          "isExpression": false,
-          "value": []
-         },
-         "color": {
-          "isExpression": false,
-          "value": 13226459
-         },
-         "outlineColor": {
-          "isExpression": false,
-          "value": 4278190080
-         },
-         "halign": {
-          "isExpression": false,
-          "value": "center"
-         },
-         "valign": {
-          "isExpression": false,
-          "value": "center"
-         }
-        }
-       ]
-      },
-      "feedbacks": [],
-      "steps": {
-       "0": {
-        "action_sets": {
-         "down": [
-          {
-           "type": "action",
-           "id": "e01401",
-           "definitionId": "custom_variable_set_value",
-           "connectionId": "internal",
-           "options": {
-            "name": {
-             "isExpression": false,
-             "value": "tv8_src"
-            },
-            "create": {
-             "isExpression": false,
-             "value": false
-            },
-            "value": {
-             "isExpression": false,
-             "value": "Off"
-            }
-           }
-          },
-          {
-           "type": "action",
-           "id": "e01402",
-           "definitionId": "wait",
-           "connectionId": "internal",
-           "options": {
-            "time": {
-             "isExpression": true,
-             "value": "20"
-            }
-           }
-          },
-          {
-           "type": "action",
-           "id": "e01403",
-           "definitionId": "button_pressrelease",
-           "connectionId": "internal",
-           "options": {
-            "location": {
-             "isExpression": false,
-             "value": "29/0/0"
-            },
-            "force": {
-             "isExpression": false,
-             "value": true
-            },
-            "duration": {
-             "isExpression": false,
-             "value": 0
-            }
-           }
-          }
-         ],
-         "up": []
-        },
-        "options": {
-         "runWhileHeld": []
-        }
-       }
-      },
-      "localVariables": []
-     }
-    },
-    "1": {
-     "0": {
-      "type": "button-layered",
-      "options": {
-       "stepProgression": "auto",
-       "rotaryActions": false,
-       "canModifyStyleInApis": false,
-       "notes": "The Stage Left TV shows the live stream, turning on if it's off"
-      },
-      "style": {
-       "layers": [
-        {
-         "id": "canvas",
-         "name": "Canvas",
-         "usage": "auto",
-         "type": "canvas",
-         "decoration": {
-          "isExpression": false,
-          "value": "border"
-         },
-         "showStatusIcons": {
-          "isExpression": false,
-          "value": "none"
-         }
-        },
-        {
-         "id": "bg",
-         "name": "Background",
-         "usage": "auto",
-         "type": "box",
-         "pinnedProperties": [
-          "color"
-         ],
-         "enabled": {
-          "isExpression": false,
-          "value": true
-         },
-         "opacity": {
-          "isExpression": false,
-          "value": 100
-         },
-         "x": {
-          "isExpression": false,
-          "value": 0
-         },
-         "y": {
-          "isExpression": false,
-          "value": 0
-         },
-         "width": {
-          "isExpression": false,
-          "value": 100
-         },
-         "height": {
-          "isExpression": false,
-          "value": 100
-         },
-         "rotation": {
-          "isExpression": false,
-          "value": 0
-         },
-         "color": {
-          "isExpression": false,
-          "value": "#13171c"
-         },
-         "cornerRadius": {
-          "isExpression": false,
-          "value": 0
-         },
-         "borderWidth": {
-          "isExpression": false,
-          "value": 0
-         },
-         "borderColor": {
-          "isExpression": false,
-          "value": 0
-         },
-         "borderPosition": {
-          "isExpression": false,
-          "value": "inside"
-         }
-        },
-        {
-         "id": "label",
-         "name": "Label",
-         "usage": "auto",
-         "type": "text",
-         "pinnedProperties": [
-          "text",
-          "fontsize",
-          "fontsizeAllowShrink",
-          "color",
-          "halign",
-          "valign"
-         ],
-         "enabled": {
-          "isExpression": false,
-          "value": true
-         },
-         "opacity": {
-          "isExpression": false,
-          "value": 100
-         },
-         "x": {
-          "isExpression": false,
-          "value": 4
-         },
-         "y": {
-          "isExpression": false,
-          "value": 4
-         },
-         "width": {
-          "isExpression": false,
-          "value": 92
-         },
-         "height": {
-          "isExpression": false,
-          "value": 92
-         },
-         "rotation": {
-          "isExpression": false,
-          "value": 0
-         },
-         "text": {
-          "isExpression": false,
-          "value": "TV8\nStream"
-         },
-         "fontsize": {
-          "isExpression": false,
-          "value": 30
-         },
-         "fontsizeAllowShrink": {
-          "isExpression": false,
-          "value": true
-         },
-         "font": {
-          "isExpression": false,
-          "value": "companion-sans"
-         },
-         "weight": {
-          "isExpression": false,
-          "value": "normal"
-         },
-         "styles": {
-          "isExpression": false,
-          "value": []
-         },
-         "color": {
-          "isExpression": false,
-          "value": 13226459
-         },
-         "outlineColor": {
-          "isExpression": false,
-          "value": 4278190080
-         },
-         "halign": {
-          "isExpression": false,
-          "value": "center"
-         },
-         "valign": {
-          "isExpression": false,
-          "value": "center"
-         }
-        }
-       ]
-      },
-      "feedbacks": [],
-      "steps": {
-       "0": {
-        "action_sets": {
-         "down": [
-          {
-           "type": "action",
-           "id": "e01404",
-           "definitionId": "custom_variable_set_value",
-           "connectionId": "internal",
-           "options": {
-            "name": {
-             "isExpression": false,
-             "value": "tv8_src"
-            },
-            "create": {
-             "isExpression": false,
-             "value": false
-            },
-            "value": {
-             "isExpression": false,
-             "value": "Stream"
-            }
-           }
-          },
-          {
-           "type": "action",
-           "id": "e01405",
-           "definitionId": "wait",
-           "connectionId": "internal",
-           "options": {
-            "time": {
-             "isExpression": true,
-             "value": "20"
-            }
-           }
-          },
-          {
-           "type": "action",
-           "id": "e01406",
-           "definitionId": "button_pressrelease",
-           "connectionId": "internal",
-           "options": {
-            "location": {
-             "isExpression": false,
-             "value": "29/0/0"
-            },
-            "force": {
-             "isExpression": false,
-             "value": true
-            },
-            "duration": {
-             "isExpression": false,
-             "value": 0
-            }
-           }
-          }
-         ],
-         "up": []
-        },
-        "options": {
-         "runWhileHeld": []
-        }
-       }
-      },
-      "localVariables": []
-     },
-     "1": {
-      "type": "button-layered",
-      "options": {
-       "stepProgression": "auto",
-       "rotaryActions": false,
-       "canModifyStyleInApis": false,
-       "notes": "The Stage Left TV shows the announcement slides, turning on if it's off"
-      },
-      "style": {
-       "layers": [
-        {
-         "id": "canvas",
-         "name": "Canvas",
-         "usage": "auto",
-         "type": "canvas",
-         "decoration": {
-          "isExpression": false,
-          "value": "border"
-         },
-         "showStatusIcons": {
-          "isExpression": false,
-          "value": "none"
-         }
-        },
-        {
-         "id": "bg",
-         "name": "Background",
-         "usage": "auto",
-         "type": "box",
-         "pinnedProperties": [
-          "color"
-         ],
-         "enabled": {
-          "isExpression": false,
-          "value": true
-         },
-         "opacity": {
-          "isExpression": false,
-          "value": 100
-         },
-         "x": {
-          "isExpression": false,
-          "value": 0
-         },
-         "y": {
-          "isExpression": false,
-          "value": 0
-         },
-         "width": {
-          "isExpression": false,
-          "value": 100
-         },
-         "height": {
-          "isExpression": false,
-          "value": 100
-         },
-         "rotation": {
-          "isExpression": false,
-          "value": 0
-         },
-         "color": {
-          "isExpression": false,
-          "value": "#13171c"
-         },
-         "cornerRadius": {
-          "isExpression": false,
-          "value": 0
-         },
-         "borderWidth": {
-          "isExpression": false,
-          "value": 0
-         },
-         "borderColor": {
-          "isExpression": false,
-          "value": 0
-         },
-         "borderPosition": {
-          "isExpression": false,
-          "value": "inside"
-         }
-        },
-        {
-         "id": "label",
-         "name": "Label",
-         "usage": "auto",
-         "type": "text",
-         "pinnedProperties": [
-          "text",
-          "fontsize",
-          "fontsizeAllowShrink",
-          "color",
-          "halign",
-          "valign"
-         ],
-         "enabled": {
-          "isExpression": false,
-          "value": true
-         },
-         "opacity": {
-          "isExpression": false,
-          "value": 100
-         },
-         "x": {
-          "isExpression": false,
-          "value": 4
-         },
-         "y": {
-          "isExpression": false,
-          "value": 4
-         },
-         "width": {
-          "isExpression": false,
-          "value": 92
-         },
-         "height": {
-          "isExpression": false,
-          "value": 92
-         },
-         "rotation": {
-          "isExpression": false,
-          "value": 0
-         },
-         "text": {
-          "isExpression": false,
-          "value": "TV8\nAnnouncements"
-         },
-         "fontsize": {
-          "isExpression": false,
-          "value": 30
-         },
-         "fontsizeAllowShrink": {
-          "isExpression": false,
-          "value": true
-         },
-         "font": {
-          "isExpression": false,
-          "value": "companion-sans"
-         },
-         "weight": {
-          "isExpression": false,
-          "value": "normal"
-         },
-         "styles": {
-          "isExpression": false,
-          "value": []
-         },
-         "color": {
-          "isExpression": false,
-          "value": 13226459
-         },
-         "outlineColor": {
-          "isExpression": false,
-          "value": 4278190080
-         },
-         "halign": {
-          "isExpression": false,
-          "value": "center"
-         },
-         "valign": {
-          "isExpression": false,
-          "value": "center"
-         }
-        }
-       ]
-      },
-      "feedbacks": [],
-      "steps": {
-       "0": {
-        "action_sets": {
-         "down": [
-          {
-           "type": "action",
-           "id": "e01407",
-           "definitionId": "custom_variable_set_value",
-           "connectionId": "internal",
-           "options": {
-            "name": {
-             "isExpression": false,
-             "value": "tv8_src"
-            },
-            "create": {
-             "isExpression": false,
-             "value": false
-            },
-            "value": {
-             "isExpression": false,
-             "value": "Announcements"
-            }
-           }
-          },
-          {
-           "type": "action",
-           "id": "e01408",
-           "definitionId": "wait",
-           "connectionId": "internal",
-           "options": {
-            "time": {
-             "isExpression": true,
-             "value": "20"
-            }
-           }
-          },
-          {
-           "type": "action",
-           "id": "e01409",
-           "definitionId": "button_pressrelease",
-           "connectionId": "internal",
-           "options": {
-            "location": {
-             "isExpression": false,
-             "value": "29/0/0"
-            },
-            "force": {
-             "isExpression": false,
-             "value": true
-            },
-            "duration": {
-             "isExpression": false,
-             "value": 0
-            }
-           }
-          }
-         ],
-         "up": []
-        },
-        "options": {
-         "runWhileHeld": []
-        }
-       }
-      },
-      "localVariables": []
-     },
-     "2": {
-      "type": "button-layered",
-      "options": {
-       "stepProgression": "auto",
-       "rotaryActions": false,
-       "canModifyStyleInApis": false,
-       "notes": "The Stage Left TV shows the custom global signal, turning on if it's off"
-      },
-      "style": {
-       "layers": [
-        {
-         "id": "canvas",
-         "name": "Canvas",
-         "usage": "auto",
-         "type": "canvas",
-         "decoration": {
-          "isExpression": false,
-          "value": "border"
-         },
-         "showStatusIcons": {
-          "isExpression": false,
-          "value": "none"
-         }
-        },
-        {
-         "id": "bg",
-         "name": "Background",
-         "usage": "auto",
-         "type": "box",
-         "pinnedProperties": [
-          "color"
-         ],
-         "enabled": {
-          "isExpression": false,
-          "value": true
-         },
-         "opacity": {
-          "isExpression": false,
-          "value": 100
-         },
-         "x": {
-          "isExpression": false,
-          "value": 0
-         },
-         "y": {
-          "isExpression": false,
-          "value": 0
-         },
-         "width": {
-          "isExpression": false,
-          "value": 100
-         },
-         "height": {
-          "isExpression": false,
-          "value": 100
-         },
-         "rotation": {
-          "isExpression": false,
-          "value": 0
-         },
-         "color": {
-          "isExpression": false,
-          "value": "#13171c"
-         },
-         "cornerRadius": {
-          "isExpression": false,
-          "value": 0
-         },
-         "borderWidth": {
-          "isExpression": false,
-          "value": 0
-         },
-         "borderColor": {
-          "isExpression": false,
-          "value": 0
-         },
-         "borderPosition": {
-          "isExpression": false,
-          "value": "inside"
-         }
-        },
-        {
-         "id": "label",
-         "name": "Label",
-         "usage": "auto",
-         "type": "text",
-         "pinnedProperties": [
-          "text",
-          "fontsize",
-          "fontsizeAllowShrink",
-          "color",
-          "halign",
-          "valign"
-         ],
-         "enabled": {
-          "isExpression": false,
-          "value": true
-         },
-         "opacity": {
-          "isExpression": false,
-          "value": 100
-         },
-         "x": {
-          "isExpression": false,
-          "value": 4
-         },
-         "y": {
-          "isExpression": false,
-          "value": 4
-         },
-         "width": {
-          "isExpression": false,
-          "value": 92
-         },
-         "height": {
-          "isExpression": false,
-          "value": 92
-         },
-         "rotation": {
-          "isExpression": false,
-          "value": 0
-         },
-         "text": {
-          "isExpression": false,
-          "value": "TV8\nCustom"
-         },
-         "fontsize": {
-          "isExpression": false,
-          "value": 30
-         },
-         "fontsizeAllowShrink": {
-          "isExpression": false,
-          "value": true
-         },
-         "font": {
-          "isExpression": false,
-          "value": "companion-sans"
-         },
-         "weight": {
-          "isExpression": false,
-          "value": "normal"
-         },
-         "styles": {
-          "isExpression": false,
-          "value": []
-         },
-         "color": {
-          "isExpression": false,
-          "value": 13226459
-         },
-         "outlineColor": {
-          "isExpression": false,
-          "value": 4278190080
-         },
-         "halign": {
-          "isExpression": false,
-          "value": "center"
-         },
-         "valign": {
-          "isExpression": false,
-          "value": "center"
-         }
-        }
-       ]
-      },
-      "feedbacks": [],
-      "steps": {
-       "0": {
-        "action_sets": {
-         "down": [
-          {
-           "type": "action",
-           "id": "e01410",
-           "definitionId": "custom_variable_set_value",
-           "connectionId": "internal",
-           "options": {
-            "name": {
-             "isExpression": false,
-             "value": "tv8_src"
-            },
-            "create": {
-             "isExpression": false,
-             "value": false
-            },
-            "value": {
-             "isExpression": false,
-             "value": "Custom"
-            }
-           }
-          },
-          {
-           "type": "action",
-           "id": "e01411",
-           "definitionId": "wait",
-           "connectionId": "internal",
-           "options": {
-            "time": {
-             "isExpression": true,
-             "value": "20"
-            }
-           }
-          },
-          {
-           "type": "action",
-           "id": "e01412",
-           "definitionId": "button_pressrelease",
-           "connectionId": "internal",
-           "options": {
-            "location": {
-             "isExpression": false,
-             "value": "29/0/0"
-            },
-            "force": {
-             "isExpression": false,
-             "value": true
-            },
-            "duration": {
-             "isExpression": false,
-             "value": 0
-            }
-           }
-          }
-         ],
-         "up": []
-        },
-        "options": {
-         "runWhileHeld": []
-        }
-       }
-      },
-      "localVariables": []
-     },
-     "3": {
-      "type": "button-layered",
-      "options": {
-       "stepProgression": "auto",
-       "rotaryActions": false,
-       "canModifyStyleInApis": false,
-       "notes": "The Stage Left TV shows another ATEM source, turning on if it's off"
-      },
-      "style": {
-       "layers": [
-        {
-         "id": "canvas",
-         "name": "Canvas",
-         "usage": "auto",
-         "type": "canvas",
-         "decoration": {
-          "isExpression": false,
-          "value": "border"
-         },
-         "showStatusIcons": {
-          "isExpression": false,
-          "value": "none"
-         }
-        },
-        {
-         "id": "bg",
-         "name": "Background",
-         "usage": "auto",
-         "type": "box",
-         "pinnedProperties": [
-          "color"
-         ],
-         "enabled": {
-          "isExpression": false,
-          "value": true
-         },
-         "opacity": {
-          "isExpression": false,
-          "value": 100
-         },
-         "x": {
-          "isExpression": false,
-          "value": 0
-         },
-         "y": {
-          "isExpression": false,
-          "value": 0
-         },
-         "width": {
-          "isExpression": false,
-          "value": 100
-         },
-         "height": {
-          "isExpression": false,
-          "value": 100
-         },
-         "rotation": {
-          "isExpression": false,
-          "value": 0
-         },
-         "color": {
-          "isExpression": false,
-          "value": "#13171c"
-         },
-         "cornerRadius": {
-          "isExpression": false,
-          "value": 0
-         },
-         "borderWidth": {
-          "isExpression": false,
-          "value": 0
-         },
-         "borderColor": {
-          "isExpression": false,
-          "value": 0
-         },
-         "borderPosition": {
-          "isExpression": false,
-          "value": "inside"
-         }
-        },
-        {
-         "id": "label",
-         "name": "Label",
-         "usage": "auto",
-         "type": "text",
-         "pinnedProperties": [
-          "text",
-          "fontsize",
-          "fontsizeAllowShrink",
-          "color",
-          "halign",
-          "valign"
-         ],
-         "enabled": {
-          "isExpression": false,
-          "value": true
-         },
-         "opacity": {
-          "isExpression": false,
-          "value": 100
-         },
-         "x": {
-          "isExpression": false,
-          "value": 4
-         },
-         "y": {
-          "isExpression": false,
-          "value": 4
-         },
-         "width": {
-          "isExpression": false,
-          "value": 92
-         },
-         "height": {
-          "isExpression": false,
-          "value": 92
-         },
-         "rotation": {
-          "isExpression": false,
-          "value": 0
-         },
-         "text": {
-          "isExpression": false,
-          "value": "TV8\nSDI"
-         },
-         "fontsize": {
-          "isExpression": false,
-          "value": 30
-         },
-         "fontsizeAllowShrink": {
-          "isExpression": false,
-          "value": true
-         },
-         "font": {
-          "isExpression": false,
-          "value": "companion-sans"
-         },
-         "weight": {
-          "isExpression": false,
-          "value": "normal"
-         },
-         "styles": {
-          "isExpression": false,
-          "value": []
-         },
-         "color": {
-          "isExpression": false,
-          "value": 13226459
-         },
-         "outlineColor": {
-          "isExpression": false,
-          "value": 4278190080
-         },
-         "halign": {
-          "isExpression": false,
-          "value": "center"
-         },
-         "valign": {
-          "isExpression": false,
-          "value": "center"
-         }
-        }
-       ]
-      },
-      "feedbacks": [],
-      "steps": {
-       "0": {
-        "action_sets": {
-         "down": [
-          {
-           "type": "action",
-           "id": "e01413",
-           "definitionId": "custom_variable_set_value",
-           "connectionId": "internal",
-           "options": {
-            "name": {
-             "isExpression": false,
-             "value": "tv8_src"
-            },
-            "create": {
-             "isExpression": false,
-             "value": false
-            },
-            "value": {
-             "isExpression": false,
-             "value": "SDI"
-            }
-           }
-          },
-          {
-           "type": "action",
-           "id": "e01414",
-           "definitionId": "wait",
-           "connectionId": "internal",
-           "options": {
-            "time": {
-             "isExpression": true,
-             "value": "20"
-            }
-           }
-          },
-          {
-           "type": "action",
-           "id": "e01415",
-           "definitionId": "button_pressrelease",
-           "connectionId": "internal",
-           "options": {
-            "location": {
-             "isExpression": false,
-             "value": "29/0/0"
-            },
-            "force": {
-             "isExpression": false,
-             "value": true
-            },
-            "duration": {
-             "isExpression": false,
-             "value": 0
-            }
-           }
-          }
-         ],
-         "up": []
-        },
-        "options": {
-         "runWhileHeld": []
-        }
-       }
-      },
-      "localVariables": []
-     },
-     "4": {
-      "type": "button-layered",
-      "options": {
-       "stepProgression": "auto",
-       "rotaryActions": false,
-       "canModifyStyleInApis": false,
-       "notes": "The Stage Left TV shows the USB stick in the TV, turning on if it's off"
-      },
-      "style": {
-       "layers": [
-        {
-         "id": "canvas",
-         "name": "Canvas",
-         "usage": "auto",
-         "type": "canvas",
-         "decoration": {
-          "isExpression": false,
-          "value": "border"
-         },
-         "showStatusIcons": {
-          "isExpression": false,
-          "value": "none"
-         }
-        },
-        {
-         "id": "bg",
-         "name": "Background",
-         "usage": "auto",
-         "type": "box",
-         "pinnedProperties": [
-          "color"
-         ],
-         "enabled": {
-          "isExpression": false,
-          "value": true
-         },
-         "opacity": {
-          "isExpression": false,
-          "value": 100
-         },
-         "x": {
-          "isExpression": false,
-          "value": 0
-         },
-         "y": {
-          "isExpression": false,
-          "value": 0
-         },
-         "width": {
-          "isExpression": false,
-          "value": 100
-         },
-         "height": {
-          "isExpression": false,
-          "value": 100
-         },
-         "rotation": {
-          "isExpression": false,
-          "value": 0
-         },
-         "color": {
-          "isExpression": false,
-          "value": "#13171c"
-         },
-         "cornerRadius": {
-          "isExpression": false,
-          "value": 0
-         },
-         "borderWidth": {
-          "isExpression": false,
-          "value": 0
-         },
-         "borderColor": {
-          "isExpression": false,
-          "value": 0
-         },
-         "borderPosition": {
-          "isExpression": false,
-          "value": "inside"
-         }
-        },
-        {
-         "id": "label",
-         "name": "Label",
-         "usage": "auto",
-         "type": "text",
-         "pinnedProperties": [
-          "text",
-          "fontsize",
-          "fontsizeAllowShrink",
-          "color",
-          "halign",
-          "valign"
-         ],
-         "enabled": {
-          "isExpression": false,
-          "value": true
-         },
-         "opacity": {
-          "isExpression": false,
-          "value": 100
-         },
-         "x": {
-          "isExpression": false,
-          "value": 4
-         },
-         "y": {
-          "isExpression": false,
-          "value": 4
-         },
-         "width": {
-          "isExpression": false,
-          "value": 92
-         },
-         "height": {
-          "isExpression": false,
-          "value": 92
-         },
-         "rotation": {
-          "isExpression": false,
-          "value": 0
-         },
-         "text": {
-          "isExpression": false,
-          "value": "TV8\nUSB"
-         },
-         "fontsize": {
-          "isExpression": false,
-          "value": 30
-         },
-         "fontsizeAllowShrink": {
-          "isExpression": false,
-          "value": true
-         },
-         "font": {
-          "isExpression": false,
-          "value": "companion-sans"
-         },
-         "weight": {
-          "isExpression": false,
-          "value": "normal"
-         },
-         "styles": {
-          "isExpression": false,
-          "value": []
-         },
-         "color": {
-          "isExpression": false,
-          "value": 13226459
-         },
-         "outlineColor": {
-          "isExpression": false,
-          "value": 4278190080
-         },
-         "halign": {
-          "isExpression": false,
-          "value": "center"
-         },
-         "valign": {
-          "isExpression": false,
-          "value": "center"
-         }
-        }
-       ]
-      },
-      "feedbacks": [],
-      "steps": {
-       "0": {
-        "action_sets": {
-         "down": [
-          {
-           "type": "action",
-           "id": "e01416",
-           "definitionId": "custom_variable_set_value",
-           "connectionId": "internal",
-           "options": {
-            "name": {
-             "isExpression": false,
-             "value": "tv8_src"
-            },
-            "create": {
-             "isExpression": false,
-             "value": false
-            },
-            "value": {
-             "isExpression": false,
-             "value": "USB"
-            }
-           }
-          },
-          {
-           "type": "action",
-           "id": "e01417",
-           "definitionId": "wait",
-           "connectionId": "internal",
-           "options": {
-            "time": {
-             "isExpression": true,
-             "value": "20"
-            }
-           }
-          },
-          {
-           "type": "action",
-           "id": "e01418",
-           "definitionId": "button_pressrelease",
-           "connectionId": "internal",
-           "options": {
-            "location": {
-             "isExpression": false,
-             "value": "29/0/0"
-            },
-            "force": {
-             "isExpression": false,
-             "value": true
-            },
-            "duration": {
-             "isExpression": false,
-             "value": 0
-            }
-           }
-          }
-         ],
-         "up": []
-        },
-        "options": {
-         "runWhileHeld": []
-        }
-       }
-      },
-      "localVariables": []
-     },
-     "5": {
-      "type": "button-layered",
-      "options": {
-       "stepProgression": "auto",
-       "rotaryActions": false,
-       "canModifyStyleInApis": false,
-       "notes": "The Stage Left TV shows the HDMI input at the TV, turning on if it's off"
-      },
-      "style": {
-       "layers": [
-        {
-         "id": "canvas",
-         "name": "Canvas",
-         "usage": "auto",
-         "type": "canvas",
-         "decoration": {
-          "isExpression": false,
-          "value": "border"
-         },
-         "showStatusIcons": {
-          "isExpression": false,
-          "value": "none"
-         }
-        },
-        {
-         "id": "bg",
-         "name": "Background",
-         "usage": "auto",
-         "type": "box",
-         "pinnedProperties": [
-          "color"
-         ],
-         "enabled": {
-          "isExpression": false,
-          "value": true
-         },
-         "opacity": {
-          "isExpression": false,
-          "value": 100
-         },
-         "x": {
-          "isExpression": false,
-          "value": 0
-         },
-         "y": {
-          "isExpression": false,
-          "value": 0
-         },
-         "width": {
-          "isExpression": false,
-          "value": 100
-         },
-         "height": {
-          "isExpression": false,
-          "value": 100
-         },
-         "rotation": {
-          "isExpression": false,
-          "value": 0
-         },
-         "color": {
-          "isExpression": false,
-          "value": "#13171c"
-         },
-         "cornerRadius": {
-          "isExpression": false,
-          "value": 0
-         },
-         "borderWidth": {
-          "isExpression": false,
-          "value": 0
-         },
-         "borderColor": {
-          "isExpression": false,
-          "value": 0
-         },
-         "borderPosition": {
-          "isExpression": false,
-          "value": "inside"
-         }
-        },
-        {
-         "id": "label",
-         "name": "Label",
-         "usage": "auto",
-         "type": "text",
-         "pinnedProperties": [
-          "text",
-          "fontsize",
-          "fontsizeAllowShrink",
-          "color",
-          "halign",
-          "valign"
-         ],
-         "enabled": {
-          "isExpression": false,
-          "value": true
-         },
-         "opacity": {
-          "isExpression": false,
-          "value": 100
-         },
-         "x": {
-          "isExpression": false,
-          "value": 4
-         },
-         "y": {
-          "isExpression": false,
-          "value": 4
-         },
-         "width": {
-          "isExpression": false,
-          "value": 92
-         },
-         "height": {
-          "isExpression": false,
-          "value": 92
-         },
-         "rotation": {
-          "isExpression": false,
-          "value": 0
-         },
-         "text": {
-          "isExpression": false,
-          "value": "TV8\nLocal HDMI"
-         },
-         "fontsize": {
-          "isExpression": false,
-          "value": 30
-         },
-         "fontsizeAllowShrink": {
-          "isExpression": false,
-          "value": true
-         },
-         "font": {
-          "isExpression": false,
-          "value": "companion-sans"
-         },
-         "weight": {
-          "isExpression": false,
-          "value": "normal"
-         },
-         "styles": {
-          "isExpression": false,
-          "value": []
-         },
-         "color": {
-          "isExpression": false,
-          "value": 13226459
-         },
-         "outlineColor": {
-          "isExpression": false,
-          "value": 4278190080
-         },
-         "halign": {
-          "isExpression": false,
-          "value": "center"
-         },
-         "valign": {
-          "isExpression": false,
-          "value": "center"
-         }
-        }
-       ]
-      },
-      "feedbacks": [],
-      "steps": {
-       "0": {
-        "action_sets": {
-         "down": [
-          {
-           "type": "action",
-           "id": "e01419",
-           "definitionId": "custom_variable_set_value",
-           "connectionId": "internal",
-           "options": {
-            "name": {
-             "isExpression": false,
-             "value": "tv8_src"
-            },
-            "create": {
-             "isExpression": false,
-             "value": false
-            },
-            "value": {
-             "isExpression": false,
-             "value": "Local HDMI"
-            }
-           }
-          },
-          {
-           "type": "action",
-           "id": "e01420",
-           "definitionId": "wait",
-           "connectionId": "internal",
-           "options": {
-            "time": {
-             "isExpression": true,
-             "value": "20"
-            }
-           }
-          },
-          {
-           "type": "action",
-           "id": "e01421",
-           "definitionId": "button_pressrelease",
-           "connectionId": "internal",
-           "options": {
-            "location": {
-             "isExpression": false,
-             "value": "29/0/0"
+             "value": "27/2/0"
             },
             "force": {
              "isExpression": false,
@@ -138452,10 +138452,10 @@
     7,
     8,
     9,
+    10,
+    11,
     12,
-    13,
-    14,
-    15
+    13
    ]
   },
   "group:entry": {
@@ -138475,10 +138475,10 @@
     7,
     8,
     9,
+    10,
+    11,
     12,
-    13,
-    14,
-    15
+    13
    ]
   }
  },

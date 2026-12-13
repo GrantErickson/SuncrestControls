@@ -157,31 +157,34 @@ TV_CONTENT = [  # what a TV can show: name and label, icon, and what it is
 # Rack. Six go in first. The other four are pre-wired but not installed: they stay defined here and hidden, with no
 # key, page, Library block, variable or connection, until installed is True. A TV keeps its old number where the
 # Page has its match, so its variable, connection, page and Library rows stay where they were.
-# Simple IP control works only on a Sony BRAVIA. Where the brand isn't confirmed, the TV gets no connection and no
-# Simple IP message: its keys still route its ATEM output, but can't turn it on or off or change its input
-TV_ROSTER = [  # number, name, icon, what it shows when it comes on, installed, brand, its key on TVs
-    (1, "Lobby Main", "tv_lobby", "Announcements", True, "Sony", "7/0/0"),      # 100". Was Main Lobby: TODO (Grant)
-    (2, "Lobby Side", "tv_lobby_right", "Announcements", True, "Sony", "7/0/1"),  # 75". Was Right Lobby: TODO (Grant)
-    (3, "Cafe 1", "tv_cafe", "Announcements", False, "Sony", None),             # future. Was Cafe
-    (4, "Cafe 2", "tv_cafe", "Announcements", False, "Sony", None),             # future. Was Entry Hall, which has no
-                                                                                # TV on the Page: TODO (Grant)
-    (5, "Kitchen", "tv_kitchen", "Stream", True, "Sony", "7/1/0"),              # 55" BRAVIA 3 II K-55XR30M2, tested
-    (6, "Meeting Room", "tv_meeting", "Announcements", True, "Sony", "7/1/1"),  # 65"
-    (7, "Stage Right", "tv_stage_right", "Stream", True, None, "7/1/2"),        # 75", donated by Jim. Was Back Stage.
-                                                                                # Brand unknown: TODO (Grant)
-    (8, "Stage Left", "tv_stage_left", "Stream", True, None, "7/0/2"),          # an existing TV, repurposed. Brand
-                                                                                # unknown: TODO (Grant)
-    (9, "Mission Wall", "tv_mission", "Announcements", False, "Sony", None),    # future
-    (10, "Fireplace Mantle", "tv_mantle", "Announcements", False, "Sony", None),  # future
+# Simple IP control works only on a Sony BRAVIA. A TV Companion doesn't power, as the backstage TVs for now, gets no
+# connection and no Simple IP message: its keys still route its ATEM output, but don't turn it on or off or change
+# its input
+TV_ROSTER = [  # number, name, icon, what it shows when it comes on, installed, brand, Companion powers it, its key
+    (1, "Lobby Main", "tv_lobby", "Announcements", True, "Sony", True, "7/0/0"),           # 100", the old Main Lobby
+    (2, "Lobby Side", "tv_lobby_right", "Announcements", True, "Sony", True, "7/0/1"),     # 75", the old Right Lobby
+    (3, "Cafe 1", "tv_cafe", "Announcements", False, "Sony", True, None),                 # future, the old Cafe
+    (4, "Cafe 2", "tv_cafe", "Announcements", False, "Sony", True, None),                 # future. No Entry Hall TV
+    (5, "Kitchen", "tv_kitchen", "Announcements", True, "Sony", True, "7/1/0"),           # 55" BRAVIA 3 II K-55XR30M2,
+                                                                                          # tested
+    (6, "Meeting Room", "tv_meeting", "Announcements", True, "Sony", True, "7/1/1"),      # 65"
+    (7, "Stage Right", "tv_stage_right", "Announcements", True, "Sony", False, "7/1/2"),  # 75", donated by Jim, the
+                                                                                          # old Back Stage
+    (8, "Stage Left", "tv_stage_left", "Announcements", True, None, False, "7/0/2"),      # an existing TV, repurposed
+    (9, "Mission Wall", "tv_mission", "Announcements", False, "Sony", True, None),        # future
+    (10, "Fireplace Mantle", "tv_mantle", "Announcements", False, "Sony", True, None),    # future
 ]
-# "Sony" on a TV not yet bought follows the rule that every TV is a Sony BRAVIA (the user, 2026-12-02). The defaults
-# are a proposal until confirmed
+# Grant, 2026-12-13: the matches with the old TVs are right, and there is no Entry Hall TV. Every TV in the lobby,
+# kitchen and meeting room is a Sony, the four future ones included, and so is Stage Right. The backstage TVs are turned
+# on by hand for now, so Companion only routes their picture, and Stage Left's brand doesn't matter. Every TV comes on
+# showing Announcements. A timer may later switch them to the stream when the service starts
 TVS = [(n, name, icon, default) for n, name, icon, default, installed, *_ in TV_ROSTER if installed]  # on the TVs page
-SIMPLE_IP = {n for n, *_, installed, brand, _ in TV_ROSTER if installed and brand == "Sony"}  # the TVs Companion talks to
-TV_KEY = {n: key for n, *_, installed, _, key in TV_ROSTER if installed}
-# The ATEM output feeding each TV. A proposal, TODO (Grant), check it against the ATEM's output list: the first seven
-# keep the Constellation's last seven outputs, 18 to 24, and the rest count down from 17. The attic confidence monitor's
-# Aux and the multiview need outputs too
+SIMPLE_IP = {n for n, *_, installed, brand, powered, _ in TV_ROSTER if installed and powered}  # the TVs Companion talks to
+assert all(brand == "Sony" for n, *_, brand, powered, _ in TV_ROSTER if powered), "Simple IP needs a Sony BRAVIA"
+TV_KEY = {n: key for n, *_, installed, _, _, key in TV_ROSTER if installed}
+# The ATEM output feeding each TV, one each (Grant, 2026-12-13): the first seven keep the Constellation's last seven
+# outputs, 18 to 24, and the rest count down from 17. The auditorium's own feeds, such as the attic projector, use
+# others
 TV_AUX = {**{n: 17 + n for n in range(1, 8)}, 8: 17, 9: 16, 10: 15}
 ATEM_SOURCES = {  # what the ATEM sends a TV for each kind of content: the variable that holds its source number, the
                   # number to start with and what that is (the user, 2026-11-22)
@@ -810,12 +813,14 @@ class Key:
 
 
 TV_LIB_FIRST = 25  # each TV has two rows in the Library, two TVs a page from page 25
-ALL_TVS_PAGE = 28  # the blocks for every TV, on the third row of TV 7's page. TV 8 on start from page 29
+ALL_TVS_PAGE = 28  # the blocks for every TV, on the third row of page 28
+TV_INDEX = {n: i for i, (n, *_) in enumerate(TVS)}  # each installed TV's place among them, in roster order
 
 
 def tv_rows(n):
-    """The page and first row of TV n's two Library rows."""
-    i = n - 1 if n <= 7 else n  # TV 8 on skips the rest of page 28, where the All TVs blocks are
+    """The page and first row of TV n's two Library rows, two installed TVs a page in roster order. A seventh would
+    take page 28's first two rows, and an eighth on skip the rest of page 28, where the All TVs blocks are."""
+    i = TV_INDEX[n] if TV_INDEX[n] < 7 else TV_INDEX[n] + 1
     return TV_LIB_FIRST + i // 2, 2 * (i % 2)
 
 
@@ -826,8 +831,8 @@ def tv_library_title(page):
     return "Library: " + " and ".join(parts)
 
 
-TV_PAGE = {n: 7 + n for n, *_ in TVS}  # each installed TV's page, 7 + its number, so a TV's page stays put as others
-                                       # are installed. A TV not installed leaves its page out
+TV_PAGE = {n: 8 + TV_INDEX[n] for n, *_ in TVS}  # each installed TV's page, from page 8 in roster order, with no gaps
+                                                 # (Grant, 2026-12-13). A TV not installed has no page
 PAGES = {  # every station is a Stream Deck +, and they all share these pages
     1: ("Home", "deck"), 2: ("More", "deck"), 3: ("Playlists", "deck"), 4: ("Light Control", "deck"),
     5: ("Audio Source", "deck"), 6: ("Audio Zones", "deck"), 7: ("TVs", "deck"),
@@ -1136,7 +1141,7 @@ def build_library():
     lib(BT_RESET, "Bluetooth\nReset", [when(POWERED, [wing_level(bt_sel, SRC_NORMAL), setvar(bt_var, SRC_NORMAL)])],
         f"Puts Bluetooth back to its normal level, {SRC_NORMAL} dB. Only while the audio is on")
 
-    # Pages 25 to 29: two rows for each installed TV, then the blocks for every TV. A TV's state lives in tv<n>_src, and
+    # Pages 25 to 28: two rows for each installed TV, then the blocks for every TV. A TV's state lives in tv<n>_src, and
     # only its Send block talks to the TV and the video system
     content_noun = {c: what for c, _, what in TV_CONTENT}
     for n, name, _, default in TVS:
@@ -1147,8 +1152,8 @@ def build_library():
             "picture again, for a TV that was waking up. USB only turns it on: there's no USB input to pick"
             if n in SIMPLE_IP else
             f"Sets ATEM output {TV_AUX[n]} to the source for what `tv{n}_src` says, for Stream, Announcements, "
-            f"Custom and SDI. The {name} TV's brand isn't confirmed, so it has no Simple IP control: Companion can't "
-            "turn it on or off or pick its input. TODO (Grant), once it's confirmed as a Sony")
+            f"Custom and SDI. The {name} TV is turned on by hand for now, so it has no Simple IP control: Companion "
+            "doesn't turn it on or off or pick its input")
         lib(TV_ON_LOC[n], f"TV{n}\nOn", [press(TV_SHOW[n][default])],
             f"Turns the {name} TV on showing its default, {content_noun[default]}. To change the default, point "
             "this at another Show block on the same row")
@@ -3393,9 +3398,10 @@ def tests():
     ok("every station starts on Home with every page", all(
         g["startup_page"] == 1 and g["allowed_pages"] == DECK_PAGES for g in groups.values())
        and len(groups) == 1 + len(DOOR_STATIONS))
-    ok("the pages run from Home to TVs, 1 to 7, then each installed TV's page at 7 + its number",
-       DECK_PAGES == list(range(1, 8)) + [7 + n for n, *_ in TVS] and max(DECK_PAGES) < min(
-           p for p, (_, kind) in PAGES.items() if kind == "library"))
+    ok("pages are numbered from 1 with no gaps", DECK_PAGES == list(range(1, len(DECK_PAGES) + 1))
+       and max(DECK_PAGES) < min(p for p, (_, kind) in PAGES.items() if kind == "library"))
+    ok("each installed TV's page follows TVs, in roster order", [TV_PAGE[n] for n, *_ in TVS] == list(
+        range(8, 8 + len(TVS))))
     ok("every page fills its 8 keys, 4 strip panels and 4 dials, so its picture stays whole",
        all(f"{p}/{r}/{c}" in KEYS for p in DECK_PAGES for r in range(4) for c in range(4)))
     ok("every page has a picture", all(p in PAGE_PICTURE for p in DECK_PAGES))
@@ -3965,8 +3971,7 @@ def tests():
         s.press(content_key(n, "Stream"))
         s.press(content_key(n, "Local HDMI"))
         s.press(f"{TV_PAGE[n]}/0/0")
-    ok("a TV whose brand isn't confirmed gets no connection and no Simple IP message: Stream only routes its ATEM "
-       "output, once", all(f"tv{n}" not in export()["instances"] for n in unknown)
+    ok("a TV turned on by hand gets no connection and no Simple IP message: Stream only routes its ATEM output, once", all(f"tv{n}" not in export()["instances"] for n in unknown)
        and [e for e in s.log if e[0] != "tv"] == [e for n in unknown for e in [("atem", TV_AUX[n], s.vars["atem_stream"])]]
        and not any(a["connectionId"] not in ("internal", "atem") for n in unknown for a in walk(KEYS[TV_SEND[n]].down)))
     s = Sim()
@@ -3977,7 +3982,7 @@ def tests():
     ok("every TV on the Page, installed or not, has its own ATEM output", set(TV_AUX) == {n for n, *_ in TV_ROSTER}
        and len(set(TV_AUX.values())) == len(TV_ROSTER) and all(1 <= o <= 24 for o in TV_AUX.values()))
     file_text = json.dumps(export())
-    hidden = [n for n, *_, installed, _, _ in TV_ROSTER if not installed]
+    hidden = [n for n, *_, installed, _, _, _ in TV_ROSTER if not installed]
     ok(f"only the {len(TVS)} installed TVs show, and the {len(hidden)} still to come have no key, page, block, variable "
        "or connection", len(TV_ROSTER) == 10 and len(TVS) == 6 and len(hidden) == 4
        and sorted(k.label for k in KEYS.values() if k.page == 7 and k.row < 2 and k.kind != "blank")
@@ -4391,24 +4396,24 @@ def write_doc(count, checks):
       "what it shows, or Off. It can show " + ", ".join(f"{what} ({c})" for c, _, what in TV_CONTENT[:-1])
       + f" or {TV_CONTENT[-1][2]} ({TV_CONTENT[-1][0]}). A TV that comes on shows its default, from this "
       "table, rather than what it showed last, so it's always predictable. Choosing what a TV shows turns it on.\n")
-    a("| TV | Default | Connection | ATEM output, proposed | Its rows in the Library |\n"
+    a("| TV | Default | Connection | ATEM output | Its rows in the Library |\n"
       "| --- | --- | --- | --- | --- |")
     for tn, name, _, default in TVS:
         pg, row = tv_rows(tn)
         conn = (f"`tv{tn}`, {addr(tv_ip(tn))}" if tn in SIMPLE_IP
-                else "None: its brand isn't confirmed, so it gets no Simple IP control (TODO, Grant)")
+                else "None: turned on by hand for now, so Companion only routes its picture")
         a(f"| {name} | {default} | {conn} | {TV_AUX[tn]} | `{pg}/{row}` and `{pg}/{row + 1}` |")
     a("")
     a("Still to come, pre-wired but not installed, so they're defined in build.py and left out of the file until "
       "`installed` is True: " + ", ".join(f"{name} (`tv{n}`, output {TV_AUX[n]})"
-                                         for n, name, *_, installed, _, _ in TV_ROSTER if not installed) + ".\n")
-    a("The ATEM outputs are a proposal to check against the ATEM's output list, which also needs outputs for the attic "
-      "confidence monitor and the multiview.\n")
+                                         for n, name, *_, installed, _, _, _ in TV_ROSTER if not installed) + ".\n")
+    a("Each TV has its own ATEM output (Grant, 2026-12-13). The auditorium's own feeds, such as the attic projector, "
+      "use other outputs.\n")
     a("Every block that changes a TV sets its variable, then runs that TV's Send block, the first on its first row. "
       "The second row has a Show block for each thing it can show. Only "
       "the Send blocks talk to the TVs and the ATEM. Off turns the TV off. Anything else turns it on, and then:\n")
-    a("A TV whose brand isn't confirmed gets only the ATEM column: Companion can't turn it on or off or change its "
-      "input, so someone does that with its remote.\n")
+    a("A TV turned on by hand, as the backstage TVs are for now, gets only the ATEM column: Companion doesn't turn it "
+      "on or off or change its input, so someone does that with its remote.\n")
     a("| It shows | The ATEM | The TV |\n| --- | --- | --- |")
     for c, (var, number, what) in ATEM_SOURCES.items():
         a(f"| {c} | The TV's output takes the source in `{var}`, {number} to start with: {what} | HDMI {TV_ATEM_HDMI} |")
@@ -4514,11 +4519,11 @@ def write_doc(count, checks):
       f"- **Use a different power switch.** Edit `{POWER_ON}` Power On, `{POWER_READY}` Power Ready, `{POWER_OFF}` "
       "Power Off and the startup trigger. Every key that powers the system goes through those blocks.\n"
       f"- **Change what a TV shows when it comes on.** Edit its On block, the second on its first row on pages "
-      f"{TV_LIB_FIRST} to {TV_LIB_FIRST + 3}, to run another Show block on its second row.\n"
+      f"{page_list(sorted({tv_rows(n)[0] for n, *_ in TVS}))}, to run another Show block on its second row.\n"
       "- **Change where Stream, Announcements, Custom or SDI come from.** Set `atem_stream`, `atem_announcements`, "
       "`atem_custom` or `atem_sdi` to another ATEM source number on Companion's Variables page. Every TV follows.\n"
       "- **Feed a TV from another ATEM output.** Edit the two ATEM actions in its Send block, the first on its first "
-      f"row on pages {TV_LIB_FIRST} to {TV_LIB_FIRST + 3}.\n"
+      f"row on pages {page_list(sorted({tv_rows(n)[0] for n, *_ in TVS}))}.\n"
       "- **Move a TV to another address.** Change the host of its `tv` connection, and the TV sheet.\n"
       "- **Use other TVs.** Replace the `tv` connections, and the TV actions in each Send block. Every key, the "
       "schedule and the startup trigger already go through the Send blocks.\n")
