@@ -189,7 +189,9 @@ The bottom row of Home turns the audio system on and off, as well as choosing wh
 
 `audio_power` holds the state, 1 for on and 0 for off. Only two Library blocks talk to the Juice Goose and the plugs, `21/3/0` Power On and `21/3/1` Power Off, so a different power switch means editing those two and the startup trigger.
 
-Turning on, the Juice Goose sequences its pods on a second apart, amplifiers last, and the speaker plugs turn on 2.5 seconds later. Turning off goes the other way: speakers first, then the pods, amplifiers first. Sound starts within a few seconds of a source key. The Wing Rack, the WiiM and the Bluetooth receiver stay on all the time, so Companion never loses them.
+Turning on, the Juice Goose sequences its pods on a second apart, amplifiers last, and the speaker plugs turn on 2.5 seconds later. Turning off goes the other way: speakers first, then the pods, amplifiers first. Sound starts within a few seconds of a source key.
+
+This was built for a plan where the Wing Rack stayed on an unswitched outlet. The [Page](04-network-plan.md) puts it on pod 1, so as built, Turn Audio Off would cut the Wing and Companion would lose it until it booted again. The fix, leaving pod 1 out or waiting for the Wing, is waiting on Grant: see [Audio power](06-audio-setup.md#waiting-on-grant-the-wing-is-on-pod-1). Until he chooses, these blocks and the startup trigger are unchanged.
 
 ## The whole-room buttons
 

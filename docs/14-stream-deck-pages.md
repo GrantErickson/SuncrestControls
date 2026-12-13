@@ -248,7 +248,9 @@ Each TV has a page like this one, shown for the first TV. The first key names th
 
 ## Audio power
 
-A Juice Goose iP-1520 powers the rack's switchable gear, the amplifiers among them, and Kasa smart plugs power the powered speakers. Turning on, the Juice Goose sequences its three outlet pods on, 1 to 3, 1 s apart, and 2.5 s later the speaker plugs turn on. Turning off, the speaker plugs go first, then a second later the Juice Goose sequences the pods off, 3 to 1. The Wing Rack, the WiiM and the Bluetooth receiver stay on all the time, so Companion can always reach them and a source plays as soon as the amplifiers are up. [Audio setup](06-audio-setup.md#audio-power) has the wiring.
+A Juice Goose iP-1520 powers the rack's switchable gear, the amplifiers among them, and Kasa smart plugs power the powered speakers. Turning on, the Juice Goose sequences its three outlet pods on, 1 to 3, 1 s apart, and 2.5 s later the speaker plugs turn on. Turning off, the speaker plugs go first, then a second later the Juice Goose sequences the pods off, 3 to 1.
+
+**Waiting on a decision.** These blocks were built for a plan where the Wing Rack, the WiiM and the Bluetooth receiver stayed on an unswitched outlet. The Suncrest Production Racks & Network Reference puts the Wing Rack and the wireless receivers on pod 1, and wants 15 to 30 s between pod 1 and the amplifiers on pod 3. Wired that way, Turn Audio Off cuts the Wing, and Companion can't reach it until it boots again, 20 to 30 s after Turn Audio On. The blocks behave as before until Grant chooses: leave pod 1 out of the sequence, or keep it in and wait for the Wing. [Audio setup](06-audio-setup.md#audio-power) has both options and the wiring.
 
 `audio_power` holds the state: 1 while the system is on, 0 while it is off. Two blocks change it, `21/3/0` Power On and `21/3/1` Power Off, and only they talk to the Juice Goose and the plugs.
 

@@ -364,6 +364,17 @@ def goose(command):
     return action("power", "send", id_send=command, id_end="\r")
 
 
+# The Juice Goose's pods, as the Page has them:
+#   Pod 1: the WING Rack, the four Shure SLX receivers and a reserved future antenna distro. On first, off last. The
+#          Wing takes about 20 to 30 s to boot and settle
+#   Pod 2: a delay buffer or spare, for 15 to 30 s between pod 1 and the amplifiers
+#   Pod 3: the Rockville ROCK MATRIX 4 (70V) and the existing 500 W outside speaker amp. On last, off first
+# This file was built for an older plan: the Wing, WiiM and Bluetooth receiver on the unswitched outlet, the amps on
+# pods 2 and 3, and the pods SEQ_SECONDS (1 s) apart. On the Page's wiring, SEQDOWN cuts the Wing, and Companion can't
+# reach it until it boots again after SEQUP.
+# TODO (Grant): option A, leave pod 1 out (switch only pods 2 and 3, POD2ON/POD3ON and POD3OFF/POD2OFF), or option B,
+# keep pod 1 in and wait at least 30 s after it before any Wing command and before pod 3. docs/06-audio-setup.md has
+# both. Until he answers, these blocks behave as they always have
 def rack_power(on):
     """The Juice Goose sequences its switched pods on, 1 to 3, or off, 3 to 1. DEACTIVATE comes first, because its
     manual says the front rocker switch otherwise overrides remote commands."""
@@ -848,7 +859,8 @@ def build_library():
         lib(SCENE_LOC[name], f"Room\n{name}", acts, "Sets all five zones and their normal levels" +
             (", and turns the audio system on" if any(z != "Off" for z in zones)
              else ". It leaves the amplifiers as they are"))
-    # Row 3 of page 21: amplifier power, and turning one source off
+    # Row 3 of page 21: amplifier power, and turning one source off. TODO (Grant): the pod 1 decision, beside
+    # rack_power(). On the Page's pod map these two blocks switch the WING Rack too
     lib(POWER_ON, "Power\nOn", [setvar("audio_power", 1)] + power_up(),
         "Turns the audio system on: the Juice Goose sequences its outlets on, amplifiers last, then the powered "
         "speakers' plugs turn on")
@@ -1380,6 +1392,8 @@ def trigger(tid, name, order, enabled, event, options, actions, condition=None, 
 
 
 def build_triggers():
+    # TODO (Grant): with the Wing on pod 1, the power_down() here would cut the Wing when Companion restarts with the
+    # audio off. Unchanged until the pod 1 decision, beside rack_power()
     trigger("startup_recovery", "Startup recovery", 0, True, "startup", {"delay": 5000},
             [press(APPLY_FADE), press(TVS_RESEND), when(POWERED, power_up(), power_down())],
             does="Five seconds after Companion starts, fades the lights back to where they were, sends every TV its "
@@ -3987,9 +4001,13 @@ def write_doc(count, checks):
     a("A Juice Goose iP-1520 powers the rack's switchable gear, the amplifiers among them, and Kasa smart plugs power "
       "the powered speakers. Turning on, the Juice Goose sequences its three outlet pods on, 1 to 3, "
       f"{SEQ_SECONDS} s apart, and {SPEAKERS_AFTER_MS / 1000:g} s later the speaker plugs turn on. Turning off, the "
-      "speaker plugs go first, then a second later the Juice Goose sequences the pods off, 3 to 1. The Wing Rack, "
-      "the WiiM and the Bluetooth receiver stay on all the time, so Companion can always reach them and a source "
-      "plays as soon as the amplifiers are up. [Audio setup](06-audio-setup.md#audio-power) has the wiring.\n")
+      "speaker plugs go first, then a second later the Juice Goose sequences the pods off, 3 to 1.\n")
+    a("**Waiting on a decision.** These blocks were built for a plan where the Wing Rack, the WiiM and the Bluetooth "
+      "receiver stayed on an unswitched outlet. The Suncrest Production Racks & Network Reference puts the Wing Rack "
+      "and the wireless receivers on pod 1, and wants 15 to 30 s between pod 1 and the amplifiers on pod 3. Wired that "
+      "way, Turn Audio Off cuts the Wing, and Companion can't reach it until it boots again, 20 to 30 s after Turn "
+      "Audio On. The blocks behave as before until Grant chooses: leave pod 1 out of the sequence, or keep it in and "
+      "wait for the Wing. [Audio setup](06-audio-setup.md#audio-power) has both options and the wiring.\n")
     a("`audio_power` holds the state: 1 while the system is on, 0 while it is off. Two blocks change it, "
       f"`{POWER_ON}` Power On and `{POWER_OFF}` Power Off, and only they talk to the Juice Goose and the plugs.\n")
     a("| Key | While the audio is off | While it's on |\n| --- | --- | --- |\n"

@@ -12,6 +12,8 @@ The church's broader music license settles the licensing question, so these rema
 - [ ] Take VLAN 40's gateway address from the Page for the Juice Goose's network settings
 - [ ] Confirm on the Page that Lobby Pro 24 #1 and the Lobby sACN DMX Gateway are on the always-on UPS, since they carry the lights with Companion
 - [ ] Put each door deck's serial in `NETWORK_DOCKS` in build.py once it's up, so a full reset import puts it back in its group
+- [ ] **Decide: the Wing is on Juice Goose pod 1.** As built, Turn Audio Off sequences the pods down 3, 2, 1, so on the Page's wiring it cuts the WING Rack, and Companion can't talk to it until it boots again, 20 to 30 seconds after Turn Audio On. Option A: leave pod 1 out of Companion's sequence, so the Wing and the wireless receivers stay on and only pods 2 and 3 switch. Option B: keep pod 1 in, and wait at least 30 seconds before any Wing command and before pod 3 comes on. A is recommended. The power blocks are unchanged until then. See [Audio power](06-audio-setup.md#waiting-on-grant-the-wing-is-on-pod-1)
+- [ ] Confirm where the WiiM and the Bluetooth receiver plug in. The Page's pod map doesn't list them, and the old plan had them on the Juice Goose's unswitched outlet
 
 ## Earlier items
 
@@ -31,7 +33,7 @@ The church's broader music license settles the licensing question, so these rema
 - [ ] Confirm the default zone choices for each whole-room button
 - [ ] Ask the fire alarm contractor whether audio must mute on alarm. The Juice Goose has no alarm input, so if it must, plan another way
 - [ ] Add up the current draw of everything on the Juice Goose, which is rated 20 A, and give it a 20 A circuit with a NEMA 5-20 receptacle
-- [ ] Decide what goes on Juice Goose pod 1, if anything
+- [x] What goes on Juice Goose pod 1. Closed by the Page: the WING Rack, the four Shure SLX receivers and a reserved antenna distro. Pod 2 is a buffer, pod 3 the amplifiers
 - [ ] Confirm which zone the powered speakers serve, and that the AV Wi-Fi reaches their Kasa plugs
 - [ ] Finish trying the Kitchen TV, a BRAVIA 3 II at 192.168.0.60, before ordering the rest: it answers Simple IP control and took HDMI 1, so check Remote start turns it on from standby and that it takes HDMI 2. See [TVs](15-tvs.md#setting-up-each-bravia-3-ii)
 - [ ] Decide whether a deck key should try to start the Kitchen TV's USB slideshow. If so, work through [What to try, in order](16-sony-usb-control.md#what-to-try-in-order), starting with whether Simple IP control takes remote keys. If not, choose a player on HDMI 2 or slides through the ATEM
