@@ -18,7 +18,8 @@ The top row is the lights, the bottom row is the sound, and the dials fine-tune 
 | --- | --- |
 | Lights Off | The lights fade out, and the key turns red |
 | Lights 1, 2 or 3 | The lights fade to that look, and its key turns green |
-| Turn Audio Off | Everything goes quiet and the amplifiers turn off. The key turns red and says **Turn Audio On**. Press it to turn the sound system back on |
+| Turn Audio Off | Everything goes quiet and the sound system turns off. The key turns red and says **Turn Audio On**. Press it to turn the sound system back on |
+| Turn Audio On, Auditorium or Music, while the sound is off | The key goes grey and says **Audio Starting** while the sound desk starts up. The sound plays about 20 seconds later, and the key turns green |
 | Auditorium | Inside speakers play the service. Press again to stop it |
 | Music | Inside speakers play the playlist. Press again to stop it |
 | More | Light Control, Audio Source, Audio Zones, Playlists, iPad Mode and the TVs |
@@ -100,7 +101,8 @@ Every door and the schedule use the new look straight away. If you change your m
 | One place has no sound | Press **More**, then **Audio Zones**, and tap the place. If the switch says **Turn On**, press it |
 | One area of lights is off or wrong | Press **More**, then **Light Control**, tap the area and turn the third dial. Lights 1, 2 or 3 also resets every area |
 | No sound, and the audio key is red | The sound system is off. Press **Auditorium** or **Music**, or **Turn Audio On** to turn it on with nothing playing |
-| Nobody can hear the mic | Check the Mics panel on the rack. If it says **Off**, the sound system is off, so turn it on as above. If it says **Muted**, push the Mics dial, or turn it up |
+| No sound, and the audio key is grey, saying **Audio Starting** | The sound desk is starting up. Wait about 20 seconds. If the key stays grey for a minute, call your technical contact |
+| Nobody can hear the mic | Check the Mics panel on the rack. If it says **Off**, the sound system is off, so turn it on as above; the wireless mics start with it. If it says **Starting**, wait. If it says **Muted**, push the Mics dial, or turn it up |
 | The Volume or Mics panel says **NO WING** | The rack can't reach the sound desk. Call your technical contact |
 | Music stopped | Open the WiiM Home app and check the internet |
 | A TV shows the wrong thing | Press **More**, **TVs**, then that TV, and press what it should show |

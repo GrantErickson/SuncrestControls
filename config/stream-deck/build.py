@@ -45,22 +45,29 @@ IMAGES = ROOT / "docs" / "images"
 # An address with an x in it is a TODO: the Page doesn't place that device yet, so its connection is in the file but
 # turned off (see placeholder()). Put the real address here once the Page has it, and the connection turns on.
 WING_IP = "192.168.40.31"   # Behringer WING Rack, Lobby Pro 24 #1 port 2 (the Page)
-GATEWAY_IP = "192.168.40.20"  # Lobby sACN DMX Gateway, Lobby Pro 24 #1 port 4 (the Page). The Page doesn't name its model:
-                              # TODO (Grant), is it the ENTTEC ODE Mk3 the plan had? The ODE Mk3 speaks sACN
+GATEWAY_IP = "192.168.40.20"  # Lobby sACN DMX Gateway, Lobby Pro 24 #1 port 4 (the Page): an ENTTEC DIN Ethergate Mk2
+                              # PoE, part 71031 (Grant, 2026-12-13). Port 1, universe 20, feeds the Chauvet DMX distro
 WIIM_IP = "192.168.40.x"    # TODO: the WiiM Pro Plus isn't on the Page yet. It belongs in VLAN 40's static .10 to .99
 POWER_IP = "192.168.40.65"  # Juice Goose iP-1520, Lobby Pro 24 #1 port 3 (the Page): sequences the rack's switched pods
 POWER_PORT = 30333          # the iP-1520's UDP console port. UDP is off until it's enabled on the unit's web page
-SEQ_SECONDS = 1             # seconds between the iP-1520's three outlet pods as it sequences them on or off.
-                            # TODO (Grant): the Page wants 15 to 30 s between pod 1 and the amps on pod 3. See POWER_ON
+SEQ_SECONDS = 1             # seconds between the iP-1520's pods as it sequences them off, 3 to 1
+WING_BOOT_S = 15            # Grant, 2026-12-13: the WING Rack powers down with the audio, and takes about 15 s after
+                            # pod 1 comes on before it takes commands. The Page says 20 to 30 s to boot and settle, so
+                            # time it on the bench and change this if it needs longer
+AMPS_AFTER_MS = 1000        # pod 3, the amplifiers, comes on this long after pod 2, both after the Wing has booted
 SPEAKER_PLUGS = [  # Companion connection, address: TP-Link Kasa EP10 plugs that power the powered speakers
-    ("speaker1", "192.168.40.x"),  # TODO: not on the Page yet. A DHCP reservation on VLAN 40
-    ("speaker2", "192.168.40.x"),  # TODO: not on the Page yet. A DHCP reservation on VLAN 40
+    ("speaker1", "192.168.40.x"),  # TODO: a DHCP reservation on VLAN 40 (Grant, 2026-12-13). Not on the Page yet
+    ("speaker2", "192.168.40.x"),  # TODO: a DHCP reservation on VLAN 40 (Grant, 2026-12-13). Not on the Page yet
 ]
-SPEAKERS_AFTER_MS = 2 * SEQ_SECONDS * 1000 + 500  # the speakers come on once the last pod is up
+SPEAKERS_AFTER_MS = 500     # the speaker plugs come on this long after the amplifiers
+WING_SEND_AFTER_MS = 1500   # once the amplifiers are up, Companion sends the Wing the zones this long after
 # The lights: Companion sends sACN (E1.31) universe 20 unicast to the gateway (the Page), through Companion's sACN
 # module, generic-sacn 3.0. It replaced Art-Net universe 0 to an ODE Mk3 on the old AV VLAN
 SACN_UNIVERSE = 20
-SACN_PRIORITY = 100  # the module's default. A lighting app sending at a higher priority would win outright
+SACN_PRIORITY = 150  # above the 100 most apps send at. The DIN Ethergate Mk2 takes the highest-priority stream on a
+                     # universe (1 to 200), so while Companion sends, it overrides the iPad, and when iPad Mode stops
+                     # Companion's stream, the iPad's takes over. Leaving iPad Mode takes the lights straight back,
+                     # with the iPad app still open. The iPad app must send sACN universe 20 at a priority under this
 SACN_NAME = "Suncrest Lobby Companion"  # the source name the gateway shows
 SACN_UUID = str(uuid.uuid5(uuid.NAMESPACE_DNS, "dmx.lobby.suncrest"))  # fixed, so the gateway sees the same source
                                                                        # across restarts and rebuilds
@@ -192,6 +199,7 @@ WING_POLL_S = 2        # how often Companion asks the Wing for the levels and mu
 WING_POLL_WAIT_MS = 500  # how long after asking it waits for the Wing's answers to reach the module's variables
 AUDIO_DIALS = ("vol", "bt", "zone", "mic")
 FADE_MS, QUICK_MS = 2000, 150
+DMX_START_MS = 1500  # how long the dmx connection gets to start once it's turned on, before Companion sends a look
 IPAD_HOLD_MS = 1000
 SAVE_HOLD_MS = 3000
 CLOSE_HOLD_MS = 1500
@@ -327,6 +335,16 @@ def setexpr(name, expression):
     return setvar(name, expr(expression))
 
 
+def dmx_output(on):
+    """Turns the dmx connection on or off, which starts or stops Companion's sACN stream to the gateway."""
+    return action("internal", "instance_control", instance_id="dmx", enable="true" if on else "false")
+
+
+def take_back_lights():
+    """Leaves iPad Mode: Companion's sACN stream starts again, overriding the iPad's, and the look fades in."""
+    return [setvar("light_mode", "deck"), dmx_output(True), wait(DMX_START_MS), press(APPLY_FADE)]
+
+
 def setpage(n):
     return action("internal", "set_page", surfaceId="self", page=n)
 
@@ -397,20 +415,23 @@ def goose(command):
 
 
 # The Juice Goose's pods, as the Page has them:
-#   Pod 1: the WING Rack, the four Shure SLX receivers and a reserved future antenna distro. On first, off last. The
-#          Wing takes about 20 to 30 s to boot and settle
-#   Pod 2: a delay buffer or spare, for 15 to 30 s between pod 1 and the amplifiers
+#   Pod 1: the WING Rack, the four Shure SLX receivers and a reserved future antenna distro. On first, off last
+#   Pod 2: a delay buffer or spare, between pod 1 and the amplifiers
 #   Pod 3: the Rockville ROCK MATRIX 4 (70V) and the existing 500 W outside speaker amp. On last, off first
-# This file was built for an older plan: the Wing, WiiM and Bluetooth receiver on the unswitched outlet, the amps on
-# pods 2 and 3, and the pods SEQ_SECONDS (1 s) apart. On the Page's wiring, SEQDOWN cuts the Wing, and Companion can't
-# reach it until it boots again after SEQUP.
-# TODO (Grant): option A, leave pod 1 out (switch only pods 2 and 3, POD2ON/POD3ON and POD3OFF/POD2OFF), or option B,
-# keep pod 1 in and wait at least 30 s after it before any Wing command and before pod 3. docs/06-audio-setup.md has
-# both. Until he answers, these blocks behave as they always have
-def rack_power(on):
-    """The Juice Goose sequences its switched pods on, 1 to 3, or off, 3 to 1. DEACTIVATE comes first, because its
-    manual says the front rocker switch otherwise overrides remote commands."""
-    return [goose("DEACTIVATE"), goose(f"SEQ{'UP' if on else 'DOWN'}{SEQ_SECONDS}")]
+# Grant, 2026-12-13: the Wing powers down with the audio, so it isn't worn when nobody uses it, and Companion waits
+# about 15 s (WING_BOOT_S) before sending it anything. So Turn Audio On is in two steps. Power On turns on pod 1 alone
+# and sets audio_power to 2, starting. The Audio starting trigger checks every second, and once the Wing has had
+# WING_BOOT_S, it runs Power Ready: pods 2 and 3, the amplifiers last, then the speaker plugs, then Wing Resend sends
+# the Wing every zone as the deck has it, so a source picked while the Wing booted plays. Turn Audio Off sequences the
+# pods down, 3 to 1, the amplifiers first and the Wing last
+AUDIO_OFF, AUDIO_ON, AUDIO_BOOTING, AUDIO_AMPS = "0", "1", "2", "3"  # audio_power's values. 2 and 3 are starting:
+                                                                     # the Wing booting, then the amplifiers coming on
+
+
+def rack_power_down():
+    """The Juice Goose sequences its switched pods off, 3 to 1. DEACTIVATE comes first, because its manual says the
+    front rocker switch otherwise overrides remote commands."""
+    return [goose("DEACTIVATE"), goose(f"SEQDOWN{SEQ_SECONDS}")]
 
 
 def speakers(on):
@@ -418,14 +439,14 @@ def speakers(on):
     return [action(conn, "on" if on else "off") for conn, _ in SPEAKER_PLUGS]
 
 
-def power_up():
-    """Rack outlets first, amplifiers last among them, then the powered speakers once everything feeding them is up."""
-    return rack_power(True) + [wait(SPEAKERS_AFTER_MS)] + speakers(True)
+def wing_power_on():
+    """Pod 1 alone: the WING Rack and the wireless receivers start to boot."""
+    return [goose("DEACTIVATE"), goose("POD1ON")]
 
 
 def power_down():
-    """The reverse: the powered speakers first, then the rack outlets, amplifiers first among them."""
-    return speakers(False) + [wait(1000)] + rack_power(False)
+    """The powered speakers first, then the rack outlets, amplifiers first among them and the Wing last."""
+    return speakers(False) + [wait(1000)] + rack_power_down()
 
 
 ATEM_UPGRADE = 10  # bmd-atem 4.5.0 has eleven. Its expression upgrade renumbers aux outputs, so it must not run on these
@@ -575,8 +596,11 @@ def plays(source):
 
 NONE_PLAYLIST = " && ".join(f"$(custom:z{z}_src) != 'Playlist'" for z, *_ in ZONES)
 ANY_PLAYLIST = plays("Playlist")
-POWERED = "$(custom:audio_power) == 1"  # the amplifiers are on
+POWERED = f"$(custom:audio_power) == {AUDIO_ON}"  # the Wing is up and the amplifiers are on
 UNPOWERED = f"!({POWERED})"
+SWITCHED_OFF = f"$(custom:audio_power) == {AUDIO_OFF}"
+STARTING = f"($(custom:audio_power) == {AUDIO_BOOTING} || $(custom:audio_power) == {AUDIO_AMPS})"
+OFF_WORD = f"({STARTING} ? 'Starting' : 'Off')"  # what an audio panel says while the system isn't on
 TV_SRC = {n: f"$(custom:tv{n}_src)" for n, *_ in TVS}    # what a TV shows, or Off
 TV_ON = {n: f"{TV_SRC[n]} != 'Off'" for n, *_ in TVS}
 TV_OFF = {n: f"{TV_SRC[n]} == 'Off'" for n, *_ in TVS}
@@ -830,6 +854,7 @@ PLAYLIST_LOC = {n: f"21/1/{n}" for n, *_ in PLAYLISTS}
 SCENE_LOC = {s[0]: f"21/2/{i}" for i, s in enumerate(SCENES)}
 POWER_ON, POWER_OFF = "21/3/0", "21/3/1"
 STOP_LOC = {source: f"21/3/{i + 2}" for i, (source, *_) in enumerate(SOURCES)}
+POWER_READY, WING_RESEND = "21/3/6", "21/3/7"
 LOOK_LOC = {n: f"22/0/{n - 1}" for n, *_ in LOOKS}
 LIGHTS_OFF, LIGHTS_TOGGLE = "22/0/3", "22/0/4"
 SAVE_LOC = {n: f"22/0/{n + 4}" for n, *_ in LOOKS}
@@ -928,15 +953,32 @@ def build_library():
         lib(SCENE_LOC[name], f"Room\n{name}", acts, "Sets all five zones and their normal levels" +
             (", and turns the audio system on" if any(z != "Off" for z in zones)
              else ". It leaves the amplifiers as they are"))
-    # Row 3 of page 21: amplifier power, and turning one source off. TODO (Grant): the pod 1 decision, beside
-    # rack_power(). On the Page's pod map these two blocks switch the WING Rack too
-    lib(POWER_ON, "Power\nOn", [setvar("audio_power", 1)] + power_up(),
-        "Turns the audio system on: the Juice Goose sequences its outlets on, amplifiers last, then the powered "
-        "speakers' plugs turn on")
-    lib(POWER_OFF, "Power\nOff", [press(SCENE_LOC["All Audio Off"]), wait(500), setvar("audio_power", 0)]
+    # Row 3 of page 21: the audio power, beside rack_power_down(), and turning one source off
+    lib(POWER_ON, "Power\nOn", [when(SWITCHED_OFF, [setvar("audio_power", AUDIO_BOOTING),
+                                                    setexpr("audio_on_ms", "unixNow()")] + wing_power_on())],
+        f"If the audio system is off, turns on pod 1, the WING Rack and the wireless receivers, and marks the system "
+        f"starting. About {WING_BOOT_S} seconds later the Audio starting trigger runs Power Ready. Does nothing if the "
+        "system is on or starting")
+    amps_up = [goose("POD3ON"), wait(SPEAKERS_AFTER_MS), *speakers(True), setvar("audio_power", AUDIO_ON),
+               wait(WING_SEND_AFTER_MS), press(WING_RESEND)]
+    lib(POWER_READY, "Power\nReady", [when(f"$(custom:audio_power) == {AUDIO_AMPS}", [
+            goose("DEACTIVATE"), goose("POD2ON"), wait(AMPS_AFTER_MS),
+            when(f"$(custom:audio_power) == {AUDIO_AMPS}", amps_up)])],
+        "Once the Wing has booted: turns on pod 2, then pod 3, the amplifiers, then the powered speakers' plugs, "
+        "marks the system on, and sends the Wing every zone. Stops if Turn Audio Off came first")
+    lib(POWER_OFF, "Power\nOff", [press(SCENE_LOC["All Audio Off"]), wait(500), setvar("audio_power", AUDIO_OFF)]
         + power_down(),
         "Turns every zone off and stops the music, then the powered speakers' plugs, then the Juice Goose sequences "
-        "its outlets off, amplifiers first")
+        "its outlets off, the amplifiers first and the Wing last")
+    resend = []
+    for z, name, mx, _, _ in ZONES:
+        resend += [when(f"$(custom:z{z}_src) == '{source}'", [press(zone_block(z, s))])
+                   for s, source in enumerate([x[0] for x in SOURCES] + ["Off"])]
+        resend.append(wing_level_from(f"/mtx/{mx}", f"z{z}_level"))
+    resend += [wing_level_from(sel, var) for name, sel, var, _, _ in VOLUME_SOURCES if name != "Lobby Stage"]
+    lib(WING_RESEND, "Wing\nResend", resend,
+        "Sends the Wing every zone's source and level, and the auditorium, music and Bluetooth levels, as Companion "
+        "has them, so the Wing plays what was picked while it booted. Main 1 stays with the band's mixer")
     for source, _, label, _ in SOURCES:
         acts = [when(f"$(custom:z{z}_src) == '{source}'", [press(zone_block(z, 4))]) for z, *_ in ZONES]
         if source == "Playlist":
@@ -971,9 +1013,12 @@ def build_library():
         f"Sends the levels to the Lobby sACN DMX Gateway over {FADE_MS / 1000:g} seconds")
     lib(APPLY_QUICK, "Apply\nQuick", [press(COMPUTE), wait(20), dmx_send(QUICK_MS)],
         f"Sends the levels to the Lobby sACN DMX Gateway over {QUICK_MS / 1000:g} seconds, for the dials")
-    lib(IPAD_TOGGLE, "iPad\nToggle", [when(DECK, [setvar("light_mode", "ipad"), wait(20), press(APPLY_FADE)],
-                                           [setvar("light_mode", "deck"), wait(20), press(APPLY_FADE)])],
-        "Hands the lights to the iPad by fading Companion's output out, or takes them back")
+    lib(IPAD_TOGGLE, "iPad\nToggle", [when(DECK, [setvar("light_mode", "ipad"), wait(20), press(APPLY_FADE),
+                                                 wait(FADE_MS + 500), when(IPAD, [dmx_output(False)])],
+                                           take_back_lights())],
+        "Hands the lights to the iPad: fades Companion's output out, then stops sending sACN, so the gateway takes "
+        "the iPad's stream. Or takes them back: starts sending again, at a higher priority than the iPad, and fades "
+        "the look in")
     for loc, label, var, sign in ((ALL_UP, "All\nUp", ALL, 1), (ALL_DOWN, "All\nDown", ALL, -1),
                                   (LIN_UP, "Linear\nUp", LIN, 1), (LIN_DOWN, "Linear\nDown", LIN, -1)):
         name = re.search(r"custom:(\w+)", var).group(1)
@@ -1025,8 +1070,8 @@ def build_library():
     lib(MIC_MUTE, "Mic\nMute", [when(POWERED, [when(MIC_MUTED_SHOWN, [wing_mute(mic, False), setvar("mic_muted", 0)],
                                                      [wing_mute(mic, True), setvar("mic_muted", 1)])])],
         "Mutes or unmutes the mic channel, leaving its level where it is. Only while the audio is on")
-    lib(CLOSE_UP, "Close\nUp", [setvar("light_mode", "deck"), wait(20), press(LIGHTS_OFF), press(ALL_TVS_OFF),
-                                press(POWER_OFF)],
+    lib(CLOSE_UP, "Close\nUp", [setvar("light_mode", "deck"), dmx_output(True), wait(DMX_START_MS),
+                                press(LIGHTS_OFF), press(ALL_TVS_OFF), press(POWER_OFF)],
         "Leaves iPad Mode, then turns off the lights, every TV and the audio system. The night schedule runs it")
 
     # Page 23: each light area, and the picked one, for Light Control's dial
@@ -1144,7 +1189,7 @@ LINEAR_DISPLAY = {
 VOLUME_DISPLAY = {
     "title": f"c = {CUR_SRC};\n" + source_pick({n: f"'{t}'" for n, _, _, t, _ in VOLUME_SOURCES}, "'VOLUME'"),
     "title_expr": True, "art": "audio", "doc": "What is playing and its fader level, as the Wing shows it",
-    "value": with_source(f"c == 'Off' ? 'Off' : {db_text('v')}"),
+    "value": with_source(f"c == 'Off' ? {OFF_WORD} : {db_text('v')}"),
     "pct": with_source(f"c == 'Off' ? 0 : {travel_pct('v')}"),
     "tick": NORMAL_TICK,
     "color": f"c = {CUR_SRC};\n" + source_pick({n: f"'{accent(cat)}'" for n, _, _, _, cat in VOLUME_SOURCES},
@@ -1155,7 +1200,7 @@ VOLUME_DISPLAY = {
 }
 MIC_DISPLAY = {
     "title": "MICS", "art": "mic",
-    "value": f"{UNPOWERED} ? 'Off' : ({MIC_MUTED_SHOWN} ? 'Muted' : " + db_text(MIC_SHOWN) + ")",
+    "value": f"{UNPOWERED} ? {OFF_WORD} : ({MIC_MUTED_SHOWN} ? 'Muted' : " + db_text(MIC_SHOWN) + ")",
     "pct": f"v = {MIC_SHOWN};\n{UNPOWERED} || {MIC_MUTED_SHOWN} ? 0 : {travel_pct('v')}",
     "color": f"{UNPOWERED} ? '{DIM}' : ({MIC_MUTED_SHOWN} ? '{accent('off')}' : '{accent('mic')}')",
     "value_color": f"{UNPOWERED} ? '{DIM}' : ({MIC_MUTED_SHOWN} ? '{accent('off')}' : '#ffffff')",
@@ -1176,7 +1221,7 @@ AREA_DISPLAY = {
 BT_NOW = SRC_SHOWN["Bluetooth"]
 BT_DISPLAY = {
     "title": "BLUETOOTH", "art": "bluetooth",
-    "value": f"v = {BT_NOW};\n{UNPOWERED} ? 'Off' : {db_text('v')}",
+    "value": f"v = {BT_NOW};\n{UNPOWERED} ? {OFF_WORD} : {db_text('v')}",
     "pct": f"v = {BT_NOW};\n{UNPOWERED} ? 0 : {travel_pct('v')}",
     "tick": NORMAL_TICK,
     "color": f"{UNPOWERED} ? '{DIM}' : '{accent('audio')}'",
@@ -1222,14 +1267,16 @@ def source_key(page, r, c, scene, source, label, icon, cat="audio"):
 
 
 def audio_power_key(page, r, c):
-    """The audio power key. Its color shows the state, green for on and red for off, and its label says what a
-    press does."""
+    """The audio power key. Its color shows the state, green for on, grey while it starts and red for off, and its
+    label says what a press does."""
     add(page, r, c, label="Turn Audio Off", icon="power", cat="off",
-        fb=[(POWERED, "on"), (UNPOWERED, "active")], labels={"active": "Turn Audio On"},
+        fb=[(POWERED, "on"), (STARTING, "locked"), (SWITCHED_OFF, "active")],
+        labels={"active": "Turn Audio On", "locked": "Audio Starting"},
         down=[when(POWERED, [press(POWER_OFF)], [press(POWER_ON)])],
-        does="Green while the audio is on, saying Turn Audio Off: press to turn every zone off, then the amplifiers. "
-             "Red while it's off, saying Turn Audio On: press to turn the system on with nothing playing. "
-             "Auditorium and Music also turn it on")
+        does="Green while the audio is on, saying Turn Audio Off: press to turn every zone off, then the amplifiers "
+             "and the Wing. Red while it's off, saying Turn Audio On: press to turn the system on with nothing "
+             f"playing. Grey for about {WING_BOOT_S} seconds while the Wing starts, saying Audio Starting, when a "
+             "press does nothing. Auditorium and Music also turn it on")
 
 
 def lights_off_key(page, r, c):
@@ -1468,13 +1515,16 @@ def trigger(tid, name, order, enabled, event, options, actions, condition=None, 
 
 
 def build_triggers():
-    # TODO (Grant): with the Wing on pod 1, the power_down() here would cut the Wing when Companion restarts with the
-    # audio off. Unchanged until the pod 1 decision, beside rack_power()
+    # With the audio on or starting, the startup trigger starts it again from pod 1, so the Wing gets its full boot
+    # time and then every zone. With it off, it sends the pods down, which turns the Wing off too
     trigger("startup_recovery", "Startup recovery", 0, True, "startup", {"delay": 5000},
-            [press(APPLY_FADE), press(TVS_RESEND), when(POWERED, power_up(), power_down())],
+            [when(IPAD, [dmx_output(False)], [dmx_output(True), wait(DMX_START_MS), press(APPLY_FADE)]),
+             press(TVS_RESEND),
+             when(SWITCHED_OFF, power_down(), [setvar("audio_power", AUDIO_OFF), press(POWER_ON)])],
             does="Five seconds after Companion starts, fades the lights back to where they were, sends every TV its "
-                 "state, and sends the audio power state to the Juice Goose and the speaker plugs again so they agree. "
-                 "In iPad Mode, it keeps Companion's light output at zero")
+                 "state, and sends the audio power state to the Juice Goose and the speaker plugs again so they agree: "
+                 "with the audio on, it starts it again from pod 1, and with it off, it sequences the pods off. "
+                 "In iPad Mode, it keeps Companion's sACN stream off, so the iPad keeps the lights")
     trigger("schedule_sunday", "Schedule: Sunday arrival", 1, False, "timeofday",
             {"time": "07:30:00", "days": [0]},
             [press(LOOK_LOC[3]), press(SCENE_LOC["Auditorium"])], DECK,
@@ -1495,9 +1545,16 @@ def build_triggers():
                  "for each level and mute the panels show, waits for the answers, then sets `wing_poll`. A panel whose "
                  "dial clicked before that goes back to showing the Wing, so changes made on the Wing show up even if "
                  "the Wing's own report of them was missed")
+    booted = (f"$(custom:audio_power) == {AUDIO_BOOTING} && "
+              f"unixNow() - $(custom:audio_on_ms) >= {WING_BOOT_S * 1000}")
+    trigger("audio_start", "Audio starting", 5, True, "interval", {"seconds": 1},
+            [when(booted, [setvar("audio_power", AUDIO_AMPS), press(POWER_READY)])],
+            does=f"Every second: once the Wing has had {WING_BOOT_S} seconds since Turn Audio On turned on pod 1, marks "
+                 "the amplifiers coming on and runs Power Ready. Turn Audio On pressed again while the Wing boots "
+                 "doesn't restart the count, and Turn Audio Off stops it")
 
 
-LEVEL_NAMES = {"linear": "linear lights", **{slug(name): name for _, name, *_ in LIGHT_AREAS}}
+LEVEL_NAMES ={"linear": "linear lights", **{slug(name): name for _, name, *_ in LIGHT_AREAS}}
 VARIABLES = {  # name: (description, default)
     "light_mode": ("deck, or ipad while the iPad has the lights", "deck"),
     "lt_look": ("Number of the current look", "2"),
@@ -1520,7 +1577,9 @@ VARIABLES = {  # name: (description, default)
     **{f"z{z}_src": (f"{name} source, or Off", "Off") for z, name, *_ in ZONES},
     "zone_pick": (f"The zone Audio Zones' dial and switch work on, 1 to {len(ZONES)}", "1"),
     "audio_last": ("The source last played, which a zone turned on from silence plays", "Playlist"),
-    "audio_power": ("1 while the audio system is on, 0 while the amplifiers are off", "0"),
+    "audio_power": ("1 while the audio system is on, 0 while it is off, 2 while the Wing boots and 3 while the "
+                    "amplifiers come on", "0"),
+    "audio_on_ms": ("When Turn Audio On last turned on pod 1, from unixNow(), in ms", "0"),
     **{f"tv{n}_src": (f"What the {name} TV shows, or Off", "Off") for n, name, *_ in TVS},
     **{var: (f"ATEM source number the TVs get for {c}, such as 10010 for M/E 1 Program", number)
        for c, (var, number, _) in ATEM_SOURCES.items()},
@@ -2698,6 +2757,7 @@ ALLOWED = {  # (connection, definition): option names, taken from the module and
     ("internal", "custom_variable_set_value"): {"name", "create", "value"},
     ("internal", "custom_variable_sync_to_default"): {"name"},
     ("internal", "set_page"): {"surfaceId", "page"},
+    ("internal", "instance_control"): {"instance_id", "enable"},
     ("internal", "wait"): {"time"},
     ("internal", "logic_if"): set(),
     ("internal", "check_expression"): {"expression"},
@@ -2844,10 +2904,12 @@ def validate(controls):
 class Sim:
     """Walks the actions the way Companion would, and records what reaches the hardware."""
 
-    def __init__(self, connected=True):
-        """connected=False is a desk test with no Wing: its actions go nowhere and its variables are empty."""
+    def __init__(self, connected=True, auto_boot=True):
+        """connected=False is a desk test with no Wing: its actions go nowhere and its variables are empty.
+        auto_boot lets the Wing's boot time pass after each press or turn that starts the audio, for the tests that
+        work with the system once it's on. auto_boot=False keeps it starting until boot()."""
         self.vars = {n: v for n, (_, v) in VARIABLES.items()}
-        self.connected = connected
+        self.connected, self.auto_boot = connected, auto_boot
         self.wing = {f"mtx{mx}_level": float(db) for _, _, mx, db, *_ in ZONES} if connected else {}
         if connected:
             self.wing.update({f"ch{MIC_CH}_level": float(MIC_START), f"ch{MIC_CH}_mute": 0})
@@ -2855,6 +2917,8 @@ class Sim:
                               for _, sel, *_ in VOLUME_SOURCES})
         self.sends, self.mutes, self.log, self.page = {}, {}, [], 1
         self.goose = []  # every console command sent to the Juice Goose, in order
+        self.wing_state, self.wing_boot_at = "up", 0  # up, booting or off: the WING Rack on pod 1
+        self.dmx_on = True  # whether the dmx connection is turned on, so Companion sends sACN
         self.dmx = [0] * 512
         self.fades = []  # how long each DMX send fades, in ms
         self.kept = {}
@@ -2880,6 +2944,17 @@ class Sim:
         """The Wing refresh fires, `gap` ms from now."""
         self.clock += gap
         self.run(TRIGGERS["wing_refresh"]["control"]["actions"])
+
+    def boot(self):
+        """The Wing's boot time passes, and the Audio starting trigger fires."""
+        self.clock += WING_BOOT_S * 1000
+        self.run(TRIGGERS["audio_start"]["control"]["actions"])
+
+    def wing_up(self):
+        """Whether the Wing takes commands: pod 1 on, and its boot time passed since pod 1 came on."""
+        if self.wing_state == "booting" and self.clock - self.wing_boot_at >= WING_BOOT_S * 1000:
+            self.wing_state = "up"
+        return self.connected and self.wing_state == "up"
 
     def desk(self, name):
         """What the Wing holds, reported yet or not."""
@@ -2926,11 +3001,23 @@ class Sim:
                 self.vars[o["name"]] = o["value"] if v["isExpression"] else self.text(v["value"])
             elif d == "set_page":
                 self.page = o["page"]
+            elif d == "instance_control":
+                assert o["instance_id"] == "dmx", o
+                self.dmx_on = o["enable"] == "true"
+            elif a["connectionId"] == "dmx" and not self.dmx_on:
+                pass  # Companion doesn't run actions for a connection that is turned off
             elif d == "send" and a["connectionId"] == "power":
                 cmd = self.text(o["id_send"])
                 self.goose.append(cmd)
-                if cmd.startswith("SEQ"):
-                    self.log.append(("power", "on" if cmd.startswith("SEQUP") else "off"))
+                if cmd.startswith("SEQDOWN"):
+                    self.log.append(("power", "off"))
+                    self.wing_state = "off"
+                elif cmd == "POD1ON":
+                    self.log.append(("power", "wing"))
+                    if self.wing_state == "off":
+                        self.wing_state, self.wing_boot_at = "booting", self.clock
+                elif cmd == "POD3ON":
+                    self.log.append(("power", "on"))
             elif a["connectionId"] in dict(SPEAKER_PLUGS):
                 self.log.append((a["connectionId"], d))
             elif a["connectionId"] in TV_CONNS:
@@ -2939,7 +3026,7 @@ class Sim:
                 self.log.append(("atem", o["aux"], str(o["input"])))
             elif d == "get":
                 self.log.append(("wiim", self.text(o["url"]).split("=", 1)[1]))
-            elif a["connectionId"] == "wing" and not self.connected:
+            elif a["connectionId"] == "wing" and not self.wing_up():
                 pass
             elif d == "send-command":
                 kind, n, what = o["cmd"].strip("/").split("/")
@@ -2979,11 +3066,17 @@ class Sim:
         self.this = {"delta": clicks if side == "right" else -clicks}
         self.run(getattr(KEYS[loc], side))
         self.this = {}
+        self.settle()
 
     def press(self, loc, held=False):
         key = KEYS[loc]
         self.run(key.down)
         self.run(key.hold[1] if held else key.up)
+        self.settle()
+
+    def settle(self):
+        if self.auto_boot and self.vars.get("audio_power") == AUDIO_BOOTING:
+            self.boot()
 
     def hears(self, z):
         """The one source a zone hears, from the Wing state rather than the variables."""
@@ -3013,7 +3106,8 @@ def tests():
         checks.append((name, bool(condition)))
 
     N = float(SRC_NORMAL)  # a source fader at normal
-    UP_LOG = [("power", "on")] + [(conn, "on") for conn, _ in SPEAKER_PLUGS]  # what reaches the power gear, in order
+    UP_LOG = [("power", "wing"), ("power", "on")] + [(conn, "on") for conn, _ in SPEAKER_PLUGS]  # what reaches the
+    # power gear, in order: pod 1 for the Wing, then after its boot time pod 3 for the amplifiers, then the speakers
     DOWN_LOG = [(conn, "off") for conn, _ in SPEAKER_PLUGS] + [("power", "off")]
     to_top = math.ceil((1 - fader_pos(SRC_NORMAL)) * 100 / FADER_STEP) + 3  # slow clicks enough to reach the top
 
@@ -3270,8 +3364,8 @@ def tests():
     s = Sim()
     s.press("1/0/3")
     s.press(IPAD_KEY, held=True)
-    ok("iPad Mode fades Companion's output out", s.vars["light_mode"] == "ipad" and s.channel(0) == 0
-       and not any(areas(s)))
+    ok("iPad Mode fades Companion's output out, then stops its sACN stream so the iPad's takes over",
+       s.vars["light_mode"] == "ipad" and s.channel(0) == 0 and not any(areas(s)) and not s.dmx_on)
     for loc in ("1/0/1", "1/0/0", "1/0/2"):
         s.press(loc)
     s.turn("1/3/0", "right")
@@ -3280,7 +3374,9 @@ def tests():
     ok("lights are locked in iPad Mode", s.channel(0) == 0 and s.vars["lt_look"] == "3" and s.vars["look1_linear"] == "35")
     ok("the strip shows iPad", s.show("1/2/0", "value") == "iPad")
     s.press(IPAD_KEY, held=True)
-    ok("leaving iPad Mode restores the look", s.vars["light_mode"] == "deck" and s.channel(0) == 255)
+    ok("leaving iPad Mode starts the stream again and restores the look", s.vars["light_mode"] == "deck"
+       and s.dmx_on and s.channel(0) == 255)
+    ok(f"Companion's stream outranks the iPad's, at sACN priority {SACN_PRIORITY}", 100 < SACN_PRIORITY <= 200)
     s = Sim()
     s.press("1/0/0")
     s.press(IPAD_KEY, held=True)
@@ -3577,7 +3673,7 @@ def tests():
     s.press(IPAD_KEY, held=True)
     s.press(CLOSE_UP)
     ok("Close Up turns everything off and leaves iPad Mode", s.vars["light_mode"] == "deck" and s.channel(0) == 0
-       and hears(s) == ["Off"] * 5)
+       and hears(s) == ["Off"] * 5 and s.dmx_on)
     ok("Close Up turns the audio system off", s.vars["audio_power"] == "0" and s.log[-1] == ("power", "off"))
     s = Sim()
     s.vars.update(lt_all="70", lt_linear="50")
@@ -3586,14 +3682,20 @@ def tests():
     ok("startup sends the power off while the audio is off", s.log[-len(DOWN_LOG):] == DOWN_LOG)
     s.vars["audio_power"] = "1"
     s.run(TRIGGERS["startup_recovery"]["control"]["actions"])
-    ok("startup sends the power on while the audio is on", s.log[-len(UP_LOG):] == UP_LOG)
+    ok("startup with the audio on starts it again from pod 1", s.vars["audio_power"] == AUDIO_BOOTING
+       and s.log[-1] == ("power", "wing"))
+    s.boot()
+    ok("startup sends the power on while the audio is on", s.log[-len(UP_LOG):] == UP_LOG
+       and s.vars["audio_power"] == "1")
     s.vars["light_mode"] = "ipad"
     s.run(TRIGGERS["startup_recovery"]["control"]["actions"])
-    ok("startup in iPad Mode keeps output at zero", s.channel(0) == 0)
+    ok("startup in iPad Mode keeps Companion's stream off", not s.dmx_on)
     s.run(TRIGGERS["schedule_night"]["control"]["actions"])
-    ok("night clears iPad Mode and turns off", s.vars["light_mode"] == "deck" and s.vars["lt_all"] == "0")
+    ok("night clears iPad Mode, takes the lights back and turns off", s.vars["light_mode"] == "deck"
+       and s.vars["lt_all"] == "0" and s.dmx_on and s.channel(0) == 0)
     s = Sim()
     s.run(TRIGGERS["schedule_sunday"]["control"]["actions"])
+    s.boot()
     ok("Sunday schedule: Lights 3 and the auditorium", s.channel(0) == 255 and s.hears(1) == "Auditorium"
        and s.vars["audio_power"] == "1")
     s.run(TRIGGERS["schedule_night"]["control"]["actions"])
@@ -3616,12 +3718,48 @@ def tests():
        and label_of(s, "1/1/0") == ("Turn Audio Off", "on")
        and s.log == UP_LOG and not lit(s, "1/1/0")
        and [s.vars[f"z{z}_src"] for z, *_ in ZONES] == ["Off"] * 5)
-    ok("the rack outlets sequence on, then the powered speakers' plugs turn on",
-       s.log[0] == ("power", "on") and all(entry[1] == "on" for entry in s.log[1:]))
-    ok("every sequence goes to the Juice Goose after DEACTIVATE, so its front switch can't override it",
-       s.goose == ["DEACTIVATE", f"SEQUP{SEQ_SECONDS}"])
+    ok("pod 1 comes on for the Wing, then the amplifiers, then the powered speakers' plugs",
+       s.log[:2] == [("power", "wing"), ("power", "on")] and all(entry[1] == "on" for entry in s.log[2:]))
+    ok("each step goes to the Juice Goose after DEACTIVATE, so its front switch can't override it",
+       s.goose == ["DEACTIVATE", "POD1ON", "DEACTIVATE", "POD2ON", "POD3ON"])
     ok("once on, the Mics panel shows its level", s.show("1/2/3", "value") == f"{MIC_START} dB"
        and not s.eval(KEYS["1/2/3"].show["dim"]))
+    # The Wing powers down with the audio (Grant, 2026-12-13), so Turn Audio On waits for it to boot
+    s = Sim(auto_boot=False)
+    s.wing_state = "off"
+    s.press("1/1/1")
+    ok("Auditorium from off turns on pod 1 alone, and the deck shows the audio starting",
+       s.vars["audio_power"] == AUDIO_BOOTING and s.goose == ["DEACTIVATE", "POD1ON"]
+       and label_of(s, "1/1/0") == ("Audio Starting", "locked") and s.show("1/2/2", "value") == "Starting"
+       and s.show("1/2/3", "value") == "Starting" and lit(s, "1/1/1"))
+    ok("while the Wing boots, nothing reaches it and the amplifiers stay off", s.hears(1) == "Off"
+       and s.vars["z1_src"] == "Auditorium" and ("power", "on") not in s.log)
+    s.press("1/1/0")
+    s.clock += WING_BOOT_S * 1000 - 1000
+    s.run(TRIGGERS["audio_start"]["control"]["actions"])
+    ok("the power key does nothing while it starts, and it waits the Wing's full boot time",
+       s.goose == ["DEACTIVATE", "POD1ON"] and s.vars["audio_power"] == AUDIO_BOOTING)
+    s.clock += 1000
+    s.run(TRIGGERS["audio_start"]["control"]["actions"])
+    ok(f"after {WING_BOOT_S} s the amplifiers come on, then the speakers, and the Wing gets the zone picked",
+       s.vars["audio_power"] == "1" and [e for e in s.log if e[0] != "wiim"] == UP_LOG and s.hears(1) == "Auditorium"
+       and label_of(s, "1/1/0") == ("Turn Audio Off", "on"))
+    ok("the Wing gets each zone's level again too",
+       all(s.desk(f"mtx{mx}_level") == float(db) for _, _, mx, db, _ in ZONES))
+    s.press("1/1/0")
+    ok("Turn Audio Off sequences the pods down, which turns the Wing off last", s.vars["audio_power"] == "0"
+       and s.goose[-2:] == ["DEACTIVATE", f"SEQDOWN{SEQ_SECONDS}"] and s.wing_state == "off")
+    s.press("1/1/2")
+    s.clock += 5000
+    s.press(POWER_OFF)
+    s.press("1/1/1")
+    s.clock += WING_BOOT_S * 1000 - 2000
+    s.run(TRIGGERS["audio_start"]["control"]["actions"])
+    ok("Turn Audio Off while it starts stops it, and turning on again counts the Wing's boot time from then",
+       s.vars["audio_power"] == AUDIO_BOOTING and s.goose.count("POD3ON") == 1)
+    s.boot()
+    ok("then it comes on with the source picked last", s.vars["audio_power"] == "1" and s.goose.count("POD3ON") == 2
+       and s.hears(1) == "Auditorium")
     s = Sim()
     s.press("1/1/1")
     ok("Auditorium from off turns the system on, and the power key turns green", s.vars["audio_power"] == "1"
@@ -3932,7 +4070,11 @@ def describe(actions, indent=0):
             else:
                 out.append(f"{pad}Set `{o['name']}` to `{v['value']}`")
         elif d == "set_page":
-            out.append(f"{pad}This surface goes to page {o['page']}")
+            out.append(f"{pad}This surface goes to page {o['page']}" if o["surfaceId"] == "self" else
+                       f"{pad}{SURFACE_GROUPS[o['surfaceId']][0]} goes to page {o['page']}")
+        elif d == "instance_control":
+            out.append(f"{pad}Turn the `{o['instance_id']}` connection "
+                       + ("on: Companion sends sACN again" if o["enable"] == "true" else "off: Companion stops sending sACN"))
         elif d == "logic_if":
             cond = a["children"]["condition"][0]["options"]["expression"]["value"]
             out.append(f"{pad}If {CONDITIONS.get(cond) or SAID.get(cond) or f'`{cond}`'}:")
@@ -3945,9 +4087,10 @@ def describe(actions, indent=0):
                        f"`$(custom:dmx_cmd)`, fading {int(o['duration']) / 1000:g} s")
         elif d == "send" and a["connectionId"] == "power":
             cmd = o["id_send"]
-            what = ("its front switch can't override Companion" if cmd == "DEACTIVATE" else
-                    f"pods 1 to 3 come on {SEQ_SECONDS} s apart" if cmd.startswith("SEQUP") else
-                    f"pods 3 to 1 go off {SEQ_SECONDS} s apart")
+            what = {"DEACTIVATE": "its front switch can't override Companion",
+                    "POD1ON": "pod 1 on, the WING Rack and the wireless receivers",
+                    "POD2ON": "pod 2 on", "POD3ON": "pod 3 on, the amplifiers"}.get(
+                        cmd, f"pods 3 to 1 go off {SEQ_SECONDS} s apart")
             out.append(f"{pad}Juice Goose `{cmd}`: {what}")
         elif a["connectionId"] in dict(SPEAKER_PLUGS):
             out.append(f"{pad}Speaker plug `{a['connectionId']}` turns {d}")
@@ -4051,7 +4194,7 @@ def write_doc(count, checks):
       "value from channel 1, through the sACN module's Set/Fade Values (multiple) | `166 166 166 166` and so on |\n"
       f"| WiiM | `wiim`, {addr(f'https://{WIIM_IP}/')} | HTTPS GET to `httpapi.asp?command=` | `MCUKeyShortClick:1` |\n"
       f"| Rack power | `power`, {POWER_IP}, UDP {POWER_PORT} | Console commands to a Juice Goose iP-1520 through "
-      f"the generic TCP/UDP module, each ended with a carriage return | `DEACTIVATE`, then `SEQUP{SEQ_SECONDS}` |\n"
+      f"the generic TCP/UDP module, each ended with a carriage return | `DEACTIVATE`, then `POD1ON` |\n"
       f"| Powered speakers | {', '.join(f'`{c}`, {addr(ip)}' for c, ip in SPEAKER_PLUGS)} | On and off through "
       "the TP-Link Kasa Smart Plug module, one connection a plug | Power On |\n"
       f"| TVs | {page_list_conns()}, "
@@ -4153,32 +4296,44 @@ def write_doc(count, checks):
             a("")
         a(page_table(n) + "\n")
     a("## Audio power\n")
-    a("A Juice Goose iP-1520 powers the rack's switchable gear, the amplifiers among them, and Kasa smart plugs power "
-      "the powered speakers. Turning on, the Juice Goose sequences its three outlet pods on, 1 to 3, "
-      f"{SEQ_SECONDS} s apart, and {SPEAKERS_AFTER_MS / 1000:g} s later the speaker plugs turn on. Turning off, the "
-      "speaker plugs go first, then a second later the Juice Goose sequences the pods off, 3 to 1.\n")
-    a("**Waiting on a decision.** These blocks were built for a plan where the Wing Rack, the WiiM and the Bluetooth "
-      "receiver stayed on an unswitched outlet. The Suncrest Production Racks & Network Reference puts the Wing Rack "
-      "and the wireless receivers on pod 1, and wants 15 to 30 s between pod 1 and the amplifiers on pod 3. Wired that "
-      "way, Turn Audio Off cuts the Wing, and Companion can't reach it until it boots again, 20 to 30 s after Turn "
-      "Audio On. The blocks behave as before until Grant chooses: leave pod 1 out of the sequence, or keep it in and "
-      "wait for the Wing. [Audio setup](06-audio-setup.md#audio-power) has both options and the wiring.\n")
-    a("`audio_power` holds the state: 1 while the system is on, 0 while it is off. Two blocks change it, "
-      f"`{POWER_ON}` Power On and `{POWER_OFF}` Power Off, and only they talk to the Juice Goose and the plugs.\n")
-    a("| Key | While the audio is off | While it's on |\n| --- | --- | --- |\n"
-      "| Audio power key | Red, saying Turn Audio On. Press to turn the system on, with nothing playing | Green, "
-      "saying Turn Audio Off. Press to turn every zone off, stop the music, then turn the amplifiers off |\n"
-      "| Auditorium, Music, Bluetooth, Lobby Stage | Press to turn the system on and play that source | Lit while "
-      "its source plays anywhere. Press a lit key to turn its source off, leaving the system on. Press another to "
-      "swap to it |\n"
-      "| A playlist, the zone switch | Press to turn the system on and play | Plays, as before |\n"
-      "| Volume, Mics, Bluetooth and Zone dials | Do nothing. Their panels say Off and go grey | Work as usual |\n"
-      "| The night schedule | Stays off | Turns the lights and the audio system off |\n")
+    a("A Juice Goose iP-1520 powers the rack's switchable gear, and Kasa smart plugs power the powered speakers. Pod 1 "
+      "holds the WING Rack and the wireless receivers, and pod 3 the amplifiers. The Wing powers down with the audio, "
+      f"so it isn't worn when nobody uses it, and it needs about {WING_BOOT_S} seconds after pod 1 comes on before it "
+      "takes commands. So Turn Audio On is in two steps:\n")
+    a(f"1. `{POWER_ON}` Power On turns on pod 1 alone and sets `audio_power` to {AUDIO_BOOTING}, starting. The power key "
+      "goes grey and says Audio Starting, and the audio panels say Starting. A source or zone picked now is kept, "
+      "though the Wing can't hear it yet.\n"
+      f"2. The Audio starting trigger checks every second. Once the Wing has had {WING_BOOT_S} seconds, it sets "
+      f"`audio_power` to {AUDIO_AMPS} and runs `{POWER_READY}` Power Ready: pod 2, then pod 3, the amplifiers, "
+      f"{AMPS_AFTER_MS / 1000:g} s later, then the speaker plugs. It sets `audio_power` to {AUDIO_ON}, and "
+      f"{WING_SEND_AFTER_MS / 1000:g} s later `{WING_RESEND}` Wing Resend sends the Wing every zone's source and "
+      "level as the deck has them, so whatever was picked while it booted plays.\n")
+    a("Turning off, the speaker plugs go first, then a second later the Juice Goose sequences the pods off, 3 to 1: the "
+      "amplifiers first and the Wing last. The amplifiers are never on while the Wing boots, so nothing pops. "
+      f"`{POWER_OFF}` Power Off also stops a start that's under way, since each step of Power Ready checks "
+      "`audio_power` first.\n")
+    a(f"`audio_power` holds the state: {AUDIO_ON} while the system is on, {AUDIO_OFF} while it is off, and "
+      f"{AUDIO_BOOTING} or {AUDIO_AMPS} while it starts. Power On, Power Ready, Power Off and the startup trigger "
+      "change it, and only they talk to the Juice Goose and the plugs.\n")
+    a("| Key | While the audio is off | While it starts | While it's on |\n| --- | --- | --- | --- |\n"
+      "| Audio power key | Red, saying Turn Audio On. Press to turn the system on, with nothing playing | Grey, "
+      "saying Audio Starting. A press does nothing | Green, saying Turn Audio Off. Press to turn every zone off, stop "
+      "the music, then turn the amplifiers and the Wing off |\n"
+      "| Auditorium, Music, Bluetooth, Lobby Stage | Press to turn the system on and play that source | Lit at once, "
+      "and play once the Wing is up | Lit while its source plays anywhere. Press a lit key to turn its source off, "
+      "leaving the system on. Press another to swap to it |\n"
+      "| A playlist, the zone switch | Press to turn the system on and play | Kept, and played once the Wing is up "
+      "| Plays, as before |\n"
+      "| Volume, Mics, Bluetooth and Zone dials | Do nothing. Their panels say Off and go grey | Do nothing. Their "
+      "panels say Starting | Work as usual |\n"
+      "| The night schedule | Stays off | Turns it off | Turns the lights and the audio system off |\n")
     a("Only Auditorium, Music, Bluetooth and Lobby Stage toggle. A playlist key chooses what plays, so pressing it "
       "again keeps playing. On Audio Zones, the switch turns the picked zone off, and the system stays on.\n")
     a("Five seconds after Companion starts, the startup trigger sends the Juice Goose and the plugs the state in "
-      "`audio_power`, so they always agree. To use a different power switch, change only those two blocks and that "
-      "trigger. To add a powered speaker, add its plug to `SPEAKER_PLUGS` in build.py.\n")
+      "`audio_power`, so they always agree: with the audio on, it starts it again from pod 1, and with it off, it "
+      "sequences the pods off. To use a different power switch, change only the power blocks and that trigger. To "
+      "add a powered speaker, add its plug to `SPEAKER_PLUGS` in build.py. If the Wing needs longer to boot, change "
+      "`WING_BOOT_S`.\n")
     a("## TVs\n")
     a(f"The Page has {len(TV_ROSTER)} TVs. {len(TVS)} go in first, and only they are in the file. Each keeps its "
       "state in one variable, " + ", ".join(f"`tv{n}_src`" for n, *_ in TVS[:-1]) + f" and `tv{TVS[-1][0]}_src`: "
@@ -4253,7 +4408,7 @@ def write_doc(count, checks):
       "copies that look's saved levels in. Lights Off sets `lt_all` to 0 and keeps the rest, which is why turning "
       "All Lights brings the same look back.\n")
     a("Every channel's value is its full value, times `lt_all`, times its group's level. In iPad Mode every value is 0, "
-      "so the iPad's levels are the only ones the gateway sees. The sACN module takes a start channel and one value "
+      "and once the fade is over Companion stops sending, so the gateway follows the iPad. The sACN module takes a start channel and one value "
       "for each channel, separated by spaces, so the expression works out each group once, then lists every channel "
       f"from 1 to {len(dmx_slots())}, with 0 for any channel nobody uses. It goes out as sACN universe "
       f"{SACN_UNIVERSE}. This is the expression in `22/1/0` Compute DMX:\n")
@@ -4305,8 +4460,8 @@ def write_doc(count, checks):
       "that page.\n"
       "- **Add a station.** Add the surface in Companion, give it its own surface group starting on page 1, and untick "
       "the pages it shouldn't use. Nothing in the pages changes.\n"
-      f"- **Use a different power switch.** Edit `{POWER_ON}` Power On, `{POWER_OFF}` Power Off and the startup "
-      "trigger. Every key that powers the system goes through those two blocks.\n"
+      f"- **Use a different power switch.** Edit `{POWER_ON}` Power On, `{POWER_READY}` Power Ready, `{POWER_OFF}` "
+      "Power Off and the startup trigger. Every key that powers the system goes through those blocks.\n"
       f"- **Change what a TV shows when it comes on.** Edit its On block, the second on its first row on pages "
       f"{TV_LIB_FIRST} to {TV_LIB_FIRST + 3}, to run another Show block on its second row.\n"
       "- **Change where Stream, Announcements, Custom or SDI come from.** Set `atem_stream`, `atem_announcements`, "

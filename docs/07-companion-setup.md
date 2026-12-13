@@ -180,19 +180,17 @@ Blank keys show their piece of the page's picture and do nothing.
 
 The bottom row of Home turns the audio system on and off, as well as choosing what plays. The first key shows the state by its color, and its label says what a press does. A Juice Goose iP-1520 powers the rack gear that turns off with the audio, the amplifiers among them, through the `power` connection. Kasa smart plugs power the powered speakers, through `speaker1` and `speaker2`. [Audio setup](06-audio-setup.md#audio-power) has the setup.
 
-| Key | While the audio is off | While it's on |
-| --- | --- | --- |
-| Audio power key | Red, saying Turn Audio On. Press to turn the system on, with nothing playing | Green, saying Turn Audio Off. Press to turn every zone off, stop the music, then turn the amplifiers off |
-| Auditorium, Music, Bluetooth, Lobby Stage | Press to turn the system on and play that source | Lit while its source plays anywhere. Press a lit key to turn its source off, leaving the system on. Press another to swap to it |
-| A playlist, the zone switch | Press to turn the system on and play | Plays, as before |
-| Volume, Mics, Bluetooth and Zone dials | Do nothing. Their panels say Off and go grey | Work as usual |
-| The night schedule | Stays off | Turns the lights, every TV and the audio system off |
+| Key | While the audio is off | While it starts | While it's on |
+| --- | --- | --- | --- |
+| Audio power key | Red, saying Turn Audio On. Press to turn the system on, with nothing playing | Grey, saying Audio Starting. A press does nothing | Green, saying Turn Audio Off. Press to turn every zone off, stop the music, then turn the amplifiers and the Wing off |
+| Auditorium, Music, Bluetooth, Lobby Stage | Press to turn the system on and play that source | Lit at once, and play once the Wing is up | Lit while its source plays anywhere. Press a lit key to turn its source off, leaving the system on. Press another to swap to it |
+| A playlist, the zone switch | Press to turn the system on and play | Kept, and played once the Wing is up | Plays, as before |
+| Volume, Mics, Bluetooth and Zone dials | Do nothing. Their panels say Off and go grey | Do nothing. Their panels say Starting | Work as usual |
+| The night schedule | Stays off | Turns it off | Turns the lights, every TV and the audio system off |
 
-`audio_power` holds the state, 1 for on and 0 for off. Only two Library blocks talk to the Juice Goose and the plugs, `21/3/0` Power On and `21/3/1` Power Off, so a different power switch means editing those two and the startup trigger.
+`audio_power` holds the state: 1 for on, 0 for off, and 2 then 3 while it starts. Only the Library blocks on row 3 of page 21 talk to the Juice Goose and the plugs, `21/3/0` Power On, `21/3/6` Power Ready and `21/3/1` Power Off, so a different power switch means editing those and the startup trigger.
 
-Turning on, the Juice Goose sequences its pods on a second apart, amplifiers last, and the speaker plugs turn on 2.5 seconds later. Turning off goes the other way: speakers first, then the pods, amplifiers first. Sound starts within a few seconds of a source key.
-
-This was built for a plan where the Wing Rack stayed on an unswitched outlet. The [Page](04-network-plan.md) puts it on pod 1, so as built, Turn Audio Off would cut the Wing and Companion would lose it until it booted again. The fix, leaving pod 1 out or waiting for the Wing, is waiting on Grant: see [Audio power](06-audio-setup.md#waiting-on-grant-the-wing-is-on-pod-1). Until he chooses, these blocks and the startup trigger are unchanged.
+The WING Rack is on pod 1 and powers down with the audio (Grant, 2026-12-13). Power On turns on pod 1 alone. The Audio starting trigger checks every second, and once the Wing has had 15 seconds (`WING_BOOT_S` in build.py), it runs Power Ready: pod 2, then pod 3, the amplifiers, then the speaker plugs, and then `21/3/7` Wing Resend sends the Wing every zone's source and level, so a source picked while it booted plays. Sound starts about 18 seconds after the press. Turning off goes the other way: speakers first, then the pods, the amplifiers first and the Wing last. [Audio setup](06-audio-setup.md#turning-the-audio-on-and-off) has the details.
 
 ## The whole-room buttons
 
@@ -213,21 +211,23 @@ The player follows the zones. It starts when the first zone goes to Playlist, an
 
 Hold **iPad Mode** on the More page for 1 second. The hold stops a stray press from blacking out the lobby.
 
-**Entering iPad Mode** fades Companion's lighting output to zero over 2 seconds and sets `light_mode` to `ipad`.
+**Entering iPad Mode** sets `light_mode` to `ipad`, fades Companion's lighting output to zero over 2 seconds, then turns off the `dmx` connection, so Companion stops sending sACN and the gateway follows the iPad.
 
-**Leaving iPad Mode** sets `light_mode` to `deck` and fades the last look back in, unless the lights were off.
+**Leaving iPad Mode** sets `light_mode` to `deck`, turns the `dmx` connection back on, and fades the last look back in, unless the lights were off. Companion sends at sACN priority 150, above the iPad app's usual 100, so it takes the lights back at once with the iPad app still open. [How the iPad override works](05-lighting-setup.md#how-the-ipad-override-works) has the details.
 
 Every lighting key and dial checks `light_mode` before it acts, and the check lives in the Library. In iPad Mode the lighting keys go grey with a lock, the light dials stop, and the touch strip says **iPad** on every station. A station that restarts during an event locks too, because nothing is stored on the deck.
 
-Any station that can open More can leave iPad Mode. Lock the doors out of More to keep your rule that the iPad overrides the doors. Tell the iPad operator to close the lighting app first.
+Any station that can open More can leave iPad Mode. Lock a door out of More to keep your rule that the iPad overrides the doors. The iPad operator doesn't need to close the lighting app first.
 
 ## Close Up
 
-**Close Up** is a Library block, `22/2/6`, that turns off the lights, every TV and the audio system and leaves iPad Mode, so the doors can't stay locked. The night schedule runs it, and no key does. To shut down by hand, press **Lights Off** and **Turn Audio Off** on Home, and **Turn TVs Off** on More.
+**Close Up** is a Library block, `22/2/6`, that leaves iPad Mode, turning the `dmx` connection back on, then turns off the lights, every TV and the audio system, so the doors can't stay locked. The night schedule runs it, and no key does. To shut down by hand, press **Lights Off** and **Turn Audio Off** on Home, and **Turn TVs Off** on More.
 
 ## The startup and Wing refresh triggers
 
-Companion sends the lights, so a restart matters. Five seconds after Companion starts, the **Startup recovery** trigger fades the lights back to where they were. In iPad Mode it keeps Companion's light output at zero. It also sends the audio power state to the Juice Goose and the speaker plugs again, so they agree.
+Companion sends the lights, so a restart matters. Five seconds after Companion starts, the **Startup recovery** trigger turns the `dmx` connection on and fades the lights back to where they were. In iPad Mode it keeps the connection off instead, so the iPad keeps the lights. It also sends the audio power state to the Juice Goose and the speaker plugs again, so they agree: with the audio on, it starts it again from pod 1, so the Wing gets its boot time.
+
+The **Audio starting** trigger runs every second. While the audio is starting, it waits until the Wing has had 15 seconds since pod 1 came on, then runs Power Ready, as [Audio power](#audio-power) describes. Leave it on.
 
 The **Wing refresh** trigger runs every 2 seconds. Unless an audio dial is turning, it asks the Wing for the mic's level and mute, each source fader and each zone fader. That keeps the panels following the Wing even if the Wing's own report of a change goes missing. Leave it on.
 

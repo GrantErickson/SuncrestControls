@@ -81,32 +81,27 @@ The [Page](04-network-plan.md) sets what goes on each pod:
 
 | Outlet | Plug in, from the Page | Order |
 | --- | --- | --- |
-| Pod 1 | The Behringer WING Rack, the four existing Shure SLX wireless receivers (two handhelds, two bodypacks), and a reserved future wireless antenna distro | On first and off last. The Wing takes about 20 to 30 seconds to boot and settle |
-| Pod 2 | A delay buffer, or spare | Gives 15 to 30 seconds between pod 1 and the amplifiers |
+| Pod 1 | The Behringer WING Rack, the four existing Shure SLX wireless receivers (two handhelds, two bodypacks), and a reserved future wireless antenna distro | On first and off last. Grant puts the Wing's boot at about 15 seconds; the Page says 20 to 30 seconds to boot and settle |
+| Pod 2 | A delay buffer, or spare | Comes on with the amplifiers, once the Wing has booted |
 | Pod 3 | The Rockville ROCK MATRIX 4, the 70V amplifier, and the existing 500 W outside speaker amplifier | On last and off first, so the speakers don't pop |
-| Unswitched | Not on the Page. The old plan put the WiiM and the Bluetooth receiver here, so they never turn off. TODO: confirm with the Page where they go | Always on |
+| Unswitched | Nothing on the Page. The old plan put the WiiM here, and whether the WiiM stays is open: see [open items](12-open-items.md) | Always on |
+
+The Bluetooth receiver plugs into a WING Rack input in the Lobby Rack (Grant, 2026-12-13). Its power outlet isn't on the Page yet. Pod 1 would suit it, since it only plays through the Wing.
 
 The Page also shows a CyberPower CPS1215RMS always-on PDU in the Lobby Rack, for the Chauvet DMX distro and the rack light. Companion doesn't control it.
 
-### Waiting on Grant: the Wing is on pod 1
+### Turning the audio on and off
 
-The deck's power blocks were built for an older plan: the Wing Rack, the WiiM and the Bluetooth receiver on the unswitched outlet, so Companion never lost them, the amplifiers on pods 2 and 3, pod 1 optional, and the pods a second apart. The Page puts the Wing on pod 1 and wants 15 to 30 seconds before the amplifiers. Until Grant chooses, the deck behaves as before: Turn Audio On sends `SEQUP1`, Turn Audio Off sends `SEQDOWN1`, and the startup trigger repeats whichever matches the state.
+Grant decided on 2026-12-13 that the WING Rack powers down with the audio, so it isn't worn when nobody uses it, and that Companion waits about 15 seconds before sending it anything. So turning on takes two steps:
 
-Wired as the Page has it, that means:
+1. **Turn Audio On**, or any key that plays something, turns on pod 1 alone: the Wing and the wireless receivers. The power key goes grey and says **Audio Starting**, and the audio panels on the touch strip say Starting. A source, playlist or zone picked now is kept, though the Wing can't hear it yet.
+2. **About 15 seconds later**, Companion turns on pod 2, then pod 3, the amplifiers, a second after that, then the speaker plugs. The key turns green. Another 1.5 seconds on, Companion sends the Wing every zone's source and level as the deck has them, so whatever was picked plays. Sound starts about 18 seconds after the press.
 
-- **Turn Audio Off cuts the Wing.** It sequences the pods down 3, 2, 1, so the WING Rack and the wireless receivers lose power. Companion can't talk to the Wing again until it has booted, about 20 to 30 seconds after Turn Audio On. Until then the zone, source, Volume, Mics and Wing refresh commands go nowhere, so the source that turned the audio on may not play, and the panels show NO WING.
-- **Turn Audio On is too quick.** The pods come on a second apart, so the amplifiers start about 2 seconds after the Wing, not 15 to 30 seconds later.
-- **A restart does it too.** When Companion restarts with the audio off, the startup trigger sends `SEQDOWN1`, which also cuts the Wing.
-- **The wireless mics go off with the audio.** Nobody can use a mic until the audio is on and the receivers have started.
+**Turn Audio Off** turns every zone off, then the speaker plugs, then a second later sequences the pods down, 3 to 1: the amplifiers first and the Wing last. It also stops a start that's under way. When Companion restarts with the audio on, it starts it again from pod 1, so the Wing gets its full boot time; with the audio off, it sequences the pods down.
 
-There are two ways to settle it:
+The amplifiers are never on while the Wing boots or shuts down, so nothing pops. The wireless mics go off with the audio, so nobody can use a mic until the audio is on and the receivers have started.
 
-| Option | What changes | Good | Cost |
-| --- | --- | --- | --- |
-| A. Leave pod 1 out of Companion's sequence | Pod 1 stays on, so the WING Rack and the wireless receivers never lose power. Turn Audio On and Off switch only pods 2 and 3, with the manual's pod commands (`POD2ON`, `POD3ON`, then `POD3OFF`, `POD2OFF`) in place of `SEQUP` and `SEQDOWN`, and the startup trigger does the same | Companion never loses the Wing. Sound starts a few seconds after a source key, as now, and the mics are always ready. Only the two power blocks and the startup trigger change | The Wing and the receivers draw power around the clock. Pod 2's 15 to 30 second gap only matters when the Juice Goose itself powers up |
-| B. Keep pod 1 in the sequence | Turn Audio On sequences 1, 2, 3 with the Page's gap, and Companion waits at least 30 seconds after pod 1 before any Wing command and before pod 3 comes on. Turn Audio Off stays 3, 2, 1 | Everything in the rack is off overnight | A source key takes 30 seconds or more to play, so every scene, playlist and zone key has to wait for the Wing, and the deck needs to show that the audio is starting. Whether the iP-1520 takes a 30 second sequence delay needs checking in its manual. Much more to build and test |
-
-A is the smaller change and keeps the deck responsive, so it's the recommendation. B saves standby power. Either way, check on the bench that the Wing's outputs don't thump while it boots.
+Time the Wing's boot on the bench: press Turn Audio On and note when the Wing first answers Companion. If it needs longer than 15 seconds, change `WING_BOOT_S` in build.py and rebuild. Check too that its outputs don't thump while it boots, though the amplifiers are off then.
 
 Set up the Juice Goose:
 
@@ -115,16 +110,16 @@ Set up the Juice Goose:
 3. On the Configuration tab, enable UDP on its default port, 30333. Leave TCP off.
 4. Turn on the Power Loss Feature, so pods that were on sequence back on after an outage.
 5. Leave the Power Cycle feature off. It reboots pod 1 when a ping fails, which suits a router, not audio gear.
-6. Test from the Control page: set the sequence to 1 second and press Sequence Up. The pod lights come on in turn.
+6. Test from the Control page: set the sequence delay to 8 seconds and press Sequence Up. The pod lights come on in turn, pod 3 about 16 seconds after pod 1. The unit uses this delay for the Power Loss Feature and the front rocker, so after an outage the amplifiers still come on after the Wing has booted. Companion's own commands don't use it. TODO: check that the iP-1520 allows 8 seconds; if its longest delay is shorter, use the longest and tell Grant.
 
 Set up each speaker plug:
 
 1. Plug it in at the powered speaker and add it in the Kasa app on Suncrest_Lobby, the VLAN 40 Wi-Fi, which must offer 2.4 GHz. Name it after the speaker.
 2. In the Kasa app's settings, turn on **Third Party Compatibility**. On firmware 1.1.1 and later, [Companion can't find the plug without it](https://github.com/bitfocus/companion-module-tplink-kasasmartplug/issues/58).
-3. Reserve its address in DHCP on VLAN 40. TODO: the plugs aren't on the [Page](04-network-plan.md) yet, so neither has an address, and their connections, `speaker1` and `speaker2`, come in turned off. Put the addresses in build.py's `SPEAKER_PLUGS`, or set them on the connections and turn them on. The plugs can't set a static address themselves.
+3. Reserve its address in DHCP on VLAN 40, as Grant decided on 2026-12-13. TODO: the reservations aren't on the [Page](04-network-plan.md) yet, so neither plug has an address, and their connections, `speaker1` and `speaker2`, come in turned off. Put the addresses in build.py's `SPEAKER_PLUGS`, or set them on the connections and turn them on. The plugs can't set a static address themselves.
 4. Make sure Companion can reach the plugs on the Wi-Fi. If the access point isolates wireless clients, allow the plugs through.
 
-Companion sends `DEACTIVATE` before each sequence, because the manual says the front rocker switch otherwise overrides remote commands. As built, until the pod 1 decision above, Turn Audio On sequences the pods up a second apart, then turns the speaker plugs on 2.5 seconds later. Turn Audio Off turns every zone off first, then the speaker plugs, then a second later sequences the pods down. Nothing switches with signal on it.
+Companion sends `DEACTIVATE` before its pod commands, because the manual says the front rocker switch otherwise overrides remote commands. Turn Audio On sends `POD1ON`, then after the Wing's boot `POD2ON` and `POD3ON`. Turn Audio Off sends `SEQDOWN1`. Nothing switches with signal on it.
 
 The manual fallbacks are on the front of the Juice Goose. Its recessed slide switch turns every outlet on if its controller fails. The rocker sequences the pods up or down, but only after `ACTIVATE` is sent from its web console, since Companion turns it off. Each Kasa plug has a button that turns it on or off by hand.
 

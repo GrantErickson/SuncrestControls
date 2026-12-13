@@ -4,7 +4,7 @@ Companion runs the lights. It keeps each look as a level for the linear house li
 
 Companion's own [sACN module](https://github.com/bitfocus/companion-module-generic-sacn), `generic-sacn` 3.0, does the sending, so this is configuration, not code. Its Set/Fade Values action fades every channel together, so the looks still fade over 2 seconds and the dials still update in 0.15 seconds, as they did on Art-Net. [Stream Deck pages](14-stream-deck-pages.md#lighting-math) shows the exact math.
 
-Until 2026-12-12 the plan sent Art-Net universe 0 to an ENTTEC ODE Mk3 on the old AV VLAN. The Page has an sACN gateway on VLAN 40 instead, and doesn't name its model. TODO for Grant: is the gateway the ODE Mk3? The ODE Mk3 speaks sACN, so the steps below that are specific to it say so.
+The gateway is an [ENTTEC DIN Ethergate Mk2 PoE](https://support.enttec.com/user-manuals/din-ethergate-mk2), part 71031 (Grant, 2026-12-13): two DMX/RDM ports, powered by 802.3af PoE. Until 2026-12-12 the plan sent Art-Net universe 0 to an ENTTEC ODE Mk3 on the old AV VLAN.
 
 ## What people control
 
@@ -19,7 +19,7 @@ Until 2026-12-12 the plan sent Art-Net universe 0 to an ENTTEC ODE Mk3 on the ol
 
 ## The dimmers
 
-Every light in the lobby is a dimmer channel on one of three controllers, all on universe 20. They take 20 channels. All three are in the pantry off the kitchen, next to the service panel. The Page says the PD804 and PD408 replace the old ETC UFD 600W line. Their addresses, DMX modes and the circuit mapping are still to be decided.
+Every light in the lobby is a dimmer channel on one of three controllers, all on universe 20: an 8-channel 0-10V dimmer and two line-voltage dimmers, one of 8 channels and one of 4. They take 20 channels, and Grant expects some to stay unused. All three are in the pantry off the kitchen, next to the service panel. The Page says the PD804 and PD408 replace the old ETC UFD 600W line. The lobby's lighting zones, the addresses, the DMX modes and the circuit mapping aren't worked out yet.
 
 | Controller | Channels | Outputs | How it dims | Limit per output |
 | --- | --- | --- | --- | --- |
@@ -29,18 +29,18 @@ Every light in the lobby is a dimmer channel on one of three controllers, all on
 
 The two DLS packs dim incandescent, MLV, ELV and LED loads, and any output can be set to switch only. LEDs on them must be TRIAC (forward phase) dimmable. Size each output to the lower wattage until DLS confirms it, and leave headroom for LED inrush. They take DMX in and out on RJ45, and set their start address on hex rotary switches, so check the DLS manual for how channel 9 and 17 are dialed in.
 
-Two ADJ Focus Spot 5Z moving spots are also planned for the lobby. Each has its own DMX channels, set by its DMX mode, which is still to be chosen. Their pan, tilt, color and gobo channels don't follow a single level, so they need fixed values in the patch or to be left to the iPad. They're on the patch sheet with their channels blank.
+Three DMX lines from the Chauvet distro go to wall-wash lighting, still to be chosen. When it is, give its fixtures addresses after channel 20 and add them to the patch sheet. The two ADJ Focus Spot 5Z moving spots the Page listed are left out for now (Grant, 2026-12-13).
 
 ## The patch sheet
 
-[config/network/dmx-patch.csv](../config/network/dmx-patch.csv) has one row for each thing being dimmed, which is one row a controller output, and a row for each moving spot. Open it in Excel and fill in each output as its circuit is assigned. Channels 481 to 512 are kept free for temporary lights.
+[config/network/dmx-patch.csv](../config/network/dmx-patch.csv) has one row for each thing being dimmed, which is one row a controller output. A fixture with its own DMX, such as a wall wash, gets a row of its own. Open it in Excel and fill in each output as its circuit is assigned. Channels 481 to 512 are kept free for temporary lights.
 
 | Column | What goes in it |
 | --- | --- |
 | ID | A short number for the row, to label the circuit |
 | Controller, Output | The controller and which of its outputs this is |
 | Universe | The sACN universe: 20 for everything in the lobby, from the Page |
-| Start channel, Channels, End channel | The DMX channel. A dimmer output takes one, so all three match. A fixture with its own DMX, such as a moving spot or a temporary color light, takes a range |
+| Start channel, Channels, End channel | The DMX channel. A dimmer output takes one, so all three match. A fixture with its own DMX, such as a wall wash or a temporary color light, takes a range |
 | Dimming | 0-10V, or forward phase for the line-voltage packs, or its own DMX for a fixture |
 | Light | What's on this output, such as Cafe pendants |
 | Area | The control it follows: Linear, or a Light Control area (Cafe, Chandeliers, Entry Hall, Sconces, Soffit, Fireplace or Outside). None for lights only the iPad runs |
@@ -54,27 +54,29 @@ Two ADJ Focus Spot 5Z moving spots are also planned for the lobby. Each has its 
 
 In Channel use, a plain name such as `Dimmer` follows the area's level from 0 to 255. `Red up to 200` follows the level but tops out at 200, which sets a color mix that still dims. `Strobe = 0` holds a channel at that value. A dimmer output set to switch only can say `Switch`.
 
-Rows 1 to 3 and 17 already name some lights, with the Area `Auditorium`, which isn't one of the lobby's areas. TODO for Grant: confirm those rows, and whether row 3 should be Linear Left rather than a second Linear Right.
+Rows 1 to 3 and 17 already name some lights, with the Area `Auditorium`. These controllers serve the lobby, and the lobby controls cover only the lobby (Grant, 2026-12-13), so the Area is probably wrong: Linear for rows 1 to 3 and Chandeliers for row 17. TODO for Grant: confirm those rows, and whether row 3 should be Linear Left rather than a second Linear Right.
 
 ## Wire the DMX
 
+Grant set the DMX path on 2026-12-13: the gateway feeds the Chauvet DMX distro in the Lobby Rack, one distro line runs to the pantry and daisy-chains through the three dimmers, and three lines go to the wall-wash lighting.
+
 1. Set the UFMP8's start address to 1, the PD804's to 9 and the PD408's to 17, and record any change on the [patch sheet](../config/network/dmx-patch.csv). The addresses for the PD804 and PD408 are proposals until the patch is settled.
-2. Run the gateway's DMX output to the UFMP8, then on to the PD804 and the PD408, and terminate the end of the line. The DLS packs take DMX on RJ45 in and out connectors, with XLR as an order option, so match the connectors to the gateway and the UFMP8's DMX terminals.
-3. The Page has a Chauvet DMX distro in the Lobby Rack, on the always-on CyberPower PDU, while the dimmers are in the pantry off the kitchen. TODO: how the gateway's output reaches the distro and the pantry isn't in the Page values used here. Take it from the Page.
-4. Leave any second gateway port free. It can carry a second universe later.
+2. Connect the gateway's DMX port 1, universe 20, to the Chauvet distro's input. Its model isn't on the Page yet.
+3. Run distro line 1 to the pantry: into the UFMP8, then on to the PD804 and the PD408, and terminate the end of the line. The DLS packs take DMX on RJ45 in and out connectors, with XLR as an order option, so match the connectors to the distro and the UFMP8's DMX terminals.
+4. Run distro lines 2 to 4 to the wall-wash lighting once it's chosen, and terminate the end of each line.
+5. Leave the gateway's port 2 free. It can carry a second universe later.
 
 ## Set up the gateway
 
-Give it 192.168.40.20, fixed, on VLAN 40, on Lobby Pro 24 #1 port 4, and have it output sACN universe 20 as DMX. Companion sends to it unicast, so it doesn't need multicast.
+The DIN Ethergate Mk2 takes power only from 802.3af PoE, so Lobby Pro 24 #1 port 4 must supply PoE. Every switch is on a UPS, so the gateway stays up through an outage, as Grant wants for the DMX infrastructure. These steps follow the [DIN Ethergate Mk2 manual](https://support.enttec.com/user-manuals/din-ethergate-mk2):
 
-If the gateway is the ODE Mk3 the plan had, the steps follow the [ODE Mk3 manual](https://support.enttec.com/user-manuals/ode-mk3):
+1. Connect it alone and browse to its address. Out of the box it asks for DHCP, and without an answer it falls back to 192.168.0.10, which can clash with other new devices, so set it up on its own.
+2. Turn off DHCP and set 192.168.40.20, mask 255.255.255.0, and VLAN 40's gateway. TODO: the gateway's address isn't in the Page values used here, so take it from the Page.
+3. Set port 1 to DMX OUT, protocol sACN, universe 20. It comes set to Art-Net, universe 0.
+4. Set port 1's merging to HTP, so it accepts two sources, Companion and the iPad. sACN priority decides between them, as [the iPad override](#how-the-ipad-override-works) explains.
+5. Save, then record the settings in the repo.
 
-1. Connect the ODE alone and browse to its address. Without DHCP it falls back to 192.168.0.10, which can clash with other new devices, so set it up on its own.
-2. On the Settings tab, turn off DHCP and set 192.168.40.20.
-3. Set Port 1 to DMX OUT, sACN, universe 20, merge HTP.
-4. Save, then record the settings in the repo.
-
-ENTTEC [advises against unicast to DHCP-assigned addresses](https://support.enttec.com/user-manuals/ode-mk3) in long-term installs, which is why the gateway's address is fixed.
+Companion sends to it unicast, so it doesn't need multicast. ENTTEC [advises against unicast to DHCP-assigned addresses](https://support.enttec.com/user-manuals/ode-mk3) in long-term installs, which is why the gateway's address is fixed.
 
 ## Set the patch in Companion
 
@@ -121,22 +123,29 @@ The Page says the Lobby iPads are on Suncrest_Lobby, the VLAN 40 Wi-Fi, and cont
 2. Tap the status icon in the upper right and select sACN.
 3. Set the universe to 20 and confirm output is enabled.
 4. Send it unicast to the gateway at 192.168.40.20 if Luminair offers that. Multicast also works, and IGMP snooping on VLAN 40 keeps it off the other ports.
+5. If Luminair has an sACN priority setting, leave it at 100, or anything under Companion's 150.
 
-For your own app, send sACN universe 20 to 192.168.40.20.
+For your own app, send sACN universe 20 to 192.168.40.20 at a priority under 150. It must send sACN, not Art-Net, since port 1 listens for sACN.
 
 ## How the iPad override works
 
-The gateway merges two sources, Companion and the iPad. Companion sends at sACN priority 100, the module's default. If the gateway merges sources of equal priority by highest level, as the ODE Mk3 does with merge HTP, the plan works as before: holding **iPad Mode** fades Companion's output to zero over 2 seconds, so the iPad's levels are the only ones left. Companion also locks every lighting key and dial. Leaving iPad Mode fades the last look back in. TODO: check the gateway's merge setting once its model is known.
+The gateway follows the highest-priority sACN stream on universe 20. Companion sends at priority 150, and the iPad app at its default, usually 100. Grant asked on 2026-12-13 for a Stream Deck button that makes Companion stop sending, so the iPad can take over:
 
-- **One iPad at a time.** A gateway merges only a few sources. The ODE Mk3 [ignores any third source](https://support.enttec.com/user-manuals/ode-mk3).
+- **While Companion sends, it runs the lights**, even with the iPad app open and sending.
+- **Hold iPad Mode**, on More, for 1 second. Companion fades its output out over 2 seconds, then turns off its `dmx` connection, which stops its stream. The gateway drops Companion's stream, after holding it about 4 seconds, and follows the iPad. Companion locks every lighting key and dial meanwhile.
+- **Hold iPad Mode again.** Companion turns the connection back on, its stream outranks the iPad's at once, and the last look fades in. The iPad app doesn't need to be closed first.
+
+Some limits:
+
+- **One iPad at a time.** With merging on HTP, the gateway takes two sources, and its manual warns that more can make the lights flicker.
+- **The iPad's priority must stay under 150.** An app sending at 150 or more would win over Companion, and iPad Mode wouldn't be needed to hand over. If that's ever wanted, raise the app's priority instead.
 - **If the iPad drops.** sACN drops a source it hasn't heard from for 2.5 seconds. What the lights do next is a bench test.
-- **Priority instead.** sACN lets the iPad send at a higher priority than Companion, so it wins whenever it's sending, with no need for iPad Mode. That was Plan B on Art-Net. It needs nothing new now, only a priority setting in the app and, if wanted, a lower `SACN_PRIORITY` in build.py. Use it only if Luminair's sACN proves stable on the Wi-Fi.
 
 ## If Companion stops
 
 Companion sends the lights continuously, so the lights depend on it. The sACN module repeats the levels every 0.8 seconds, and the startup trigger fades the last look back 5 seconds after Companion starts.
 
-If Companion shuts down cleanly, the module tells the gateway its stream has ended. If the host fails, the gateway stops hearing it and drops it after 2.5 seconds. Whether the gateway then holds the last look or goes dark is [bench test 4](09-testing.md). Either way, the lighting iPad can run the lights straight through the gateway, with no Companion involved.
+If Companion shuts down cleanly, the module tells the gateway its stream has ended. If the host fails, the gateway stops hearing it and drops it after 2.5 seconds. Whether the gateway then holds the last look or goes dark is [bench test 4](09-testing.md). Either way, once Companion's stream is gone the gateway follows the lighting iPad's, so the iPad can run the lights with no Companion involved.
 
 ## Temporary lights
 

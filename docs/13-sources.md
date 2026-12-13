@@ -5,7 +5,9 @@ Checked on 2026-11-04, updated on 2026-11-15 when Companion took over the lights
 - [Suncrest Production Racks & Network Reference](https://suncrest-production-racks-and-network-otlb.pages.grok.bot/), the source of truth for racks, networks, VLANs, addresses, power sequencing, TVs and lighting. The values used on 2026-12-12 came from Grant's summary of it
 
 - [S-Play Mini manual](https://support.enttec.com/user-manuals/s-play-mini), which showed it can't dim live from outside
-- [ODE Mk3 manual](https://support.enttec.com/user-manuals/ode-mk3)
+- [DIN Ethergate Mk2 manual](https://support.enttec.com/user-manuals/din-ethergate-mk2), for the lobby gateway: PoE, sACN input priority and merging
+- [DIN Ethergate Mk2 product page](https://www.enttec.com/sku/71031), for its price
+- [ODE Mk3 manual](https://support.enttec.com/user-manuals/ode-mk3), the gateway the plan had before 2026-12-13
 - [ENTTEC output merging](https://support.enttec.com/dmx/edmx-art-net-sacn-networking/edmx-art-net-sacn-output-merging)
 - [ENTTEC guide to sending over Wi-Fi](https://support.enttec.com/dmx/edmx-art-net-sacn-networking/edmx-art-net-sacn-sending-over-wifi)
 - [Companion documentation](https://github.com/bitfocus/companion/tree/main/docs/user-guide)

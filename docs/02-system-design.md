@@ -20,8 +20,8 @@ The TVs are on the deck too: the Page has ten, six installed first and four pre-
 | --- | --- | --- |
 | Companion host | Buttons stop responding. Lights hold or go dark, depending on bench test 4 | Lighting iPad straight to the gateway, Wing app for audio |
 | One door station | That door stops responding | Use another door |
-| Lobby sACN DMX Gateway | Lighting control is lost | Spare gateway. Its model isn't on the Page yet |
-| Wing Rack | All lobby audio stops | No fallback, so it must stay powered. The Page puts it on Juice Goose pod 1, which the audio power key switches as built: see below |
+| Lobby sACN DMX Gateway | Lighting control is lost | A spare ENTTEC DIN Ethergate Mk2 |
+| Wing Rack | All lobby audio stops | No fallback. It's on Juice Goose pod 1 and powers down with the audio; if the Juice Goose fails, its slide switch turns every outlet on |
 | WiiM | Playlist stops | Use Bluetooth or the auditorium feed |
 | Network switch, Lobby Pro 24 #1 | All stations stop responding, and the lights follow the gateway's lost-source behavior | Replace it, and keep it on the UPS |
 | Juice Goose | The audio power key and the source keys can't turn the amplifiers on or off | Its recessed slide switch turns every outlet on. Unplug the amplifiers at night |
@@ -29,9 +29,9 @@ The TVs are on the deck too: the Page has ten, six installed first and four pre-
 
 The Companion host and the switch now carry the lights, so both stay on the UPS. The startup trigger brings the last look back 5 seconds after Companion starts.
 
-A Juice Goose iP-1520 sequences the rack's switched outlets, and Kasa smart plugs switch the powered speakers. Companion commands both over the network. The [Page](04-network-plan.md) sets the pods: pod 1 is the WING Rack and the wireless receivers, on first and off last, pod 2 is a 15 to 30 second buffer, and pod 3 is the amplifiers, on last and off first.
+A Juice Goose iP-1520 sequences the rack's switched outlets, and Kasa smart plugs switch the powered speakers. Companion commands both over the network. The [Page](04-network-plan.md) sets the pods: pod 1 is the WING Rack and the wireless receivers, on first and off last, pod 2 is a buffer, and pod 3 is the amplifiers, on last and off first.
 
-The deck was built for an older plan, where the Wing Rack, the WiiM and the Bluetooth receiver stayed on an unswitched outlet so the controls never lost them. On the Page's wiring, Turn Audio Off as built would cut the Wing, and Companion couldn't reach it until it booted again, 20 to 30 seconds after Turn Audio On. Whether to leave pod 1 out of Companion's sequence, or keep it in and wait for the Wing, is waiting on Grant. [Audio power](06-audio-setup.md#waiting-on-grant-the-wing-is-on-pod-1) has both options. Until then the power blocks behave as before.
+The Wing powers down with the audio, so it isn't worn when nobody uses it (Grant, 2026-12-13). Turn Audio On turns on pod 1, waits about 15 seconds for the Wing to boot, then turns on the amplifiers and sends the Wing whatever was picked meanwhile. The power key shows Audio Starting until then. [Audio power](06-audio-setup.md#turning-the-audio-on-and-off) has the steps.
 
 ## Why not Springtree
 
