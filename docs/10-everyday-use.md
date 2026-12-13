@@ -76,20 +76,16 @@ The backstage TVs aren't on this deck: the auditorium team runs them.
 
 ## Changing the music
 
-- **Change the songs.** Edit the playlist in Spotify, then re-save it to its WiiM preset. One user reports presets don't update by themselves.
-- **Change which playlist a button plays.** A trained volunteer saves a different playlist to that preset in the WiiM Home app.
+- **Change the songs.** Add or remove songs in the playlist's SharePoint folder, the one with the button's name, such as Morning. The lobby picks them up within about 15 minutes, the next time that playlist starts.
+- **Change which playlist a button plays.** Each button plays the SharePoint folder with its name, so change what's in that folder.
 
 Keep button names general, such as Morning or Christmas. Then new playlists never need a new label.
 
 ## Changing a light look
 
-Anyone trusted can do this at any station in under a minute.
+Anyone can change the lights with the dials and Light Control. That doesn't change the saved looks: the next press of Lights 1, 2 or 3 brings the saved look back.
 
-1. Press the look you want to change, such as **Lights 2**.
-2. Turn **All Lights** and **Linear**, and set single areas on **More**, then **Light Control**, until the room looks right.
-3. Hold that same key for 3 seconds, until it turns green and says **Saved**.
-
-Every door and the schedule use the new look straight away. If you change your mind, set the lights again and save again.
+Saving a look isn't on the station. To change what Lights 1, 2 or 3 brings up, ask your technical contact. They set the lights, then save from Companion's web page. A Save screen on the station, with a confirmation and probably a PIN, comes later with the lighting screens.
 
 ## Quick fixes
 
@@ -105,7 +101,7 @@ Every door and the schedule use the new look straight away. If you change your m
 | No sound, and the audio key is grey, saying **Audio Starting** | The sound desk is starting up. Wait about 20 seconds. If the key stays grey for a minute, call your technical contact |
 | Nobody can hear the mic | Check the Mics panel on the rack. If it says **Off**, the sound system is off, so turn it on as above; the wireless mics start with it. If it says **Starting**, wait. If it says **Muted**, push the Mics dial, or turn it up |
 | The Volume or Mics panel says **NO WING** | The rack can't reach the sound desk. Call your technical contact |
-| Music stopped | Open the WiiM Home app and check the internet |
+| Music stopped | Press the playlist again. If it still doesn't play, call your technical contact: the music player runs on the Companion computer in the rack |
 | A TV shows the wrong thing | Press **More**, **TVs**, then that TV, and press what it should show |
 | A TV is blank on Local HDMI or USB | Check the laptop or the USB stick at that TV, or press **Announcements** |
 | Every TV is black on Stream, Announcements, Custom and SDI | Those come from the switcher in the production room. Ask the production team |

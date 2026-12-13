@@ -28,7 +28,6 @@ The switch is Lobby Pro 24 #1, a UniFi USW Pro 24 PoE in the Lobby Rack.
 | Entry Door station, a Stream Deck + on an Elgato Network Dock | 192.168.40.12, static, set on the dock | Lobby Pro 24 #1, port 10, a Lobby StreamDeck drop | 802.3af PoE from the switch. TODO for the Page: it lists ports 10 and 11 as plain RJ45, and should say PoE |
 | Spare Lobby StreamDeck drop, kept for a later station | 192.168.40.13, kept free | Lobby Pro 24 #1, port 11 | 802.3af PoE from the switch, once a station uses it |
 | Rack station, a Stream Deck + | No address | USB on the Companion host | From the host |
-| WiiM Pro Plus | TODO: not on the Page. VLAN 40 static, .10 to .99 | TODO. It needs internet | TODO |
 | Speaker plug 1, Kasa EP10 | TODO: not on the Page. A DHCP reservation on VLAN 40 | Suncrest_Lobby Wi-Fi, 2.4 GHz | At the speaker |
 | Speaker plug 2, Kasa EP10 | TODO: not on the Page. A DHCP reservation on VLAN 40 | Suncrest_Lobby Wi-Fi, 2.4 GHz | At the speaker |
 | Denon DN-200BR Bluetooth receiver | TODO: not on the Page. Companion doesn't talk to it | Rack | TODO |
@@ -60,7 +59,7 @@ Video reaches the TVs over SDI, not the network. The WING Rack, the Juice Goose 
 3. Give ports 10 and 11 802.3af PoE, which the [Network Docks need](https://www.elgato.com/explorer/products/stream-deck/how-to-set-up-stream-deck-network-dock/). Each dock sits at its deck, with no adapter in the closet.
 4. On Suncrest_Lobby, keep a 2.4 GHz band for the Kasa plugs, make sure it reaches the powered speakers, and let wired devices reach its clients, so Companion can reach the plugs.
 5. Add the two rules above on the UDM, and no others for these devices.
-6. Allow internet for the WiiM, and for the Kasa plugs while they're set up in the Kasa app. Give the Companion host internet only during planned updates.
+6. Allow internet for the Kasa plugs while they're set up in the Kasa app. The Companion host now plays the music, synced from SharePoint (Grant, 2026-12-13), so it needs outbound HTTPS to Microsoft 365 all the time. Allow it that, and anything more only during planned updates. TODO: confirm with Grant and add it to the Page.
 7. Keep the Companion host on the always-on UPS, as the Page has it. Companion sends the lights, so Lobby Pro 24 #1 and the sACN gateway carry them too. TODO: confirm with the Page that both are on the always-on UPS.
 8. Companion sends sACN unicast to the gateway at 192.168.40.20, so it doesn't depend on multicast. A lighting app may send multicast instead, and IGMP snooping keeps that off the other ports.
 

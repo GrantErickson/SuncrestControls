@@ -22,7 +22,7 @@ The TVs are on the deck too: the lobby controls have eight of the Page's ten, fo
 | The door station | The entry door stops responding | Use the rack station |
 | Lobby sACN DMX Gateway | Lighting control is lost | A spare ENTTEC DIN Ethergate Mk2 |
 | Wing Rack | All lobby audio stops | No fallback. It's on Juice Goose pod 1 and powers down with the audio; if the Juice Goose fails, its slide switch turns every outlet on |
-| WiiM | Playlist stops | Use Bluetooth or the auditorium feed |
+| The music player, VLC on the Companion Mini PC | Playlist stops | Use Bluetooth or the auditorium feed |
 | Network switch, Lobby Pro 24 #1 | All stations stop responding, and the lights follow the gateway's lost-source behavior | Replace it, and keep it on the UPS |
 | Juice Goose | The audio power key and the source keys can't turn the amplifiers on or off | Its recessed slide switch turns every outlet on. Unplug the amplifiers at night |
 | A speaker plug | That powered speaker stays as it was | Press the plug's own button |

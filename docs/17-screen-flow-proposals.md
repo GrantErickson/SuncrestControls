@@ -10,7 +10,7 @@ The grids show the 8 keys of a Stream Deck +, top row first. A key address reads
 | --- | --- | --- |
 | 1 | Back and Home | Waits (Grant, 2026-12-13). Nothing changes for now |
 | 2 | Shutting everything down | Built: option A (Grant, 2026-12-13) |
-| 3 | Saving a look | Later, with the lighting details. Grant's direction is below |
+| 3 | Saving a look | Off Home now (Grant, 2026-12-13). The Save screen comes with the lighting details |
 | 4 | A locked-out More key | Doesn't apply: one station, with every page |
 | 5 | Audio Source's blank keys | Stay blank (Grant, 2026-12-13) |
 | 6 | Return to Home | Built, after 60 seconds untouched |
@@ -58,18 +58,18 @@ Home, after a tap on Lights Off
 strip: HOLD Lights Off | FOR 3 seconds | TURNS OFF Lights, audio | AND the TVs
 ```
 
-The night schedule, which runs the same Close Up at 22:00, is still turned off. Turning it on as a backstop is Grant's call: it would also end an evening event that runs past 22:00.
+The night schedule, which runs the same Close Up at 22:00, stays off: no backstop for now (Grant, 2026-12-13).
 
 ## 3. Saving a look
 
-**Now.** Holding Lights 1, 2 or 3 on Home for 3 seconds saves the lights as they are into that look, at once, with no confirmation. It stays that way until the lighting screens are worked out.
+**Built: saving is off Home (Grant, 2026-12-13).** Lights 1, 2 and 3 only play their looks, and holding them saves nothing. Until the Save screen exists, a technician saves from Companion's web page: Library page 22, Save 1, 2 or 3 (`22/0/5` to `22/0/7`), and the button editor's **Test** button. The look's key on Home still says Saved for a moment.
 
 **Grant (2026-12-13).** The lighting screens wait until the lighting details are worked out: which loads go on which dimmer channels, and so the light areas. His direction for then:
 
 - Keys and dials adjust the lights. Anyone can make changes, and they aren't saved.
 - A separate screen holds the save buttons, Lights 1 to 3, and saving there asks for a confirmation.
 - Saving should probably sit behind a PIN or something like it.
-- Saving comes off Home, so the Home keys just play the looks.
+- Saving comes off Home, so the Home keys just play the looks. Done.
 
 **Notes for then.** Companion's own PIN lock covers a whole station, not one page or action, so a PIN only for saving means a keypad page built from keys, four digits and a Clear, with the code in a custom variable. A lighter choice is a hidden way in, such as holding a key on Light Control for 5 seconds, which keeps casual hands out but isn't a lock. Light Control is full, 7 areas and Home, so the way to the Save screen takes the place of an area, which the lighting design will settle.
 

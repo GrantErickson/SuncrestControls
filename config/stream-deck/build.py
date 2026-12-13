@@ -47,7 +47,13 @@ IMAGES = ROOT / "docs" / "images"
 WING_IP = "192.168.40.31"   # Behringer WING Rack, Lobby Pro 24 #1 port 2 (the Page)
 GATEWAY_IP = "192.168.40.20"  # Lobby sACN DMX Gateway, Lobby Pro 24 #1 port 4 (the Page): an ENTTEC DIN Ethergate Mk2
                               # PoE, part 71031 (Grant, 2026-12-13). Port 1, universe 20, feeds the Chauvet DMX distro
-WIIM_IP = "192.168.40.x"    # TODO: the WiiM Pro Plus isn't on the Page yet. It belongs in VLAN 40's static .10 to .99
+# Music: VLC on the Companion Mini PC plays a folder a playlist, synced from SharePoint. It replaces the WiiM Pro Plus
+# (Grant, 2026-12-13). VLC's web interface listens on the PC itself only, so Companion reaches it at 127.0.0.1. Its
+# password isn't in this file: type it into the music connection after an import
+MUSIC_HOST, MUSIC_PORT = "127.0.0.1", 8080
+MUSIC_ROOT = "file:///srv/lobby-music"  # where rclone syncs the SharePoint folders on the Mini PC, which runs Debian
+                                        # or Ubuntu Server (docs/07). It starts the music_root variable, which can
+                                        # change without a rebuild. TODO: the SharePoint library and folder
 POWER_IP = "192.168.40.65"  # Juice Goose iP-1520, Lobby Pro 24 #1 port 3 (the Page): sequences the rack's switched pods
 POWER_PORT = 30333          # the iP-1520's UDP console port. UDP is off until it's enabled on the unit's web page
 SEQ_SECONDS = 1             # seconds between the iP-1520's pods as it sequences them off, 3 to 1
@@ -133,7 +139,7 @@ LIGHT_GROUPS = [  # DMX channels, level that drives them, DMX value at 100%, wha
       for _, name, _, channels in LIGHT_AREAS],
 ]
 STATIC_CHANNELS = []  # (DMX channels, value), for channels that never change, like a fixture's mode
-PLAYLISTS = [  # number, which is also its WiiM preset, name, icon
+PLAYLISTS = [  # number, name, which is also its folder's name under music_root, icon
     (1, "Morning", "sunrise"), (2, "Everyday", "calendar"), (3, "Evening", "sunset"), (4, "Seasonal", "star"),
     (5, "Calm", "waves"), (6, "Pop", "headphones"), (7, "Upbeat", "bolt"),
 ]
@@ -198,8 +204,6 @@ IPAD_HOLD_MS = 1000
 HOME_AFTER_S = 60  # Grant, 2026-12-13: a station goes back to Home by itself. A starting value: once no key or dial
                    # has been touched on any station for this long, a station on another page goes back to Home
 HOME_CHECK_S = 10  # how often the Return to Home trigger checks, so a station goes home 60 to 70 s after the last touch
-SAVE_HOLD_MS = 3000
-CLOSE_HOLD_MS = 1500
 SAVED_MS = 2000
 # Grant, 2026-12-13, shutdown option A: a tap on Lights Off turns the lights off and shows how to close up, and holding
 # it turns everything off. A hold has to show itself, so for HINT_MS after a tap the key reads Hold: All Off and Home's
@@ -368,9 +372,12 @@ def when(expression, then, otherwise=None):
         "condition": [check(expression)], "actions": then, "else_actions": otherwise or []})
 
 
-def wiim(command):
-    return action("wiim", "get", url=f"httpapi.asp?command={command}", header="",
-                  jsonResultDataVariable="", result_stringify=True, statusCodeVariable="")
+VLC_UPGRADE = 3  # videolan-vlc 2.7.1 has four upgrade scripts, and these actions are already current
+
+
+def music(definition, **options):
+    """An action for VLC on the Companion Mini PC, through the VideoLAN VLC module."""
+    return action("music", definition, upgrade=VLC_UPGRADE, **options)
 
 
 # The Wing module's stable releases, 2.2 and 2.3, are built on Companion's 1.x module API, so Companion doesn't work
@@ -859,6 +866,7 @@ def zone_block(z, s):
 
 
 DEFAULT_LEVELS, MUSIC_PLAY, MUSIC_START, MUSIC_STOP = "21/0/5", "21/0/6", "21/0/7", "21/1/0"
+MUSIC_MRL = "$(custom:music_root)/$(custom:music_name)"  # the playlist's folder, for VLC
 PLAYLIST_LOC = {n: f"21/1/{n}" for n, *_ in PLAYLISTS}
 SCENE_LOC = {s[0]: f"21/2/{i}" for i, s in enumerate(SCENES)}
 POWER_ON, POWER_OFF = "21/3/0", "21/3/1"
@@ -937,12 +945,13 @@ def build_library():
         f"Resets every zone fader to its normal level, and the auditorium and music faders to {SRC_NORMAL} dB. Bluetooth "
         "keeps the level its dial set, and Main 1 stays with the band's mixer")
     # Music
-    lib(MUSIC_PLAY, "Music\nPlay", [wiim("MCUKeyShortClick:$(custom:music_n)"), wait(2000),
-                                    wiim("setPlayerCmd:loopmode:2")],
-        "Starts the chosen playlist, then turns on shuffle and repeat")
+    lib(MUSIC_PLAY, "Music\nPlay", [music("clear"), wait(200), music("add_go", mrl=MUSIC_MRL),
+                                    music("volume", volume="256")],
+        "Empties VLC's playlist and plays the chosen playlist's folder, at VLC's full volume, so the Wing sets the "
+        "level. VLC runs with shuffle and repeat on, from how it's started")
     lib(MUSIC_START, "Music\nStart", [when(NONE_PLAYLIST, [press(MUSIC_PLAY)])],
         "Starts music only if nothing is already playing it")
-    lib(MUSIC_STOP, "Music\nStop", [when(NONE_PLAYLIST, [wiim("setPlayerCmd:stop")])],
+    lib(MUSIC_STOP, "Music\nStop", [when(NONE_PLAYLIST, [music("stop")])],
         "Stops the player once no zone is using it")
     for n, name, _ in PLAYLISTS:
         lib(PLAYLIST_LOC[n], f"P{n}\n{name}",
@@ -1335,9 +1344,9 @@ def look_key(page, r, c, n):
     shows the lights and the audio are both on."""
     add(page, r, c, label=f"Lights {n}", icon=f"level{n}", cat="light",
         fb=[(f"{LOOK} == {n} && {LIGHTS_ON}", "on"), (IPAD, "locked"), (f"$(custom:lt_saved) == {n}", "saved")],
-        labels={"saved": "Saved"}, up=[press(LOOK_LOC[n])], hold=(SAVE_HOLD_MS, [press(SAVE_LOC[n])]),
-        does=f"Tap for Lights {n}. Green while it plays. Hold {SAVE_HOLD_MS // 1000} seconds to save the lights as "
-             "they are now into it")
+        labels={"saved": "Saved"}, down=[press(LOOK_LOC[n])],
+        does=f"Tap for Lights {n}. Green while it plays. Saving isn't here (Grant, 2026-12-13: not on Home). The "
+             "key says Saved for a moment when the look is saved from Companion's web page")
 
 
 def strip(page, col, show, does):
@@ -1619,7 +1628,7 @@ VARIABLES = {  # name: (description, default)
     "lt_linear": ("Linear lights level, 0 to 100", "65"),
     **{f"lt_{slug(name)}": (f"{name} level, 0 to 100", "65") for _, name, *_ in LIGHT_AREAS},
     "lt_pick": (f"The light area Light Control's dial sets, 1 to {len(LIGHT_AREAS)}", "1"),
-    **{f"look{n}_{g}": (f"Lights {n} {LEVEL_NAMES[g]} level, saved by holding its key",
+    **{f"look{n}_{g}": (f"Lights {n} {LEVEL_NAMES[g]} level, saved by its Save block, 22/0/{n + 4}",
                         str(lin if g == "linear" else level))
        for n, lin, level in LOOKS for g in LIGHT_LEVELS},
     "lt_saved": ("Look just saved, shown on its key for two seconds", "0"),
@@ -1631,6 +1640,7 @@ VARIABLES = {  # name: (description, default)
     "mic_muted": ("1 while the mics are muted", "0"),
     "music_n": ("Number of the chosen playlist", "1"),
     "music_name": ("Name of the chosen playlist", "Morning"),
+    "music_root": ("Where VLC finds the playlist folders on the Companion Mini PC, one folder a playlist named as on its key", MUSIC_ROOT),
     **{f"z{z}_src": (f"{name} source, or Off", "Off") for z, name, *_ in ZONES},
     "zone_pick": (f"The zone Audio Zones' dial and switch work on, 1 to {len(ZONES)}", "1"),
     "audio_last": ("The source last played, which a zone turned on from silence plays", "Playlist"),
@@ -2473,12 +2483,12 @@ def export():
                                "priority": SACN_PRIORITY, "timer_slow": 800, "timer_fast": 40,
                                "variables": f"1-{len(dmx_slots())}", "enableSender": False,
                                "enableReceiver": False}},
-            "wiim": {"label": "wiim", "moduleId": "generic-http", "enabled": not placeholder(WIIM_IP),
-                     "isFirstInit": False,
-                     "lastUpgradeIndex": 3, "sortOrder": 2, "updatePolicy": "stable",
-                     "config": {"prefix": f"https://{WIIM_IP}/", "proxyAddress": "", "authType": "none",
-                                "authUser": "", "authPassword": "", "rejectUnauthorized": False,
-                                "insecureHTTPParser": False}},
+            # videolan-vlc 2.7.1: VLC's web interface on the Mini PC itself. The password stays empty here and is
+            # typed in after an import. Shuffle and repeat come from how VLC is started, not from the module
+            "music": {"label": "music", "moduleId": "videolan-vlc", "enabled": True, "isFirstInit": False,
+                      "lastUpgradeIndex": VLC_UPGRADE, "sortOrder": 2, "updatePolicy": "stable",
+                      "config": {"host": MUSIC_HOST, "port": MUSIC_PORT, "password": "", "hires": False,
+                                 "pre_clear": 0, "use_bullet": False}},
             # generic-tcp-udp 2.3.0 has no upgrade scripts. Its port default is a number, so this is too
             "power": {"label": "power", "moduleId": "generic-tcp-udp", "enabled": True, "isFirstInit": False,
                       "lastUpgradeIndex": -1, "sortOrder": 3, "updatePolicy": "stable",
@@ -2830,7 +2840,10 @@ ALLOWED = {  # (connection, definition): option names, taken from the module and
     ("wing", "set-fader"): {"sel", "level", "level_use_variables", "level_variables", *FADE},
     ("wing", "send-command"): {"cmd"},
     ("dmx", "fadeValues"): {"duration", "start", "values"},
-    ("wiim", "get"): {"url", "header", "jsonResultDataVariable", "result_stringify", "statusCodeVariable"},
+    ("music", "clear"): set(),
+    ("music", "add_go"): {"mrl"},
+    ("music", "volume"): {"volume"},
+    ("music", "stop"): set(),
     ("power", "send"): {"id_send", "id_end"},
     **{(conn, d): set() for conn, _ in SPEAKER_PLUGS for d in ("on", "off")},  # single-plug mode, no options
     **{(conn, "send"): {"id_send", "id_end"} for conn in TV_CONNS},
@@ -3092,8 +3105,8 @@ class Sim:
                 self.log.append((a["connectionId"], tv_said(o)))
             elif a["connectionId"] == "atem":
                 self.log.append(("atem", o["aux"], str(o["input"])))
-            elif d == "get":
-                self.log.append(("wiim", self.text(o["url"]).split("=", 1)[1]))
+            elif a["connectionId"] == "music":
+                self.log.append(("music", d, *[self.text(o[k]) for k in sorted(o)]))
             elif a["connectionId"] == "wing" and not self.wing_up():
                 pass
             elif d == "send-command":
@@ -3179,6 +3192,11 @@ def tests():
     UP_LOG = [("power", "wing"), ("power", "on")] + [(conn, "on") for conn, _ in SPEAKER_PLUGS]  # what reaches the
     # power gear, in order: pod 1 for the Wing, then after its boot time pod 3 for the amplifiers, then the speakers
     DOWN_LOG = [(conn, "off") for conn, _ in SPEAKER_PLUGS] + [("power", "off")]
+    STOP_MUSIC = ("music", "stop")
+
+    def plays(n):
+        """What reaches VLC when playlist n plays: its folder under music_root."""
+        return ("music", "add_go", f"{MUSIC_ROOT}/{PLAYLISTS[n - 1][1]}")
     to_top = math.ceil((1 - fader_pos(SRC_NORMAL)) * 100 / FADER_STEP) + 3  # slow clicks enough to reach the top
 
     def lit(st, loc):
@@ -3393,8 +3411,8 @@ def tests():
     for _ in range(3):
         s.turn("1/3/1", "right")
     before = (s.channel(0), s.channel(1))
-    s.press("1/0/1", held=True)
-    ok("holding Lights 1 saves the lights as they are", s.vars["look1_linear"] == round(80 * 80 / 100)
+    s.press(SAVE_LOC[1])
+    ok("Save 1 saves the lights as they are", s.vars["look1_linear"] == round(80 * 80 / 100)
        and all(s.vars[f"look1_{slug(name)}"] == round(65 * 80 / 100) for _, name, *_ in LIGHT_AREAS)
        and s.vars["lt_look"] == "1")
     ok("saving doesn't change the lights", abs(s.channel(0) - before[0]) <= 1 and abs(s.channel(1) - before[1]) <= 1)
@@ -3406,8 +3424,18 @@ def tests():
     ok("Lights 1 plays what was saved", abs(s.channel(0) - before[0]) <= 1 and abs(s.channel(1) - before[1]) <= 1)
     s = Sim()
     s.press("1/0/0")
-    s.press("1/0/2", held=True)
+    s.press(SAVE_LOC[2])
     ok("saving while off does nothing", s.vars["look2_linear"] == "65")
+    presses = {e["options"]["location"]["value"] for loc, entities in all_entity_lists()
+               if loc in KEYS and KEYS[loc].kind != "lib" for e in walk(entities)
+               if e.get("definitionId") == "button_pressrelease"}
+    ok("no key on a station saves a look, not even through a hold (Grant, 2026-12-13: saving isn't on Home)",
+       not presses & set(SAVE_LOC.values()) and all(KEYS[f"1/0/{n}"].hold is None for n, *_ in LOOKS))
+    s = Sim()
+    s.press("1/0/2")
+    s.press("1/0/1")
+    ok("a tap on a look key plays the look and saves nothing", s.vars["lt_look"] == "1" and s.kept == {}
+       and s.vars["look1_linear"] == "35")
     # Return to Home (Grant, 2026-12-13)
     s = Sim()
     home = TRIGGERS["return_home"]["control"]["actions"]
@@ -3449,7 +3477,7 @@ def tests():
        == [name for _, name, _ in PLAYLISTS])
     s = Sim()
     s.press("3/1/2")
-    ok("the seventh playlist plays its own preset", ("wiim", "MCUKeyShortClick:7") in s.log and lit(s, "3/1/2"))
+    ok("the seventh playlist plays its own folder", plays(7) in s.log and lit(s, "3/1/2"))
     for loc, page in (("1/1/3", 2), ("2/0/0", 4), ("2/0/1", 5), ("2/0/2", 6), ("2/0/3", 3), ("2/1/3", 1), ("3/1/3", 1),
                       ("5/1/2", 2), ("6/1/2", 2), ("4/1/3", 1)):
         s = Sim()
@@ -3467,8 +3495,8 @@ def tests():
         s.press(loc)
     s.turn("1/3/0", "right")
     s.turn("1/3/1", "right")
-    s.press("1/0/1", held=True)
-    ok("lights are locked in iPad Mode", s.channel(0) == 0 and s.vars["lt_look"] == "3" and s.vars["look1_linear"] == "35")
+    s.press(SAVE_LOC[1])
+    ok("lights are locked in iPad Mode, saving too", s.channel(0) == 0 and s.vars["lt_look"] == "3" and s.vars["look1_linear"] == "35")
     ok("the strip shows iPad", s.show("2/2/0", "value") == "iPad")
     s.press(IPAD_KEY, held=True)
     ok("leaving iPad Mode starts the stream again and restores the look", s.vars["light_mode"] == "deck"
@@ -3512,7 +3540,7 @@ def tests():
     s.press("4/0/0")
     for _ in range(3):
         s.turn("4/3/2", "right")
-    s.press("1/0/3", held=True)
+    s.press(SAVE_LOC[3])
     s.press("1/0/1")
     s.press("1/0/3")
     ok("a saved look keeps each area's own level", s.channel(1) == dmx_of(100, 80) and s.channel(2) == dmx_of(100, 65))
@@ -3524,7 +3552,7 @@ def tests():
        and label_of(s, "4/0/0")[1] == "locked" and s.show("4/2/2", "value") == "iPad"
        and label_of(s, "2/0/0")[1] == "locked")
     # Music starts once, stops when unused, and survives zone changes
-    start = ("wiim", "MCUKeyShortClick:1")
+    start = plays(1)
     s = Sim()
     s.press(SCENE_LOC["Music Inside"])
     ok("music starts once", s.log.count(start) == 1)
@@ -3533,7 +3561,7 @@ def tests():
     ok("no restart when already playing", start not in s.log)
     s.log.clear()
     s.press(SCENE_LOC["Auditorium"])
-    ok("music stops when unused", ("wiim", "setPlayerCmd:stop") in s.log)
+    ok("music stops when unused", STOP_MUSIC in s.log)
     s = Sim()
     s.press("1/1/2")
     ok("Music from silence plays inside", s.vars["z1_src"] == "Playlist" and s.vars["z2_src"] == "Off"
@@ -3541,14 +3569,14 @@ def tests():
     s.press(SCENE_LOC["Music Everywhere"])
     s.press("1/1/2")
     ok("Music lit by Everywhere turns the music off everywhere", all(
-        s.vars[f"z{z}_src"] == "Off" for z, *_ in ZONES) and ("wiim", "setPlayerCmd:stop") in s.log)
+        s.vars[f"z{z}_src"] == "Off" for z, *_ in ZONES) and STOP_MUSIC in s.log)
     s = Sim()
     s.press("3/0/1")
     ok("playlist key in a silent room starts Inside", s.vars["z1_src"] == "Playlist"
-       and ("wiim", "MCUKeyShortClick:2") in s.log and s.vars["z2_src"] == "Off")
+       and plays(2) in s.log and s.vars["z2_src"] == "Off")
     s.log.clear()
     s.press("3/0/2")
-    ok("playlist key while playing swaps it", ("wiim", "MCUKeyShortClick:3") in s.log and s.vars["music_n"] == "3")
+    ok("playlist key while playing swaps it", plays(3) in s.log and s.vars["music_n"] == "3")
     # Audio Zones: tap a zone to pick it, then switch it or turn the Zone dial
     s = Sim()
     ok("Lobby starts picked, and its switch is red and says Turn On", picked(s, "6/0/0") and not picked(s, "6/0/1")
@@ -3579,12 +3607,12 @@ def tests():
     for loc in ("6/0/0", "6/0/3"):
         s.press(loc)
         s.press("6/1/1")
-    ok("music keeps going while another zone uses it", ("wiim", "setPlayerCmd:stop") not in s.log
+    ok("music keeps going while another zone uses it", STOP_MUSIC not in s.log
        and s.hears(5) == "Playlist")
     s.press("6/1/0")
     s.press("6/1/1")
     ok("switching off the last music zone stops the player and leaves the system on",
-       ("wiim", "setPlayerCmd:stop") in s.log and hears(s) == ["Off"] * 5 and s.vars["audio_power"] == "1")
+       STOP_MUSIC in s.log and hears(s) == ["Off"] * 5 and s.vars["audio_power"] == "1")
     s = Sim()
     s.press(SCENE_LOC["Music Inside"])
     s.press("6/0/3")
@@ -3882,7 +3910,7 @@ def tests():
     s.clock += 1000
     s.run(TRIGGERS["audio_start"]["control"]["actions"])
     ok(f"after {WING_BOOT_S} s the amplifiers come on, then the speakers, and the Wing gets the zone picked",
-       s.vars["audio_power"] == "1" and [e for e in s.log if e[0] != "wiim"] == UP_LOG and s.hears(1) == "Auditorium"
+       s.vars["audio_power"] == "1" and [e for e in s.log if e[0] != "music"] == UP_LOG and s.hears(1) == "Auditorium"
        and label_of(s, "1/1/0") == ("Turn Audio Off", "on"))
     ok("the Wing gets each zone's level again too",
        all(s.desk(f"mtx{mx}_level") == float(db) for _, _, mx, db, _ in ZONES))
@@ -3916,7 +3944,7 @@ def tests():
        and hears(s) == SCENES[1][3])
     s.press("1/1/1")
     ok("Auditorium while Music plays swaps them back, and stops the player", lit(s, "1/1/1") and not lit(s, "1/1/2")
-       and ("wiim", "setPlayerCmd:stop") in s.log)
+       and STOP_MUSIC in s.log)
     s.log.clear()
     s.press("1/1/0")
     ok("Turn Audio Off turns every zone off, then the speakers, then the rack outlets", s.vars["audio_power"] == "0"
@@ -3930,7 +3958,7 @@ def tests():
     s.log.clear()
     s.press("1/1/1")
     ok("Auditorium off leaves another zone's music playing", s.hears(2) == "Playlist" and s.hears(1) == "Off"
-       and ("wiim", "setPlayerCmd:stop") not in s.log)
+       and STOP_MUSIC not in s.log)
     s = Sim()
     s.press("1/1/2")
     ok("Music from off turns the system on, and the power key turns green", s.vars["audio_power"] == "1"
@@ -4236,8 +4264,10 @@ def describe(actions, indent=0):
             names = [f"`{v}`" for v, *_ in ATEM_SOURCES.values()]
             out.append(f"{pad}ATEM output {o['aux']} takes the source in " + ", ".join(names[:-1])
                        + f" or {names[-1]}, for what `tv{n}_src` says")
-        elif d == "get":
-            out.append(f"{pad}WiiM `{o['url'].split('=', 1)[1]}`")
+        elif a["connectionId"] == "music":
+            out.append(f"{pad}VLC " + {"clear": "empties its playlist", "stop": "stops",
+                                       "add_go": f"plays the folder `{o.get('mrl')}`",
+                                       "volume": f"volume {o.get('volume')} of 256"}[d])
         elif d == "set-send-mute":
             mx = o["dest"].split("/")[-1]
             out.append(f"{pad}Wing `{o['src']}/send/MX{mx}/on` = {1 if o['mute'] == '0' else 0}")
@@ -4325,7 +4355,8 @@ def write_doc(count, checks):
       f"| Wing Rack | `wing`, {WING_IP} | Wing OSC through the Behringer module | `/bus/14/send/MX1/on` = 1 |\n"
       f"| Lobby sACN DMX Gateway | `dmx`, {GATEWAY_IP}, sACN universe {SACN_UNIVERSE}, unicast | Every channel's "
       "value from channel 1, through the sACN module's Set/Fade Values (multiple) | `166 166 166 166` and so on |\n"
-      f"| WiiM | `wiim`, {addr(f'https://{WIIM_IP}/')} | HTTPS GET to `httpapi.asp?command=` | `MCUKeyShortClick:1` |\n"
+      f"| Music | `music`, VLC on the Companion Mini PC, {MUSIC_HOST}:{MUSIC_PORT} | VLC's web interface through "
+      f"the VideoLAN VLC module | Play the folder `{MUSIC_ROOT}/{PLAYLISTS[0][1]}` |\n"
       f"| Rack power | `power`, {POWER_IP}, UDP {POWER_PORT} | Console commands to a Juice Goose iP-1520 through "
       f"the generic TCP/UDP module, each ended with a carriage return | `DEACTIVATE`, then `POD1ON` |\n"
       f"| Powered speakers | {', '.join(f'`{c}`, {addr(ip)}' for c, ip in SPEAKER_PLUGS)} | On and off through "
@@ -4386,8 +4417,8 @@ def write_doc(count, checks):
            "and red while it's off. Tap one to open its page. The spare key is blank. The "
            f"{len(TV_ROSTER) - len(TVS)} TVs still to come have no key until they're installed, and then need a "
            "second TVs page or a new layout.",
-        3: f"{len(PLAYLISTS)} playlists and Home. Each playlist key plays its WiiM preset of the same number and is "
-           "lit while it plays. In a silent room it starts music inside, the way Music on Home does. For music "
+        3: f"{len(PLAYLISTS)} playlists and Home. Each playlist key plays the folder of the same name on the "
+           "Companion Mini PC, shuffled and repeating, and is lit while it plays. In a silent room it starts music inside, the way Music on Home does. For music "
            "outside too, switch the entries on in Audio Zones. The Music Everywhere block stays in the Library for "
            "schedules, with no key.",
         4: "Tap an area to pick it, then turn the Area dial. Each key is lit while its area is on, with its level "
@@ -4579,11 +4610,15 @@ def write_doc(count, checks):
     a(f"- **Change how fast the dials speed up.** On the Variables page, set `turn_fast_ms` and `turn_medium_ms`. "
       f"Clicks closer together than those many milliseconds move {TURN_FAST} or {TURN_MEDIUM} steps instead of 1. "
       f"Raise them to speed up sooner, or set both to 0 for one step a click.\n")
-    a(f"- **Change a look.** At any station, set the lights with the light dials and Light Control, then hold Lights 1, 2 or 3 for "
-      f"{SAVE_HOLD_MS // 1000} seconds. The key turns green and says Saved. Every station and schedule uses the new look at once.\n"
-      "- **Rename a playlist.** Change the label on page 3 and the name in its Library block.\n"
-      "- **Use SharePoint playlists.** Edit one block, `21/0/6` Music Play. Change its first WiiM command to "
-      "`setPlayerCmd:playlist:<address of the playlist>:0`. Nothing else moves.\n"
+    a(f"- **Change a look.** No station key saves (Grant, 2026-12-13: saving isn't on Home). Until the lighting "
+      "screens bring a Save screen, set the lights at the station with the light dials and Light Control, then in "
+      f"Companion's web page open Library page 22, pick Save 1, 2 or 3 ({', '.join(f'`{SAVE_LOC[n]}`' for n, *_ in LOOKS)}) "
+      "and press Test. That look's key on Home turns green and says Saved. Every station and schedule uses the new "
+      "look at once.\n"
+      "- **Rename a playlist.** Change the label on page 3, the name in its Library block, and its folder's name.\n"
+      "- **Change the songs.** Add or remove files in the playlist's SharePoint folder. The Mini PC syncs it, and "
+      "the next play picks them up.\n"
+      "- **Move the music.** Set `music_root` on the Variables page to where the playlist folders are.\n"
       "- **Change a room scene.** Edit its block on row 2 of page 21. Every station and schedule key follows.\n"
       "- **Change a normal level.** Edit `21/0/5`.\n"
       "- **Change the patch.** Edit `22/1/0`, as described in Lighting math.\n"

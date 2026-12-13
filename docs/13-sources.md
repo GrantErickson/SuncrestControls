@@ -25,5 +25,6 @@ Checked on 2026-11-04, updated on 2026-11-15 when Companion took over the lights
 - [DMX Core 100](https://dmxcore.com/dmx-core-100) and its [Integration API](https://docs.dmxcore.com/dmx-core-100/integrations/integration-api/), considered as the lighting engine
 - [Stream Deck + control layout](https://github.com/Julusian/node-elgato-stream-deck/blob/main/packages/core/src/models/definitions.ts)
 - [Stream Deck MK.2 specifications](https://help.elgato.com/hc/en-us/articles/18208816152333-Elgato-Stream-Deck-MK-2-Technical-Specifications)
-- [WiiM HTTP API](https://www.wiimhome.com/pdf/HTTP%20API%20for%20WiiM%20Products.pdf)
+- [VideoLAN VLC module for Companion](https://github.com/bitfocus/companion-module-videolan-vlc/tree/v2.7.1), 2.7.1, the one the music uses: its config, actions and upgrade scripts. [WiiM HTTP API](https://www.wiimhome.com/pdf/HTTP%20API%20for%20WiiM%20Products.pdf), used until 2026-12-13
+- [rclone OneDrive and SharePoint backend](https://rclone.org/onedrive/), for syncing the music folders
 - [Springtree wall station FAQ](https://www.springtree.net/?p=21197)

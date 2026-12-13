@@ -4,9 +4,9 @@ The git repo is the project's memory, and each kind of change has a clear owner.
 
 | Change | Who | Where | How often |
 | --- | --- | --- | --- |
-| Songs in a playlist | Anyone trusted | Spotify | Any time |
-| Which playlist a button plays | Trained volunteer | WiiM Home app | Occasionally |
-| A light look | Anyone trusted | Any station, hold the key to save | Seasonally |
+| Songs in a playlist | Anyone trusted | The playlist's SharePoint folder | Any time |
+| Which playlist a button plays | Trained volunteer | The SharePoint folder with the button's name | Occasionally |
+| A light look | Technical person, for now | Companion's web page, the Save blocks on Library page 22, until a Save screen with a PIN | Seasonally |
 | Button labels, layouts and the DMX patch | Technical person | Companion | Rarely |
 | Zones and routing | Technical person | Wing Rack | Rarely |
 | Network and addresses | Technical person | The Suncrest Production Racks & Network Reference first, then the switch and build.py | Rarely |

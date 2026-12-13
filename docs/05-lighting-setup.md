@@ -106,14 +106,14 @@ Before the first import, it's easier to change `LIGHT_AREAS`, `LIGHT_GROUPS` and
 
 ## Set the three looks
 
-The file starts with Lights 1 at 35%, Lights 2 at 65% and Lights 3 at full. Set them in the real room:
+The file starts with Lights 1 at 35%, Lights 2 at 65% and Lights 3 at full. Set them in the real room. No key on a station saves a look (Grant, 2026-12-13: saving isn't on Home), so save from Companion's web page until the lighting screens bring a Save screen, with a confirmation and probably a PIN:
 
-1. Stand at the rack and press **Lights 2**.
+1. At a station, press **Lights 2**.
 2. Turn **All Lights** and **Linear**, and set single areas on **More**, then **Light Control**, until the room looks right.
-3. Hold **Lights 2** for 3 seconds, until it turns green and says **Saved**.
-4. Repeat for Lights 1 and 3.
+3. In Companion's web page, open Buttons, go to Library page 22, select **Save 2** (`22/0/6`) and press **Test**. Lights 2 on the station turns green and says **Saved**.
+4. Repeat for Lights 1 (`22/0/5`) and Lights 3 (`22/0/7`).
 
-Doors, the rack and the schedule all use the saved looks at once. Saving also writes the look into Companion's startup values, so exports and backups keep it.
+Every station and the schedule use the saved looks at once. Saving also writes the look into Companion's startup values, so exports and backups keep it.
 
 ## Connect the iPad
 

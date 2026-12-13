@@ -26,7 +26,7 @@ Companion holds the button layouts, the logic and the lights. Every page, artwor
 | --- | --- | --- |
 | `wing` | [behringer-wing](https://github.com/bitfocus/companion-module-behringer-wing), a stable release, 2.2 or 2.3 | Desk IP 192.168.40.31, desk type Wing Rack |
 | `dmx` | [generic-sacn](https://github.com/bitfocus/companion-module-generic-sacn), 3.0 or newer | Transmit sACN universe 20, unicast to 192.168.40.20, the Lobby sACN DMX Gateway (an ENTTEC DIN Ethergate Mk2), priority 150, above the iPad app |
-| `wiim` | [generic-http](https://github.com/bitfocus/companion-module-generic-http) | Base URL `https://192.168.40.x/`, unauthorized certificates accepted. **Off**: TODO, the WiiM isn't on the Page yet |
+| `music` | [videolan-vlc](https://github.com/bitfocus/companion-module-videolan-vlc), 2.7 | VLC's web interface on the Companion Mini PC itself, 127.0.0.1 port 8080. It plays the music, which replaces the WiiM (Grant, 2026-12-13). The password is empty in the file: type it in after every import. See [Audio setup](06-audio-setup.md#set-up-the-music-player) |
 | `power` | [generic-tcp-udp](https://github.com/bitfocus/companion-module-generic-tcp-udp) | UDP to 192.168.40.65, port 30333, the Juice Goose iP-1520 that sequences the rack's switched outlets |
 | `speaker1`, `speaker2` | [tplink-kasasmartplug](https://github.com/bitfocus/companion-module-tplink-kasasmartplug) | Plug IP 192.168.40.x for both, network scan off, polling on. The Kasa plugs on the powered speakers. **Off**: TODO, the plugs aren't on the Page yet |
 | `atem` | [bmd-atem](https://github.com/bitfocus/companion-module-bmd-atem) | 192.168.30.20 on VLAN 30, model 4 M/E Constellation HD. The production ATEM, which feeds each TV from its own output. Needs the UDM rule from 192.168.40.10 on UDP 9910 |
@@ -34,7 +34,7 @@ Companion holds the button layouts, the logic and the lights. Every page, artwor
 
 The Wing module's stable releases can't take expressions in their options, so every dial sets its fader from a variable instead: the level box's **Use Variables** is ticked, with a variable such as `$(custom:mic_level)`. Leave it that way. Version 2.4 converts these by itself when it's installed.
 
-The WiiM uses a self-signed certificate, which is why the file accepts it. The file holds pages, variables, triggers, connections, 169 artwork images, the Elgato Stream Deck surface integration, and two surface groups, Rack and Entry Door. It doesn't hold the decks themselves or passwords, so add those next. The TVs need no key. [TVs](15-tvs.md#setting-up-each-bravia-3-ii) has the settings on each TV, and the [TV sheet](../config/network/tvs.csv) lists them.
+The file holds pages, variables, triggers, connections, 161 artwork images, the Elgato Stream Deck surface integration, and two surface groups, Rack and Entry Door. It doesn't hold the decks themselves or passwords, so add those next, including VLC's password on the `music` connection. The TVs need no key. [TVs](15-tvs.md#setting-up-each-bravia-3-ii) has the settings on each TV, and the [TV sheet](../config/network/tvs.csv) lists them.
 
 Companion 5 drives USB Stream Decks through a surface integration. A full reset replaces the integrations with the ones in the file, which is why the file carries the Elgato one. An import that resets surfaces from a file without it leaves every Stream Deck showing Offline.
 
@@ -76,7 +76,7 @@ Every station starts with every page. To keep a door to the basics, open **Surfa
 
 A key that opens a page the group can't use sends that deck to its first allowed page instead, which is Home. So on a door locked out of More, **More** simply stays on Home. Companion 5.1.3's surface groups work this way.
 
-Keys on Home and the four dials can't be locked by page. That includes saving a look by holding a Lights key for 3 seconds, which works at any station that has Home.
+Keys on Home and the four dials can't be locked by page. No key saves a look (Grant, 2026-12-13): Lights 1 to 3 only play, and saving is done from Companion's web page, so no station can change the saved looks.
 
 ## Trying the file on a Windows PC
 
@@ -246,4 +246,4 @@ The file includes three time-of-day triggers, turned off. Set their times, then 
 
 In Settings, open [Backups](https://github.com/bitfocus/companion/blob/main/docs/user-guide/3_config/settings.md) and add a weekly backup rule. After any planned change, also [export the configuration](https://github.com/bitfocus/companion/blob/main/docs/user-guide/3_config/import-export.md) as YAML and commit it to the repo. From then on, that export is the live record.
 
-Saving a look writes it into its variables' startup values, so exports carry the current looks.
+Saving a look writes it into its variables' startup values, so exports carry the current looks. To save, select Save 1, 2 or 3 on Library page 22 (`22/0/5` to `22/0/7`) and press **Test** in the button editor, as [Lighting setup](05-lighting-setup.md#set-the-three-looks) describes.

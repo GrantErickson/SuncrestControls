@@ -4,7 +4,7 @@ This is every Stream Deck page, key by key, with what runs behind each one. It i
 
 Import [lobby.companionconfig](../config/stream-deck/lobby.companionconfig) into Companion instead of building these by hand. [Companion setup](07-companion-setup.md) has the steps.
 
-**Status:** The file has 333 buttons and has not yet been imported into a real Companion. Its format, every action and every button element were checked against the Companion 5.1.3 and module source, every expression in it was parsed and run, and its logic passed 308 simulated checks. [Bench test 13](09-testing.md) is the real proof.
+**Status:** The file has 333 buttons and has not yet been imported into a real Companion. Its format, every action and every button element were checked against the Companion 5.1.3 and module source, every expression in it was parsed and run, and its logic passed 310 simulated checks. [Bench test 13](09-testing.md) is the real proof.
 
 ## How a press reaches the hardware
 
@@ -14,7 +14,7 @@ Real keys don't talk to hardware directly. Each one runs a block on a Library pa
 | --- | --- | --- | --- |
 | Wing Rack | `wing`, 192.168.40.31 | Wing OSC through the Behringer module | `/bus/14/send/MX1/on` = 1 |
 | Lobby sACN DMX Gateway | `dmx`, 192.168.40.20, sACN universe 20, unicast | Every channel's value from channel 1, through the sACN module's Set/Fade Values (multiple) | `166 166 166 166` and so on |
-| WiiM | `wiim`, https://192.168.40.x/ (TODO, off) | HTTPS GET to `httpapi.asp?command=` | `MCUKeyShortClick:1` |
+| Music | `music`, VLC on the Companion Mini PC, 127.0.0.1:8080 | VLC's web interface through the VideoLAN VLC module | Play the folder `file:///srv/lobby-music/Morning` |
 | Rack power | `power`, 192.168.40.65, UDP 30333 | Console commands to a Juice Goose iP-1520 through the generic TCP/UDP module, each ended with a carriage return | `DEACTIVATE`, then `POD1ON` |
 | Powered speakers | `speaker1`, 192.168.40.x (TODO, off), `speaker2`, 192.168.40.x (TODO, off) | On and off through the TP-Link Kasa Smart Plug module, one connection a plug | Power On |
 | TVs | `tv1`, `tv2`, `tv5` and `tv6`, 192.168.10.x (TODO, off), VLAN 10 reservations, TCP 20060 | Sony's Simple IP control through the generic TCP/UDP module: 24-byte messages, each ended with a line feed | `*SCPOWR0000000000000001`, then `*SCINPT0000000100000001` for HDMI 1 |
@@ -51,9 +51,9 @@ The first two dials and the last one do the same thing on every page, so hands l
 | Key | Shows | Does | What runs behind it |
 | --- | --- | --- | --- |
 | `1/0/0` | Lights Off | Tap to fade the lights out. For 10 seconds after, the key reads Hold: All Off and the touch strip says to hold it. Hold 3 seconds to close up: the lights, every TV and the audio go off, iPad Mode ends, and the key shows a check. Turning All Lights brings the lights back | Tap:<br>&nbsp;&nbsp;Run `22/0/3` Lights Off<br>&nbsp;&nbsp;Run `22/3/0` Close Hint<br>Hold 3 s:<br>&nbsp;&nbsp;Run `22/3/1` Close Up Now |
-| `1/0/1` | Lights 1 | Tap for Lights 1. Green while it plays. Hold 3 seconds to save the lights as they are now into it | Tap:<br>&nbsp;&nbsp;Run `22/0/0` Look 1<br>Hold 3 s:<br>&nbsp;&nbsp;Run `22/0/5` Save 1 |
-| `1/0/2` | Lights 2 | Tap for Lights 2. Green while it plays. Hold 3 seconds to save the lights as they are now into it | Tap:<br>&nbsp;&nbsp;Run `22/0/1` Look 2<br>Hold 3 s:<br>&nbsp;&nbsp;Run `22/0/6` Save 2 |
-| `1/0/3` | Lights 3 | Tap for Lights 3. Green while it plays. Hold 3 seconds to save the lights as they are now into it | Tap:<br>&nbsp;&nbsp;Run `22/0/2` Look 3<br>Hold 3 s:<br>&nbsp;&nbsp;Run `22/0/7` Save 3 |
+| `1/0/1` | Lights 1 | Tap for Lights 1. Green while it plays. Saving isn't here (Grant, 2026-12-13: not on Home). The key says Saved for a moment when the look is saved from Companion's web page | Run `22/0/0` Look 1 |
+| `1/0/2` | Lights 2 | Tap for Lights 2. Green while it plays. Saving isn't here (Grant, 2026-12-13: not on Home). The key says Saved for a moment when the look is saved from Companion's web page | Run `22/0/1` Look 2 |
+| `1/0/3` | Lights 3 | Tap for Lights 3. Green while it plays. Saving isn't here (Grant, 2026-12-13: not on Home). The key says Saved for a moment when the look is saved from Companion's web page | Run `22/0/2` Look 3 |
 | `1/1/0` | Turn Audio Off | Green while the audio is on, saying Turn Audio Off: press to turn every zone off, then the amplifiers and the Wing. Red while it's off, saying Turn Audio On: press to turn the system on with nothing playing. Grey for about 15 seconds while the Wing starts, saying Audio Starting, when a press does nothing. Auditorium and Music also turn it on | If the audio system is on:<br>&nbsp;&nbsp;Run `21/3/1` Power Off<br>Otherwise:<br>&nbsp;&nbsp;Run `21/3/0` Power On |
 | `1/1/1` | Auditorium | Lit while the auditorium feed plays. Press to play Auditorium, turning the audio system on if it is off and replacing anything else playing. Press again to turn the auditorium feed off | If any zone is on Auditorium:<br>&nbsp;&nbsp;Run `21/3/2` Stop Auditorium<br>Otherwise:<br>&nbsp;&nbsp;Run `21/2/0` Room Auditorium |
 | `1/1/2` | Music | Lit while music plays. Press to play Music Inside, turning the audio system on if it is off and replacing anything else playing. Press again to turn music off | If any zone is on Playlist:<br>&nbsp;&nbsp;Run `21/3/3` Stop Playlist<br>Otherwise:<br>&nbsp;&nbsp;Run `21/2/1` Room Music Inside |
@@ -92,7 +92,7 @@ More is the jumping-off point to the pages below it. Its dials match Home's. Tur
 
 ### Page 3: Playlists
 
-7 playlists and Home. Each playlist key plays its WiiM preset of the same number and is lit while it plays. In a silent room it starts music inside, the way Music on Home does. For music outside too, switch the entries on in Audio Zones. The Music Everywhere block stays in the Library for schedules, with no key.
+7 playlists and Home. Each playlist key plays the folder of the same name on the Companion Mini PC, shuffled and repeating, and is lit while it plays. In a silent room it starts music inside, the way Music on Home does. For music outside too, switch the entries on in Audio Zones. The Music Everywhere block stays in the Library for schedules, with no key.
 
 | Key | Shows | Does | What runs behind it |
 | --- | --- | --- | --- |
@@ -387,9 +387,9 @@ No surface shows these pages. Keep them where they are, because every real key p
 | `21/0/3` | Z5 Lobby Stage | Vestibule plays Lobby Stage | Wing `/bus/14/send/MX5/on` = 0<br>Wing `/bus/15/send/MX5/on` = 0<br>Wing `/bus/16/send/MX5/on` = 0<br>Wing `/main/1/send/MX5/on` = 1<br>Wing `/mtx/5/mute` = 0<br>Set `z5_src` to `Lobby Stage`<br>Set `audio_last` to `Lobby Stage` |
 | `21/0/4` | Z5 Off | Vestibule off | Wing `/mtx/5/mute` = 1<br>Set `z5_src` to `Off` |
 | `21/0/5` | Default Levels | Resets every zone fader to its normal level, and the auditorium and music faders to -20 dB. Bluetooth keeps the level its dial set, and Main 1 stays with the band's mixer | Wing `/mtx/1/fdr` = -6 dB<br>Set `z1_level` to `-6`<br>Wing `/mtx/2/fdr` = -10 dB<br>Set `z2_level` to `-10`<br>Wing `/mtx/3/fdr` = -10 dB<br>Set `z3_level` to `-10`<br>Wing `/mtx/4/fdr` = -12 dB<br>Set `z4_level` to `-12`<br>Wing `/mtx/5/fdr` = -12 dB<br>Set `z5_level` to `-12`<br>Wing `/bus/14/fdr` = -20 dB<br>Set `aud_level` to `-20`<br>Wing `/bus/15/fdr` = -20 dB<br>Set `music_level` to `-20` |
-| `21/0/6` | Music Play | Starts the chosen playlist, then turns on shuffle and repeat | WiiM `MCUKeyShortClick:$(custom:music_n)`<br>Wait 2 s<br>WiiM `setPlayerCmd:loopmode:2` |
+| `21/0/6` | Music Play | Empties VLC's playlist and plays the chosen playlist's folder, at VLC's full volume, so the Wing sets the level. VLC runs with shuffle and repeat on, from how it's started | VLC empties its playlist<br>Wait 0.2 s<br>VLC plays the folder `$(custom:music_root)/$(custom:music_name)`<br>VLC volume 256 of 256 |
 | `21/0/7` | Music Start | Starts music only if nothing is already playing it | If no zone is on Playlist:<br>&nbsp;&nbsp;Run `21/0/6` Music Play |
-| `21/1/0` | Music Stop | Stops the player once no zone is using it | If no zone is on Playlist:<br>&nbsp;&nbsp;WiiM `setPlayerCmd:stop` |
+| `21/1/0` | Music Stop | Stops the player once no zone is using it | If no zone is on Playlist:<br>&nbsp;&nbsp;VLC stops |
 | `21/1/1` | P1 Morning | Chooses Morning. Plays it now, or starts Music Inside if the room is silent | Set `music_n` to `1`<br>Set `music_name` to `Morning`<br>Wait 0.05 s<br>If any zone is on Playlist:<br>&nbsp;&nbsp;Run `21/0/6` Music Play<br>Otherwise:<br>&nbsp;&nbsp;Run `21/2/1` Room Music Inside |
 | `21/1/2` | P2 Everyday | Chooses Everyday. Plays it now, or starts Music Inside if the room is silent | Set `music_n` to `2`<br>Set `music_name` to `Everyday`<br>Wait 0.05 s<br>If any zone is on Playlist:<br>&nbsp;&nbsp;Run `21/0/6` Music Play<br>Otherwise:<br>&nbsp;&nbsp;Run `21/2/1` Room Music Inside |
 | `21/1/3` | P3 Evening | Chooses Evening. Plays it now, or starts Music Inside if the room is silent | Set `music_n` to `3`<br>Set `music_name` to `Evening`<br>Wait 0.05 s<br>If any zone is on Playlist:<br>&nbsp;&nbsp;Run `21/0/6` Music Play<br>Otherwise:<br>&nbsp;&nbsp;Run `21/2/1` Room Music Inside |
@@ -584,30 +584,30 @@ All of these keep their value through a restart, except `lt_saved`, `close_hint`
 | `lt_fireplace` | Fireplace level, 0 to 100 | 65 |
 | `lt_outside` | Outside level, 0 to 100 | 65 |
 | `lt_pick` | The light area Light Control's dial sets, 1 to 7 | 1 |
-| `look1_linear` | Lights 1 linear lights level, saved by holding its key | 35 |
-| `look1_cafe` | Lights 1 Cafe level, saved by holding its key | 35 |
-| `look1_chandeliers` | Lights 1 Chandeliers level, saved by holding its key | 35 |
-| `look1_entry_hall` | Lights 1 Entry Hall level, saved by holding its key | 35 |
-| `look1_sconces` | Lights 1 Sconces level, saved by holding its key | 35 |
-| `look1_soffit` | Lights 1 Soffit level, saved by holding its key | 35 |
-| `look1_fireplace` | Lights 1 Fireplace level, saved by holding its key | 35 |
-| `look1_outside` | Lights 1 Outside level, saved by holding its key | 35 |
-| `look2_linear` | Lights 2 linear lights level, saved by holding its key | 65 |
-| `look2_cafe` | Lights 2 Cafe level, saved by holding its key | 65 |
-| `look2_chandeliers` | Lights 2 Chandeliers level, saved by holding its key | 65 |
-| `look2_entry_hall` | Lights 2 Entry Hall level, saved by holding its key | 65 |
-| `look2_sconces` | Lights 2 Sconces level, saved by holding its key | 65 |
-| `look2_soffit` | Lights 2 Soffit level, saved by holding its key | 65 |
-| `look2_fireplace` | Lights 2 Fireplace level, saved by holding its key | 65 |
-| `look2_outside` | Lights 2 Outside level, saved by holding its key | 65 |
-| `look3_linear` | Lights 3 linear lights level, saved by holding its key | 100 |
-| `look3_cafe` | Lights 3 Cafe level, saved by holding its key | 100 |
-| `look3_chandeliers` | Lights 3 Chandeliers level, saved by holding its key | 100 |
-| `look3_entry_hall` | Lights 3 Entry Hall level, saved by holding its key | 100 |
-| `look3_sconces` | Lights 3 Sconces level, saved by holding its key | 100 |
-| `look3_soffit` | Lights 3 Soffit level, saved by holding its key | 100 |
-| `look3_fireplace` | Lights 3 Fireplace level, saved by holding its key | 100 |
-| `look3_outside` | Lights 3 Outside level, saved by holding its key | 100 |
+| `look1_linear` | Lights 1 linear lights level, saved by its Save block, 22/0/5 | 35 |
+| `look1_cafe` | Lights 1 Cafe level, saved by its Save block, 22/0/5 | 35 |
+| `look1_chandeliers` | Lights 1 Chandeliers level, saved by its Save block, 22/0/5 | 35 |
+| `look1_entry_hall` | Lights 1 Entry Hall level, saved by its Save block, 22/0/5 | 35 |
+| `look1_sconces` | Lights 1 Sconces level, saved by its Save block, 22/0/5 | 35 |
+| `look1_soffit` | Lights 1 Soffit level, saved by its Save block, 22/0/5 | 35 |
+| `look1_fireplace` | Lights 1 Fireplace level, saved by its Save block, 22/0/5 | 35 |
+| `look1_outside` | Lights 1 Outside level, saved by its Save block, 22/0/5 | 35 |
+| `look2_linear` | Lights 2 linear lights level, saved by its Save block, 22/0/6 | 65 |
+| `look2_cafe` | Lights 2 Cafe level, saved by its Save block, 22/0/6 | 65 |
+| `look2_chandeliers` | Lights 2 Chandeliers level, saved by its Save block, 22/0/6 | 65 |
+| `look2_entry_hall` | Lights 2 Entry Hall level, saved by its Save block, 22/0/6 | 65 |
+| `look2_sconces` | Lights 2 Sconces level, saved by its Save block, 22/0/6 | 65 |
+| `look2_soffit` | Lights 2 Soffit level, saved by its Save block, 22/0/6 | 65 |
+| `look2_fireplace` | Lights 2 Fireplace level, saved by its Save block, 22/0/6 | 65 |
+| `look2_outside` | Lights 2 Outside level, saved by its Save block, 22/0/6 | 65 |
+| `look3_linear` | Lights 3 linear lights level, saved by its Save block, 22/0/7 | 100 |
+| `look3_cafe` | Lights 3 Cafe level, saved by its Save block, 22/0/7 | 100 |
+| `look3_chandeliers` | Lights 3 Chandeliers level, saved by its Save block, 22/0/7 | 100 |
+| `look3_entry_hall` | Lights 3 Entry Hall level, saved by its Save block, 22/0/7 | 100 |
+| `look3_sconces` | Lights 3 Sconces level, saved by its Save block, 22/0/7 | 100 |
+| `look3_soffit` | Lights 3 Soffit level, saved by its Save block, 22/0/7 | 100 |
+| `look3_fireplace` | Lights 3 Fireplace level, saved by its Save block, 22/0/7 | 100 |
+| `look3_outside` | Lights 3 Outside level, saved by its Save block, 22/0/7 | 100 |
 | `lt_saved` | Look just saved, shown on its key for two seconds | 0 |
 | `dmx_cmd` | Every DMX channel's value from channel 1, last sent to the Lobby sACN DMX Gateway | (empty) |
 | `aud_level` | Auditorium fader in dB, kept in step with the Wing | -20 |
@@ -623,6 +623,7 @@ All of these keep their value through a restart, except `lt_saved`, `close_hint`
 | `mic_muted` | 1 while the mics are muted | 0 |
 | `music_n` | Number of the chosen playlist | 1 |
 | `music_name` | Name of the chosen playlist | Morning |
+| `music_root` | Where VLC finds the playlist folders on the Companion Mini PC, one folder a playlist named as on its key | file:///srv/lobby-music |
 | `z1_src` | Lobby source, or Off | Off |
 | `z2_src` | Main Entry source, or Off | Off |
 | `z3_src` | North Entry source, or Off | Off |
@@ -657,9 +658,10 @@ All of these keep their value through a restart, except `lt_saved`, `close_hint`
 
 - **Change how fast the dials speed up.** On the Variables page, set `turn_fast_ms` and `turn_medium_ms`. Clicks closer together than those many milliseconds move 4 or 2 steps instead of 1. Raise them to speed up sooner, or set both to 0 for one step a click.
 
-- **Change a look.** At any station, set the lights with the light dials and Light Control, then hold Lights 1, 2 or 3 for 3 seconds. The key turns green and says Saved. Every station and schedule uses the new look at once.
-- **Rename a playlist.** Change the label on page 3 and the name in its Library block.
-- **Use SharePoint playlists.** Edit one block, `21/0/6` Music Play. Change its first WiiM command to `setPlayerCmd:playlist:<address of the playlist>:0`. Nothing else moves.
+- **Change a look.** No station key saves (Grant, 2026-12-13: saving isn't on Home). Until the lighting screens bring a Save screen, set the lights at the station with the light dials and Light Control, then in Companion's web page open Library page 22, pick Save 1, 2 or 3 (`22/0/5`, `22/0/6`, `22/0/7`) and press Test. That look's key on Home turns green and says Saved. Every station and schedule uses the new look at once.
+- **Rename a playlist.** Change the label on page 3, the name in its Library block, and its folder's name.
+- **Change the songs.** Add or remove files in the playlist's SharePoint folder. The Mini PC syncs it, and the next play picks them up.
+- **Move the music.** Set `music_root` on the Variables page to where the playlist folders are.
 - **Change a room scene.** Edit its block on row 2 of page 21. Every station and schedule key follows.
 - **Change a normal level.** Edit `21/0/5`.
 - **Change the patch.** Edit `22/1/0`, as described in Lighting math.

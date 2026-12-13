@@ -11,7 +11,9 @@ A [handoff doc for the planning agent](https://claude.ai/artifact/74m2CZr44RM6xN
 - [ ] Check the Juice Goose's sequence delay range in its manual. [Audio setup](06-audio-setup.md) step 6 sets 8 seconds
 - [ ] **The iPad lighting app.** Which app is it, and does it send sACN universe 20 at a priority below 150? Companion sends at 150, so it takes the lights back with the app still open, and the app takes over when Companion stops sending. See [How the iPad override works](05-lighting-setup.md#how-the-ipad-override-works)
 - [ ] Give the two Kasa EP10 plugs their VLAN 40 reservations on the Page, then put them in `SPEAKER_PLUGS` in build.py, which turns their connections on
-- [ ] **The WiiM Pro Plus: keep it or drop it?** It's the network music streamer that plays the seven Playlists presets. If it goes, the Playlists page and the Music source need another player. If it stays, it needs a reservation on VLAN 40 and a place in the rack
+- [ ] **The USB audio interface** that carries the music from the Companion Mini PC to the Wing's playlist inputs: choose the model. Class compliant, with balanced line outputs. See [Audio setup](06-audio-setup.md#set-up-the-music-player)
+- [ ] **The music folders.** Which SharePoint site and library hold the seven playlist folders? Set up the rclone sync on the Mini PC, and allow the Companion host outbound HTTPS to Microsoft 365 for it, on the Page too
+- [ ] Choose VLC's password on the Mini PC, keep it out of the repo, and type it into the `music` connection after every import
 - [ ] **The Bluetooth receiver's power.** It plugs into the WING Rack in the Lobby Rack (Grant). It's the Denon DN-200BR in the parts list, which has no network. Which outlet powers it: Juice Goose pod 1, so it goes off with the Wing, or the always-on PDU?
 - [ ] Take VLAN 40's gateway address from the Page for the Juice Goose's and the DIN Ethergate's network settings
 - [ ] Ask for ports 4, 10 and 11 to be labeled PoE on the Page. The DIN Ethergate and the Network Docks need 802.3af PoE, and the Page lists them as plain RJ45
@@ -29,8 +31,7 @@ A [handoff doc for the planning agent](https://claude.ai/artifact/74m2CZr44RM6xN
 - [ ] Later: a schedule that switches the TVs from Announcements to Stream when the service starts
 - [ ] Later, once the church has lived in the space: the four future TVs. Give them network ports on the Page, set `installed` in `TV_ROSTER`, and choose a layout. See [Screen flow proposals](17-screen-flow-proposals.md), item 7
 - [ ] Later, if wanted: Back on the TVs page and Home on the TV pages. Grant is fine to wait. See [Screen flow proposals](17-screen-flow-proposals.md), item 1
-- [ ] Decide whether to turn on the night schedule as a backstop to Close Up. It turns everything off at 22:00, an evening event included
-- [ ] Later, with the lighting details: the lighting screens. Keys and dials adjust, unsaved; a separate Save screen with a confirmation, probably behind a PIN; saving off Home. See [Screen flow proposals](17-screen-flow-proposals.md), item 3
+- [ ] Later, with the lighting details: the lighting screens. Keys and dials adjust, unsaved; a separate Save screen with a confirmation, probably behind a PIN. Saving is already off Home, and done from Companion's web page until then. See [Screen flow proposals](17-screen-flow-proposals.md), item 3
 
 ### Answered by Grant, 2026-12-13
 
@@ -51,11 +52,15 @@ A [handoff doc for the planning agent](https://claude.ai/artifact/74m2CZr44RM6xN
 - [x] Every TV comes on showing Announcements
 - [x] Stations go back to Home by themselves: built, after 60 seconds untouched. See [Companion setup](07-companion-setup.md)
 - [x] TV pages numbered with no gaps
+- [x] No night backstop yet: the night schedule stays off
+- [x] Saving a look doesn't happen from Home. Lights 1 to 3 only play, and until the Save screen a technician saves from Companion's web page. Built
+- [x] The WiiM is replaced: VLC on the Companion Mini PC plays a SharePoint-synced folder a playlist, into the Wing through a USB audio interface. Built: see [Audio setup](06-audio-setup.md#set-up-the-music-player)
 
 ## Earlier items
 
 
-- [ ] Choose the playlist source, SharePoint folders or Spotify, and record the church's music license in the brief
+- [x] Choose the playlist source: SharePoint folders, played from the Companion Mini PC (Grant, 2026-12-13)
+- [ ] Record the church's music license in the brief
 - [x] Choose the door stations. One, at the entry door, for now (Grant, 2026-12-13)
 - [ ] Choose which pages the entry door may use, and set them in its surface group. It has every page for now
 - [ ] Choose a shelf or angled plate for the Stream Deck + at the entry door
@@ -66,7 +71,7 @@ A [handoff doc for the planning agent](https://claude.ai/artifact/74m2CZr44RM6xN
 - [ ] Fill in the real DMX patch in `22/1/0` Compute DMX, from the patch sheet, including which fixtures belong to each light area: Cafe, Chandeliers, Entry Hall, Sconces, Soffit, Fireplace and Outside
 - [ ] Measure a Stream Deck + key and the gap between two keys, and set `KEY_GAP` in build.py so each page's picture lines up across the keys
 - [x] The two blank keys on Audio Source stay blank: blank keys are fine (Grant, 2026-12-13)
-- [ ] Walk the room and save Lights 1 to 3 by holding each key
+- [ ] Walk the room and save Lights 1 to 3, from Companion's web page, as [Lighting setup](05-lighting-setup.md#set-the-three-looks) describes
 - [ ] Confirm the default zone choices for each whole-room button
 - [ ] Ask the fire alarm contractor whether audio must mute on alarm. The Juice Goose has no alarm input, so if it must, plan another way
 - [ ] Add up the current draw of everything on the Juice Goose, which is rated 20 A, and give it a 20 A circuit with a NEMA 5-20 receptacle
@@ -84,7 +89,7 @@ A [handoff doc for the planning agent](https://claude.ai/artifact/74m2CZr44RM6xN
 - [ ] Later, not yet: one button that turns everything on, the lights, the audio and the TVs
 - [ ] Confirm battery lights come on with no help from DMX
 - [ ] Confirm the Denon DN-200BR, the Bluetooth receiver that plugs into the WING Rack, is still available, or pick another receiver with line outputs
-- [ ] Confirm the starting matrix levels and the seven playlist names, and that the WiiM holds seven presets
+- [ ] Confirm the starting matrix levels and the seven playlist names, and make a SharePoint folder for each
 - [ ] Pass all 18 bench tests, including the first real import of the Stream Deck file and test 4, what the sACN gateway does when Companion stops
 - [ ] Set Bus 13's fader so the mic, on channel 1, stays below feedback in every zone with its fader at +10 dB, the top of the Mics dial
 - [ ] Choose whether swiping the touch strip turns pages. The setup turns it off

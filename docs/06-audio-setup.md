@@ -32,16 +32,18 @@ Adjust the input numbers and buses to fit the band plan. Screen names below come
 4. Set the trim from a real service, not a test tone.
 5. If you hear hum, add a line isolation transformer at the Wing Rack end.
 
-## Set up the playlist player
+## Set up the music player
 
-1. Connect the WiiM to Lobby Pro 24 #1 and set it up in the WiiM Home app.
-2. Sign in to the streaming account.
-3. Run its RCA outputs to two Wing Rack inputs. Use a stereo DI if the unbalanced connection hums.
-4. Save each playlist to a WiiM preset. Presets 1 to 7 match the playlist keys: Morning, Everyday, Evening, Seasonal, Calm, Pop and Upbeat. Name them for how people use them, such as Morning or Christmas.
-5. Give it its address on VLAN 40, TODO: the WiiM isn't on the [Page](04-network-plan.md) yet, so it has no address. Put the address in build.py's `WIIM_IP` and rebuild, or set it on the `wiim` connection and turn the connection on.
-6. Test a preset from a browser, with the WiiM's address in place of `<wiim>`: `https://<wiim>/httpapi.asp?command=MCUKeyShortClick:1`
+Music plays from the Companion Mini PC, which replaces the WiiM Pro Plus (Grant, 2026-12-13). VLC plays one folder a playlist, synced down to the PC from SharePoint, and Companion drives VLC through VLC's web interface on the PC itself. The PC runs Debian or Ubuntu Server, as [Companion setup](07-companion-setup.md) has it.
 
-The [WiiM HTTP API](https://www.wiimhome.com/pdf/HTTP%20API%20for%20WiiM%20Products.pdf) documents this command. The device uses a self-signed certificate, so expect a browser warning.
+1. Make a SharePoint folder for each playlist, named exactly as its key: Morning, Everyday, Evening, Seasonal, Calm, Pop and Upbeat. Put the songs in as audio files, such as MP3, AAC or FLAC. TODO: which SharePoint site and library.
+2. On the Mini PC, install VLC (`apt install vlc`; its desktop parts go unused) and [rclone](https://rclone.org/onedrive/). Set up an rclone remote for that SharePoint library, then sync it down to `/srv/lobby-music` every 15 minutes with a systemd timer: `rclone sync <remote>:<folder> /srv/lobby-music`. The sync only reads from SharePoint, so nothing on the PC changes the library. The PC needs outbound internet for it: see [Network plan](04-network-plan.md).
+3. Plug a class-compliant USB audio interface with balanced line outputs into the Mini PC, so Linux needs no driver, and run its two outputs to the Wing Rack's playlist inputs. TODO: the interface's model. It stays powered from the PC while the Wing is off.
+4. Run VLC as a systemd service that starts at boot, as a user in the `audio` group (VLC won't run as root): `cvlc --intf dummy --extraintf http --http-host 127.0.0.1 --http-port 8080 --http-password <password> --random --loop --no-video --aout alsa --alsa-audio-device <the interface, from aplay -L>`. Choose the password yourself and keep it out of the repo. `--random` and `--loop` give shuffle and repeat, and `127.0.0.1` keeps VLC's web interface on the PC itself.
+5. In Companion, open the `music` connection and type the same password. Do it after every import too, because the file carries no password.
+6. Test on the Mini PC: `curl -u :<password> "http://127.0.0.1:8080/requests/status.json?command=in_play&input=file:///srv/lobby-music/Morning"` should play Morning. Then press a playlist key.
+
+Companion's Music Play block, `21/0/6`, empties VLC's playlist and plays `$(custom:music_root)/$(custom:music_name)`, the chosen playlist's folder, at VLC's full volume, so the Wing sets the level. If the folders move, change `music_root` on the Variables page. Keep folder names free of spaces and of `&`, `#` and `+`, because the [VLC module](https://github.com/bitfocus/companion-module-videolan-vlc) sends the path as it is.
 
 Downloaded music needs no extra hardware. Play it from a phone or iPad over Bluetooth.
 
@@ -84,7 +86,7 @@ The [Page](04-network-plan.md) sets what goes on each pod:
 | Pod 1 | The Behringer WING Rack, the four existing Shure SLX wireless receivers (two handhelds, two bodypacks), and a reserved future wireless antenna distro | On first and off last. Grant puts the Wing's boot at about 15 seconds; the Page says 20 to 30 seconds to boot and settle |
 | Pod 2 | A delay buffer, or spare | Comes on with the amplifiers, once the Wing has booted |
 | Pod 3 | The Rockville ROCK MATRIX 4, the 70V amplifier, and the existing 500 W outside speaker amplifier | On last and off first, so the speakers don't pop |
-| Unswitched | Nothing on the Page. The old plan put the WiiM here, and whether the WiiM stays is open: see [open items](12-open-items.md) | Always on |
+| Unswitched | Nothing on the Page. The old plan put the WiiM here, and the WiiM is gone: music plays from the Companion Mini PC, on the UPS (Grant, 2026-12-13) | Always on |
 
 The Bluetooth receiver plugs into a WING Rack input in the Lobby Rack (Grant, 2026-12-13). Its power outlet isn't on the Page yet. Pod 1 would suit it, since it only plays through the Wing.
 
