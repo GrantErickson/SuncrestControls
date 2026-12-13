@@ -2,52 +2,72 @@
 
 The church's broader music license settles the licensing question, so these remaining items are checks and small decisions. The [Suncrest Production Racks & Network Reference](https://suncrest-production-racks-and-network-otlb.pages.grok.bot/) is the source of truth for addresses, racks, power, TVs and lighting, so an item it answers is closed here.
 
-## From the reconcile with the Page, 2026-12-12
+## Still open after Grant's answers, 2026-12-13
+
+A [handoff doc for the planning agent](https://claude.ai/artifact/74m2CZr44RM6xNRjPxZuWh) carries these decisions to the Page and asks the questions below there.
 
 - [ ] Add the two UDM rules from the Companion host, 192.168.40.10: to the ATEM at 192.168.30.20 on UDP 9910, and to each TV's VLAN 10 reservation on TCP 20060. See [Network plan](04-network-plan.md#rules-between-vlans)
-- [ ] Get these onto the Page, then into build.py, since they have no address yet and their connections come in turned off: the WiiM Pro Plus (was .50.40), the two Kasa EP10 plugs (were .50.46 and .47), the Denon DN-200BR Bluetooth receiver, the AV Wi-Fi access point, and the lighting and Wing app iPads (were .50.70 and .71)
-- [ ] The Page puts the Lobby iPads on Suncrest_Lobby with DHCP .100 to .250, while the old plan gave them static addresses. Decide whether either needs a reservation
-- [ ] Decide whether to drop Door 3. The Page has two Lobby StreamDeck drops, ports 10 and 11 (192.168.40.12 and .13). Door 3's surface group stays until then, and the parts list still counts three doors
-- [ ] Ask for ports 10 and 11 to be labeled PoE on the Page. The Network Docks need 802.3af PoE, and the Page lists them as plain RJ45
-- [ ] Take VLAN 40's gateway address from the Page for the Juice Goose's network settings
-- [ ] Confirm on the Page that Lobby Pro 24 #1 and the Lobby sACN DMX Gateway are on the always-on UPS, since they carry the lights with Companion
-- [ ] **Which gateway is it?** The Page has the Lobby sACN DMX Gateway at 192.168.40.20, on sACN universe 20, but doesn't name its model. Is it the ENTTEC ODE Mk3 the plan had? It speaks sACN. The docs keep the ODE steps marked as such until then
-- [ ] Check the gateway's merge setting. Companion sends sACN at priority 100, so iPad Mode works as before only if the gateway merges equal-priority sources by highest level
+- [ ] **Time the Wing's boot.** Grant says about 15 seconds before it takes commands, and the Page says 20 to 30 to boot and settle. `WING_BOOT_S` in build.py is 15. Time Turn Audio On to the Wing answering, and raise it if the first levels go missing
+- [ ] Check the Juice Goose's sequence delay range in its manual. [Audio setup](06-audio-setup.md) step 6 sets 8 seconds
+- [ ] **The iPad lighting app.** Which app is it, and does it send sACN universe 20 at a priority below 150? Companion sends at 150, so it takes the lights back with the app still open, and the app takes over when Companion stops sending. See [How the iPad override works](05-lighting-setup.md#how-the-ipad-override-works)
+- [ ] Give the two Kasa EP10 plugs their VLAN 40 reservations on the Page, then put them in `SPEAKER_PLUGS` in build.py, which turns their connections on
+- [ ] **The WiiM Pro Plus: keep it or drop it?** It's the network music streamer that plays the seven Playlists presets. If it goes, the Playlists page and the Music source need another player. If it stays, it needs a reservation on VLAN 40 and a place in the rack
+- [ ] **The Bluetooth receiver's power.** It plugs into the WING Rack in the Lobby Rack (Grant). It's the Denon DN-200BR in the parts list, which has no network. Which outlet powers it: Juice Goose pod 1, so it goes off with the Wing, or the always-on PDU?
+- [ ] Take VLAN 40's gateway address from the Page for the Juice Goose's and the DIN Ethergate's network settings
+- [ ] Ask for ports 4, 10 and 11 to be labeled PoE on the Page. The DIN Ethergate and the Network Docks need 802.3af PoE, and the Page lists them as plain RJ45
+- [ ] Put the DIN Ethergate (port 4) on the UPS on the Page, beside the switches, which Grant says are all on a UPS
+- [ ] Is the DIN Ethergate already bought? The parts list counts it at $270
+- [ ] Which door is each Lobby StreamDeck drop at? build.py assumes port 10 (192.168.40.12) is the entry door's, and keeps port 11 (192.168.40.13) free for a second station later
+- [ ] Keep the rack deck? The parts list counts a Stream Deck + for the rack, on USB at the Companion host, beside the entry door's
+- [ ] Name the Chauvet DMX distro's model, and confirm the always-on CyberPower PDU it's on is on the UPS, since the DMX path stays up all the time
+- [ ] Choose the wall-wash fixtures on Chauvet distro lines 2 to 4, with their DMX mode and addresses
+- [ ] Assign the dimmer channels as the lighting is worked out: which loads go on the UFMP8 (0-10V, 8 channels), the PD804 (8) and the PD408 (4). Not all will be filled
 - [ ] Keep the Soffit and Fireplace light areas? They aren't on the Page's list of candidate loads (chandeliers, 2-inch cans, cafe ceiling lights, entry hall cans and track, wall sconces, outside cans, step and landscape transformers, Christmas plugs, cross lighting)
-- [ ] Confirm rows 1 to 3 and 17 of the [DMX patch sheet](../config/network/dmx-patch.csv): they say Area `Auditorium`, which isn't a lobby area, and row 3 repeats Linear Right
-- [ ] Choose the DMX mode and addresses of the two planned ADJ Focus Spot 5Z moving spots, and whether Companion or only the iPad runs them
-- [ ] Find on the Page how the gateway's DMX reaches the Chauvet DMX distro in the Lobby Rack and the dimmers in the pantry
+- [ ] Confirm rows 1 to 3 and 17 of the [DMX patch sheet](../config/network/dmx-patch.csv): they say Area `Auditorium`, though the lobby controls cover only the lobby, and row 3 repeats Linear Right
 - [ ] Put each door deck's serial in `NETWORK_DOCKS` in build.py once it's up, so a full reset import puts it back in its group
-- [ ] **Decide: the Wing is on Juice Goose pod 1.** As built, Turn Audio Off sequences the pods down 3, 2, 1, so on the Page's wiring it cuts the WING Rack, and Companion can't talk to it until it boots again, 20 to 30 seconds after Turn Audio On. Option A: leave pod 1 out of Companion's sequence, so the Wing and the wireless receivers stay on and only pods 2 and 3 switch. Option B: keep pod 1 in, and wait at least 30 seconds before any Wing command and before pod 3 comes on. A is recommended. The power blocks are unchanged until then. See [Audio power](06-audio-setup.md#waiting-on-grant-the-wing-is-on-pod-1)
-- [ ] Confirm where the WiiM and the Bluetooth receiver plug in. The Page's pod map doesn't list them, and the old plan had them on the Juice Goose's unswitched outlet
-- [ ] **Confirm the TV matches.** The old Main Lobby and Right Lobby TVs became Lobby Main (`tv1`) and Lobby Side (`tv2`), which looks likely. The old Cafe became Cafe TV #1 (`tv3`), Back Stage became Stage Right (`tv7`), and Stage Left is new (`tv8`). The Page has no Entry Hall TV, so its slot, `tv4`, went to Cafe TV #2: confirm there's no Entry Hall TV
-- [ ] **Check the brand of the two backstage TVs**, Jim's donated 75" (Stage Right) and the repurposed Stage Left. Simple IP control needs a Sony BRAVIA, so until they're confirmed they have no connection: the deck picks their ATEM output, and someone turns them on with the remote. If one is a Sony, set its brand to "Sony" in `TV_ROSTER` and rebuild. If not, choose another way to control it, or leave it to the remote
-- [ ] Confirm that Lobby Main, Lobby Side and Meeting Room will be Sony BRAVIAs, under the rule that every TV is a Sony, and that the four future TVs will be too
-- [ ] **Confirm the ATEM outputs for ten TVs.** The proposal keeps TVs 1 to 7 on outputs 18 to 24 and puts Stage Left on 17, Mission Wall on 16 and Fireplace Mantle on 15. Check them against the ATEM's output list, beside the attic confidence monitor's Aux and the multiview
+- [ ] **Do the backstage TVs belong on the lobby deck?** Grant confirmed the TV roster, Stage Right and Stage Left included, and also said the system controls only the lobby, with the auditorium handled separately. For now they're on the deck, turned on by hand, with their keys picking their ATEM output
 - [ ] Give each TV its VLAN 10 reservation on the Page, and put it in `TV_IPS` in build.py, which turns its connection on
-- [ ] When the four future TVs go in, give them network ports on the Page, set `installed` in `TV_ROSTER`, and choose a layout: TVs holds six TVs, a spare and Home, so ten need a second page or another layout. See [Screen flow proposals](17-screen-flow-proposals.md), item 7
-- [ ] Review the [Screen flow proposals](17-screen-flow-proposals.md). None is built until Grant approves it
+- [ ] Later: a schedule that switches the TVs from Announcements to Stream when the service starts
+- [ ] Later, once the church has lived in the space: the four future TVs. Give them network ports on the Page, set `installed` in `TV_ROSTER`, and choose a layout. See [Screen flow proposals](17-screen-flow-proposals.md), item 7
+- [ ] Review the rest of the [Screen flow proposals](17-screen-flow-proposals.md): how to show that holding a key shuts down, where Save goes, Back and Home, and Audio Source's blank keys
+
+### Answered by Grant, 2026-12-13
+
+- [x] The Wing is on Juice Goose pod 1, and it's powered down with the audio, to save wear. Turn Audio On boots it, waits about 15 seconds, then brings on the amplifiers and sends its settings. Built: see [Audio setup](06-audio-setup.md#turning-the-audio-on-and-off)
+- [x] The gateway is an ENTTEC DIN Ethergate Mk2 PoE (71031), the Lobby sACN DMX Gateway at 192.168.40.20
+- [x] iPad Mode turns Companion's sACN stream off, so the iPad's takes over. Leaving it turns Companion's back on at priority 150, above the iPad, so the iPad app needn't be closed. Built
+- [x] The DMX path: gateway port 1 to the Chauvet DMX distro, one line on to the pantry dimmers in a daisy chain, three lines to the wall wash, still TBD
+- [x] No ADJ Focus Spots for now. Taken off the patch sheet
+- [x] The lobby has two UniFi-controlled doors, the outside door and the kitchen door, and one Stream Deck station, at the entry door. More stations later if needed. Door 3 is gone
+- [x] Every switch is on a UPS, and the sACN gateway should be too
+- [x] The iPads are on DHCP, and the AV access points need no addresses here
+- [x] The TV matches are right: the old Main Lobby and Right Lobby are Lobby Main and Lobby Side. There's no Entry Hall TV
+- [x] Every TV in the lobby, the kitchen and the meeting room is a Sony, and so is Stage Right. The backstage TVs are turned on by hand for now
+- [x] One ATEM output per TV, as proposed. The confidence feed runs through the attic to a projector on the auditorium's back wall, which belongs to the auditorium
+- [x] Every TV comes on showing Announcements
+- [x] Stations go back to Home by themselves: built, after 60 seconds untouched. See [Companion setup](07-companion-setup.md)
+- [x] TV pages numbered with no gaps
 
 ## Earlier items
 
 
 - [ ] Choose the playlist source, SharePoint folders or Spotify, and record the church's music license in the brief
-- [ ] Choose two or three door stations
-- [ ] Choose which pages each door may use, and set them in its surface group
-- [ ] Choose a shelf or angled plate for the Stream Deck + at each door
+- [x] Choose the door stations. One, at the entry door, for now (Grant, 2026-12-13)
+- [ ] Choose which pages the entry door may use, and set them in its surface group. It has every page for now
+- [ ] Choose a shelf or angled plate for the Stream Deck + at the entry door
 - [ ] Confirm the band doesn't need Wing Rack Local outputs 1 to 7
 - [ ] Confirm mounting height with the architect
 - [ ] Name a primary and backup technical owner
 - [ ] Fill in the [DMX patch sheet](../config/network/dmx-patch.csv) as fixtures are chosen and addressed
 - [ ] Fill in the real DMX patch in `22/1/0` Compute DMX, from the patch sheet, including which fixtures belong to each light area: Cafe, Chandeliers, Entry Hall, Sconces, Soffit, Fireplace and Outside
 - [ ] Measure a Stream Deck + key and the gap between two keys, and set `KEY_GAP` in build.py so each page's picture lines up across the keys
-- [ ] Decide what goes on the two blank keys on Audio Source, if anything
+- [ ] Decide what goes on the two blank keys on Audio Source, if anything. See [Screen flow proposals](17-screen-flow-proposals.md), item 5
 - [ ] Walk the room and save Lights 1 to 3 by holding each key
 - [ ] Confirm the default zone choices for each whole-room button
 - [ ] Ask the fire alarm contractor whether audio must mute on alarm. The Juice Goose has no alarm input, so if it must, plan another way
 - [ ] Add up the current draw of everything on the Juice Goose, which is rated 20 A, and give it a 20 A circuit with a NEMA 5-20 receptacle
 - [x] What goes on Juice Goose pod 1. Closed by the Page: the WING Rack, the four Shure SLX receivers and a reserved antenna distro. Pod 2 is a buffer, pod 3 the amplifiers
-- [ ] Confirm which zone the powered speakers serve, and that the AV Wi-Fi reaches their Kasa plugs
+- [ ] Confirm which zone the powered speakers serve, and that the Suncrest_Lobby Wi-Fi reaches their Kasa plugs
 - [ ] Finish trying the Kitchen TV, a BRAVIA 3 II tried on a bench network at 192.168.0.60 and due a VLAN 10 reservation, before ordering the rest: it answers Simple IP control and took HDMI 1, so check Remote start turns it on from standby and that it takes HDMI 2. See [TVs](15-tvs.md#setting-up-each-bravia-3-ii)
 - [ ] Decide whether a deck key should try to start the Kitchen TV's USB slideshow. If so, work through [What to try, in order](16-sony-usb-control.md#what-to-try-in-order), starting with whether Simple IP control takes remote keys. If not, choose a player on HDMI 2 or slides through the ATEM
 - [ ] Fill in the [TV sheet](../config/network/tvs.csv) as the TVs go up: serial, MAC address, reservation and firmware
@@ -55,12 +75,12 @@ The church's broader music license settles the licensing question, so these rema
 - [x] The ATEM's real address. Closed by the Page: 192.168.30.20 on VLAN 30, now in the `atem` connection. The UDM rule to it is in the list above
 - [ ] Choose the ATEM source for the SDI key, now Black, and whether to give the key a friendlier name
 - [ ] Count the ATEM's control connections with production, since Companion adds one
-- [ ] Confirm what each TV shows when it comes on. The proposal: the stream in the Kitchen and on both backstage TVs, announcements everywhere else
+- [x] What each TV shows when it comes on: Announcements, every TV (Grant, 2026-12-13)
 - [ ] Decide whether the morning schedules turn the TVs on
 - [ ] Later, not yet: one button that turns everything on, the lights, the audio and the TVs
 - [ ] Confirm battery lights come on with no help from DMX
-- [ ] Confirm the Denon DN-200BR is still available, or pick another receiver with line outputs
+- [ ] Confirm the Denon DN-200BR, the Bluetooth receiver that plugs into the WING Rack, is still available, or pick another receiver with line outputs
 - [ ] Confirm the starting matrix levels and the seven playlist names, and that the WiiM holds seven presets
-- [ ] Pass all 16 bench tests, including the first real import of the Stream Deck file and test 4, what the sACN gateway does when Companion stops
+- [ ] Pass all 17 bench tests, including the first real import of the Stream Deck file and test 4, what the sACN gateway does when Companion stops
 - [ ] Set Bus 13's fader so the mic, on channel 1, stays below feedback in every zone with its fader at +10 dB, the top of the Mics dial
 - [ ] Choose whether swiping the touch strip turns pages. The setup turns it off
