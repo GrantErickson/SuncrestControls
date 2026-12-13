@@ -28,7 +28,7 @@ A [handoff doc for the planning agent](https://claude.ai/artifact/74m2CZr44RM6xN
 - [ ] Give each TV its VLAN 10 reservation on the Page, and put it in `TV_IPS` in build.py, which turns its connection on
 - [ ] Later: a schedule that switches the TVs from Announcements to Stream when the service starts
 - [ ] Later, once the church has lived in the space: the four future TVs. Give them network ports on the Page, set `installed` in `TV_ROSTER`, and choose a layout. See [Screen flow proposals](17-screen-flow-proposals.md), item 7
-- [ ] Review the rest of the [Screen flow proposals](17-screen-flow-proposals.md): Back and Home (item 1) and Audio Source's blank keys (item 5)
+- [ ] Later, if wanted: Back on the TVs page and Home on the TV pages. Grant is fine to wait. See [Screen flow proposals](17-screen-flow-proposals.md), item 1
 - [ ] Decide whether to turn on the night schedule as a backstop to Close Up. It turns everything off at 22:00, an evening event included
 - [ ] Later, with the lighting details: the lighting screens. Keys and dials adjust, unsaved; a separate Save screen with a confirmation, probably behind a PIN; saving off Home. See [Screen flow proposals](17-screen-flow-proposals.md), item 3
 
@@ -65,7 +65,7 @@ A [handoff doc for the planning agent](https://claude.ai/artifact/74m2CZr44RM6xN
 - [ ] Fill in the [DMX patch sheet](../config/network/dmx-patch.csv) as fixtures are chosen and addressed
 - [ ] Fill in the real DMX patch in `22/1/0` Compute DMX, from the patch sheet, including which fixtures belong to each light area: Cafe, Chandeliers, Entry Hall, Sconces, Soffit, Fireplace and Outside
 - [ ] Measure a Stream Deck + key and the gap between two keys, and set `KEY_GAP` in build.py so each page's picture lines up across the keys
-- [ ] Decide what goes on the two blank keys on Audio Source, if anything. See [Screen flow proposals](17-screen-flow-proposals.md), item 5
+- [x] The two blank keys on Audio Source stay blank: blank keys are fine (Grant, 2026-12-13)
 - [ ] Walk the room and save Lights 1 to 3 by holding each key
 - [ ] Confirm the default zone choices for each whole-room button
 - [ ] Ask the fire alarm contractor whether audio must mute on alarm. The Juice Goose has no alarm input, so if it must, plan another way

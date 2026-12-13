@@ -4,15 +4,15 @@ These are proposals. Only what Grant has approved is built: the Stream Deck file
 
 The grids show the 8 keys of a Stream Deck +, top row first. A key address reads page/row/column from 0.
 
-**Grant's rule for all of them (2026-12-13):** the deck has to be easy to use and to discover. Whatever the process, it has to be obvious what to do, and people generally shouldn't have to leave Home.
+**Grant's rule for all of them (2026-12-13):** the deck has to be easy to use and to discover. Whatever the process, it has to be obvious what to do, and people generally shouldn't have to leave Home. Blank keys are fine: not every key needs filling.
 
 | # | Item | Where it stands |
 | --- | --- | --- |
-| 1 | Back and Home | Waiting for an answer. TVs now has room for Back without moving a key |
+| 1 | Back and Home | Waits (Grant, 2026-12-13). Nothing changes for now |
 | 2 | Shutting everything down | Built: option A (Grant, 2026-12-13) |
 | 3 | Saving a look | Later, with the lighting details. Grant's direction is below |
 | 4 | A locked-out More key | Doesn't apply: one station, with every page |
-| 5 | Audio Source's blank keys | Explained again below |
+| 5 | Audio Source's blank keys | Stay blank (Grant, 2026-12-13) |
 | 6 | Return to Home | Built, after 60 seconds untouched |
 | 7 | More TVs than fit | Later, once the church has lived in the space |
 
@@ -45,7 +45,7 @@ Now                                             B
 
 **Recommended:** Back on TVs, A for the TV pages, and leave Playlists as it is. Grant's rule, that people shouldn't generally have to leave Home, and the return to Home (item 6) make this less pressing.
 
-**Question, still open:** Back on TVs? A or B for the TV pages?
+**Grant (2026-12-13):** fine to wait. TVs keeps its blank keys, and the TV pages keep Back as their only way out, for now.
 
 ## 2. Shutting everything down
 
@@ -94,7 +94,7 @@ Now                                                Proposed, for example
 | -          | -     | Back      | Home        |   | Playlists  | Audio Off | Back      | Home        |
 ```
 
-**Question:** Fill them, and with which? Leaving them blank is fine too.
+**Grant (2026-12-13):** leave them blank. Blank keys are fine generally, and not every key needs filling.
 
 ## 6. Return to Home
 
