@@ -11,6 +11,12 @@ The church's broader music license settles the licensing question, so these rema
 - [ ] Ask for ports 10 and 11 to be labeled PoE on the Page. The Network Docks need 802.3af PoE, and the Page lists them as plain RJ45
 - [ ] Take VLAN 40's gateway address from the Page for the Juice Goose's network settings
 - [ ] Confirm on the Page that Lobby Pro 24 #1 and the Lobby sACN DMX Gateway are on the always-on UPS, since they carry the lights with Companion
+- [ ] **Which gateway is it?** The Page has the Lobby sACN DMX Gateway at 192.168.40.20, on sACN universe 20, but doesn't name its model. Is it the ENTTEC ODE Mk3 the plan had? It speaks sACN. The docs keep the ODE steps marked as such until then
+- [ ] Check the gateway's merge setting. Companion sends sACN at priority 100, so iPad Mode works as before only if the gateway merges equal-priority sources by highest level
+- [ ] Keep the Soffit and Fireplace light areas? They aren't on the Page's list of candidate loads (chandeliers, 2-inch cans, cafe ceiling lights, entry hall cans and track, wall sconces, outside cans, step and landscape transformers, Christmas plugs, cross lighting)
+- [ ] Confirm rows 1 to 3 and 17 of the [DMX patch sheet](../config/network/dmx-patch.csv): they say Area `Auditorium`, which isn't a lobby area, and row 3 repeats Linear Right
+- [ ] Choose the DMX mode and addresses of the two planned ADJ Focus Spot 5Z moving spots, and whether Companion or only the iPad runs them
+- [ ] Find on the Page how the gateway's DMX reaches the Chauvet DMX distro in the Lobby Rack and the dimmers in the pantry
 - [ ] Put each door deck's serial in `NETWORK_DOCKS` in build.py once it's up, so a full reset import puts it back in its group
 - [ ] **Decide: the Wing is on Juice Goose pod 1.** As built, Turn Audio Off sequences the pods down 3, 2, 1, so on the Page's wiring it cuts the WING Rack, and Companion can't talk to it until it boots again, 20 to 30 seconds after Turn Audio On. Option A: leave pod 1 out of Companion's sequence, so the Wing and the wireless receivers stay on and only pods 2 and 3 switch. Option B: keep pod 1 in, and wait at least 30 seconds before any Wing command and before pod 3 comes on. A is recommended. The power blocks are unchanged until then. See [Audio power](06-audio-setup.md#waiting-on-grant-the-wing-is-on-pod-1)
 - [ ] Confirm where the WiiM and the Bluetooth receiver plug in. The Page's pod map doesn't list them, and the old plan had them on the Juice Goose's unswitched outlet
@@ -48,6 +54,6 @@ The church's broader music license settles the licensing question, so these rema
 - [ ] Confirm battery lights come on with no help from DMX
 - [ ] Confirm the Denon DN-200BR is still available, or pick another receiver with line outputs
 - [ ] Confirm the starting matrix levels and the seven playlist names, and that the WiiM holds seven presets
-- [ ] Pass all 16 bench tests, including the first real import of the Stream Deck file and test 4, what the ODE does when Companion stops
+- [ ] Pass all 16 bench tests, including the first real import of the Stream Deck file and test 4, what the sACN gateway does when Companion stops
 - [ ] Set Bus 13's fader so the mic, on channel 1, stays below feedback in every zone with its fader at +10 dB, the top of the Mics dial
 - [ ] Choose whether swiping the touch strip turns pages. The setup turns it off

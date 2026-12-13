@@ -1,15 +1,15 @@
 # Testing
 
-Buy one Stream Deck + with a Network Dock and the ODE Mk3 first, then pass these 16 tests before ordering the rest. Each one covers something the documentation couldn't confirm. Test 15 needs the Juice Goose and the speaker plugs, so it can wait until they arrive.
+Buy one Stream Deck + with a Network Dock and the Lobby sACN DMX Gateway first, then pass these 16 tests before ordering the rest. Each one covers something the documentation couldn't confirm. Test 15 needs the Juice Goose and the speaker plugs, so it can wait until they arrive.
 
 | # | Test | Pass means | If it fails |
 | --- | --- | --- | --- |
 | 1 | Cut power to the dock and Companion, repeatedly | The door reconnects by itself within a minute | Use [Companion Satellite](https://companion.free/user-guide/surfaces/satellite) on a Pi at the door |
 | 2 | Leave the door station running for two weeks | No dropped connections | Same as test 1 |
-| 3 | Press Lights Off and Lights 1 to 3 from a door and the rack, then turn both light dials | Each look fades in over 2 seconds, and the dials move the lights smoothly with no steps or flicker | Raise the Quick fade in `22/1/2`, or lower the Art-Net module's fade interval |
-| 4 | With the lights on, stop Companion, wait a minute, then start it | Record whether the ODE holds the last look or goes dark after 4 seconds. Either way, the look returns 5 seconds after Companion starts | If dark is unacceptable, look for an ODE hold-last-look setting, or plan the lighting iPad as the fallback |
-| 5 | Enter iPad Mode and run the iPad over Wi-Fi | Smooth control and no flicker | Try Plan B, sACN priority |
-| 6 | Close the lighting app during iPad Mode | The lights do something acceptable | Try Plan B, sACN priority |
+| 3 | Press Lights Off and Lights 1 to 3 from a door and the rack, then turn both light dials | Each look fades in over 2 seconds, and the dials move the lights smoothly with no steps or flicker | Raise the Quick fade in `22/1/2`, or lower the `dmx` connection's fade interval, `timer_fast` in build.py |
+| 4 | With the lights on, stop Companion, wait a minute, then start it. Then pull the Companion host's network cable instead | Record whether the gateway holds the last look or goes dark, both when Companion ends its sACN stream cleanly and when the stream just stops (sACN drops a silent source after 2.5 seconds). Either way, the look returns 5 seconds after Companion starts | If dark is unacceptable, look for a hold-last-look setting on the gateway, or plan the lighting iPad as the fallback |
+| 5 | Enter iPad Mode and run the iPad over Suncrest_Lobby, sending sACN universe 20 | Smooth control and no flicker | Give the iPad a higher sACN priority than Companion's 100 |
+| 6 | Close the lighting app during iPad Mode | The lights do something acceptable | Check the gateway's merge and lost-source settings |
 | 7 | Set the light dials, hold Lights 2 for 3 seconds, then pick Lights 3 and back to Lights 2 from a door | The key turns green and says Saved, and Lights 2 returns exactly as saved. An export shows the new values as startup values | Check the Save block on page 22 |
 | 8 | Change sends, mutes and faders from Companion | All 20 sends and 5 matrices respond | Send OSC directly on port 2223, such as `/bus/14/send/MX1/on` |
 | 9 | Keep the Wing app open while using Companion | Button status stays correct | See the note below |

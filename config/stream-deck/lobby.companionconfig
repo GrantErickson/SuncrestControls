@@ -103615,7 +103615,7 @@
             },
             "value": {
              "isExpression": true,
-             "value": "k = $(custom:light_mode) == 'ipad' ? 0 : $(custom:lt_all) / 100;\n`1-8,${round(255 * k * $(custom:lt_linear) / 100)};9-12,${round(255 * k * $(custom:lt_cafe) / 100)};13-16,${round(255 * k * $(custom:lt_chandeliers) / 100)};17-20,${round(255 * k * $(custom:lt_entry_hall) / 100)};21-24,${round(255 * k * $(custom:lt_sconces) / 100)};25-28,${round(255 * k * $(custom:lt_soffit) / 100)};29-30,${round(255 * k * $(custom:lt_fireplace) / 100)};31-32,${round(255 * k * $(custom:lt_outside) / 100)};`"
+             "value": "k = $(custom:light_mode) == 'ipad' ? 0 : $(custom:lt_all) / 100;\ng0 = round(255 * k * $(custom:lt_linear) / 100);\ng1 = round(255 * k * $(custom:lt_cafe) / 100);\ng2 = round(255 * k * $(custom:lt_chandeliers) / 100);\ng3 = round(255 * k * $(custom:lt_entry_hall) / 100);\ng4 = round(255 * k * $(custom:lt_sconces) / 100);\ng5 = round(255 * k * $(custom:lt_soffit) / 100);\ng6 = round(255 * k * $(custom:lt_fireplace) / 100);\ng7 = round(255 * k * $(custom:lt_outside) / 100);\n`${g0} ${g0} ${g0} ${g0} ${g0} ${g0} ${g0} ${g0} ${g1} ${g1} ${g1} ${g1} ${g2} ${g2} ${g2} ${g2} ${g3} ${g3} ${g3} ${g3} ${g4} ${g4} ${g4} ${g4} ${g5} ${g5} ${g5} ${g5} ${g6} ${g6} ${g7} ${g7}`"
             }
            }
           }
@@ -103635,7 +103635,7 @@
        "stepProgression": "auto",
        "rotaryActions": false,
        "canModifyStyleInApis": false,
-       "notes": "Sends the levels to the ODE over 2 seconds"
+       "notes": "Sends the levels to the Lobby sACN DMX Gateway over 2 seconds"
       },
       "style": {
        "layers": [
@@ -103834,19 +103834,23 @@
           {
            "type": "action",
            "id": "e00512",
-           "definitionId": "set_complex",
+           "definitionId": "fadeValues",
            "connectionId": "dmx",
            "options": {
-            "params": {
-             "isExpression": false,
-             "value": "$(custom:dmx_cmd)"
-            },
             "duration": {
              "isExpression": false,
-             "value": 2000
+             "value": "2000"
+            },
+            "start": {
+             "isExpression": false,
+             "value": "1"
+            },
+            "values": {
+             "isExpression": false,
+             "value": "$(custom:dmx_cmd)"
             }
            },
-           "upgradeIndex": 1
+           "upgradeIndex": 0
           }
          ],
          "up": []
@@ -103864,7 +103868,7 @@
        "stepProgression": "auto",
        "rotaryActions": false,
        "canModifyStyleInApis": false,
-       "notes": "Sends the levels to the ODE right away, for the dials"
+       "notes": "Sends the levels to the Lobby sACN DMX Gateway over 0.15 seconds, for the dials"
       },
       "style": {
        "layers": [
@@ -104063,19 +104067,23 @@
           {
            "type": "action",
            "id": "e00515",
-           "definitionId": "set_complex",
+           "definitionId": "fadeValues",
            "connectionId": "dmx",
            "options": {
-            "params": {
-             "isExpression": false,
-             "value": "$(custom:dmx_cmd)"
-            },
             "duration": {
              "isExpression": false,
-             "value": 150
+             "value": "150"
+            },
+            "start": {
+             "isExpression": false,
+             "value": "1"
+            },
+            "values": {
+             "isExpression": false,
+             "value": "$(custom:dmx_cmd)"
             }
            },
-           "upgradeIndex": 1
+           "upgradeIndex": 0
           }
          ],
          "up": []
@@ -142101,7 +142109,7 @@
    "sortOrder": 36
   },
   "dmx_cmd": {
-   "description": "The DMX channels and values last sent to the ODE",
+   "description": "Every DMX channel's value from channel 1, last sent to the Lobby sACN DMX Gateway",
    "defaultValue": "",
    "persistCurrentValue": true,
    "sortOrder": 37
@@ -145142,17 +145150,26 @@
   },
   "dmx": {
    "label": "dmx",
-   "moduleId": "generic-artnet",
+   "moduleId": "generic-sacn",
    "enabled": true,
    "isFirstInit": false,
-   "lastUpgradeIndex": 1,
+   "lastUpgradeIndex": 0,
    "sortOrder": 1,
    "updatePolicy": "stable",
    "config": {
-    "host": "192.168.50.31",
-    "universe": 0,
-    "timer_slow": 1000,
-    "timer_fast": 40
+    "mode": "send",
+    "universe": 20,
+    "customIP": true,
+    "host": "192.168.40.20",
+    "localAddress": "0.0.0.0",
+    "name": "Suncrest Lobby Companion",
+    "uuid": "eb4082dd-8f6c-56db-9de0-abc16480adc7",
+    "priority": 100,
+    "timer_slow": 800,
+    "timer_fast": 40,
+    "variables": "1-32",
+    "enableSender": false,
+    "enableReceiver": false
    }
   },
   "wiim": {

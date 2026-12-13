@@ -33,13 +33,13 @@
   <text x="672" y="308" text-anchor="middle" font-size="23" font-weight="600" fill="#1c1d1f">Companion</text>
   <text x="672" y="342" text-anchor="middle" font-size="19" fill="#55575c">Button layouts and logic, the light levels and saved looks, and the schedule. It holds no audio mix.</text>
 
-  <path class="sig" d="M233 368V436"/><text class="tag" x="248" y="410">Art-Net</text>
+  <path class="sig" d="M233 368V436"/><text class="tag" x="248" y="410">sACN</text>
   <path class="ctl" d="M672 368V436"/><text class="tag" x="687" y="410">HTTP</text>
   <path class="ctl" d="M1110 368V436"/><text class="tag" x="1125" y="410">OSC</text>
 
   <rect class="box" x="42" y="438" width="382" height="126" rx="12"/>
-  <text class="title" x="64" y="477">ODE Mk3</text>
-  <text class="line" x="64" y="513">Turns Art-Net into DMX</text>
+  <text class="title" x="64" y="477">Lobby sACN DMX Gateway</text>
+  <text class="line" x="64" y="513">Turns sACN universe 20 into DMX</text>
   <text class="line" x="64" y="541">Merges Companion and the iPad</text>
 
   <rect class="box" x="481" y="438" width="382" height="126" rx="12"/>
@@ -59,18 +59,18 @@
 
   <rect class="box" x="42" y="650" width="382" height="126" rx="12"/>
   <text class="title" x="64" y="689">Lobby lights</text>
-  <text class="line" x="64" y="725">One DMX universe, with linear</text>
-  <text class="line" x="64" y="753">house lights on 0-10V decoders</text>
+  <text class="line" x="64" y="725">Universe 20: two dimmer packs and</text>
+  <text class="line" x="64" y="753">linear house lights on 0-10V</text>
 
   <rect class="box" x="481" y="650" width="382" height="126" rx="12"/>
   <text class="title" x="503" y="689">Lighting iPad</text>
   <text class="line" x="503" y="725">Luminair or your own app</text>
-  <text class="line" x="503" y="753">Art-Net unicast over Wi-Fi</text>
+  <text class="line" x="503" y="753">sACN over Suncrest_Lobby Wi-Fi</text>
 
   <rect class="box" x="919" y="650" width="382" height="126" rx="12"/>
   <text class="title" x="941" y="689">Amps and speakers</text>
   <text class="line" x="941" y="725">One amp channel per zone</text>
-  <text class="line" x="941" y="753">Furman power, switched by Companion</text>
+  <text class="line" x="941" y="753">Juice Goose pods, run by Companion</text>
 
   <path d="M481 830H546" stroke="#c4c2b8" stroke-width="2" marker-end="url(#arrow)"/>
   <text class="tag" x="570" y="837">Control message</text>

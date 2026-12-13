@@ -6,7 +6,7 @@ The control electronics come to about $2,230 for three door stations. About $1,6
 | --- | --- | --- | --- | --- | --- |
 | [Stream Deck +](https://www.bhphotovideo.com/c/product/1972608-REG/elgato_stream_deck_with.html/overview) | 4 | 180 | 720 | Every station: three doors and the rack, 8 keys and 4 dials each | Listed, older listings show $200 |
 | [Elgato Network Dock](https://www.thomannmusic.com/elgato_stream_deck_network_dock.htm) | 3 | 83 | 249 | Puts each door deck on PoE Cat6 | Listed |
-| [ENTTEC ODE Mk3](https://www.sweetwater.com/store/detail/ODEmk3--enttec-ode-mk3-two-universe-bidirectional-dmx-ethernet-gateway) | 1 | 319 | 319 | Turns Companion's Art-Net into DMX, and merges the iPad | Listed |
+| [ENTTEC ODE Mk3](https://www.sweetwater.com/store/detail/ODEmk3--enttec-ode-mk3-two-universe-bidirectional-dmx-ethernet-gateway) | 1 | 319 | 319 | The Lobby sACN DMX Gateway: turns Companion's sACN universe 20 into DMX, and merges the iPad. TODO: the Page doesn't name the gateway's model, so confirm it's this one | Listed |
 | [WiiM Pro Plus](https://www.whathifi.com/hi-fi/music-streamers/wiim-ultra-vs-wiim-pro-plus-which-five-star-music-streamer-is-the-best-option-for-you) | 1 | 219 | 219 | Playlist player | Review price, confirm |
 | [Denon DN-200BR](https://www.markertek.com/product/dn-200br/denon-dn-200br-stereo-bluetooth-audio-receiver) | 1 | 129 | 129 | Bluetooth receiver with XLR outputs | Listed, some retailers show it discontinued |
 | Fanless mini PC with SSD | 1 | 250 | 250 | Runs Companion, which now also sends the lights | Assumed |

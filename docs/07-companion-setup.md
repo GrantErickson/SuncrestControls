@@ -25,7 +25,7 @@ Companion holds the button layouts, the logic and the lights. Every page, artwor
 | Connection | Module | Settings in the file |
 | --- | --- | --- |
 | `wing` | [behringer-wing](https://github.com/bitfocus/companion-module-behringer-wing), a stable release, 2.2 or 2.3 | Desk IP 192.168.40.31, desk type Wing Rack |
-| `dmx` | [generic-artnet](https://github.com/bitfocus/companion-module-generic-artnet) | Receiver 192.168.50.31, the ODE, universe 0 |
+| `dmx` | [generic-sacn](https://github.com/bitfocus/companion-module-generic-sacn), 3.0 or newer | Transmit sACN universe 20, unicast to 192.168.40.20, the Lobby sACN DMX Gateway, priority 100 |
 | `wiim` | [generic-http](https://github.com/bitfocus/companion-module-generic-http) | Base URL `https://192.168.40.x/`, unauthorized certificates accepted. **Off**: TODO, the WiiM isn't on the Page yet |
 | `power` | [generic-tcp-udp](https://github.com/bitfocus/companion-module-generic-tcp-udp) | UDP to 192.168.40.65, port 30333, the Juice Goose iP-1520 that sequences the rack's switched outlets |
 | `speaker1`, `speaker2` | [tplink-kasasmartplug](https://github.com/bitfocus/companion-module-tplink-kasasmartplug) | Plug IP 192.168.40.x for both, network scan off, polling on. The Kasa plugs on the powered speakers. **Off**: TODO, the plugs aren't on the Page yet |

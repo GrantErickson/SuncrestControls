@@ -4,7 +4,7 @@ This is every Stream Deck page, key by key, with what runs behind each one. It i
 
 Import [lobby.companionconfig](../config/stream-deck/lobby.companionconfig) into Companion instead of building these by hand. [Companion setup](07-companion-setup.md) has the steps.
 
-**Status:** The file has 404 buttons and has not yet been imported into a real Companion. Its format, every action and every button element were checked against the Companion 5.1.3 and module source, every expression in it was parsed and run, and its logic passed 276 simulated checks. [Bench test 13](09-testing.md) is the real proof.
+**Status:** The file has 404 buttons and has not yet been imported into a real Companion. Its format, every action and every button element were checked against the Companion 5.1.3 and module source, every expression in it was parsed and run, and its logic passed 280 simulated checks. [Bench test 13](09-testing.md) is the real proof.
 
 ## How a press reaches the hardware
 
@@ -13,7 +13,7 @@ Real keys don't talk to hardware directly. Each one runs a block on a Library pa
 | Target | Connection | Message | Example |
 | --- | --- | --- | --- |
 | Wing Rack | `wing`, 192.168.40.31 | Wing OSC through the Behringer module | `/bus/14/send/MX1/on` = 1 |
-| ODE Mk3 | `dmx`, 192.168.50.31, Art-Net universe 0 | Channel values through the Art-Net module | `1-8,166;9-12,166;13-16,166;` and so on |
+| Lobby sACN DMX Gateway | `dmx`, 192.168.40.20, sACN universe 20, unicast | Every channel's value from channel 1, through the sACN module's Set/Fade Values (multiple) | `166 166 166 166` and so on |
 | WiiM | `wiim`, https://192.168.40.x/ (TODO, off) | HTTPS GET to `httpapi.asp?command=` | `MCUKeyShortClick:1` |
 | Rack power | `power`, 192.168.40.65, UDP 30333 | Console commands to a Juice Goose iP-1520 through the generic TCP/UDP module, each ended with a carriage return | `DEACTIVATE`, then `SEQUP1` |
 | Powered speakers | `speaker1`, 192.168.40.x (TODO, off), `speaker2`, 192.168.40.x (TODO, off) | On and off through the TP-Link Kasa Smart Plug module, one connection a plug | Power On |
@@ -319,16 +319,24 @@ An audio dial moves a level Companion keeps in step with the Wing, such as `mic_
 
 Companion keeps the lights as levels, and one block turns them into DMX. `lt_all` is the All Lights dial. `lt_linear` is the linear lights, and each area on Light Control has its own level: `lt_cafe`, `lt_chandeliers`, `lt_entry_hall`, `lt_sconces`, `lt_soffit`, `lt_fireplace`, `lt_outside`. A Lights key sets `lt_all` to 100 and copies that look's saved levels in. Lights Off sets `lt_all` to 0 and keeps the rest, which is why turning All Lights brings the same look back.
 
-Every channel's value is its full value, times `lt_all`, times its group's level. In iPad Mode every value is 0, so the iPad's levels are the only ones the ODE sees. This is the expression in `22/1/0` Compute DMX:
+Every channel's value is its full value, times `lt_all`, times its group's level. In iPad Mode every value is 0, so the iPad's levels are the only ones the gateway sees. The sACN module takes a start channel and one value for each channel, separated by spaces, so the expression works out each group once, then lists every channel from 1 to 32, with 0 for any channel nobody uses. It goes out as sACN universe 20. This is the expression in `22/1/0` Compute DMX:
 
 ```
 k = $(custom:light_mode) == 'ipad' ? 0 : $(custom:lt_all) / 100;
-`1-8,${round(255 * k * $(custom:lt_linear) / 100)};9-12,${round(255 * k * $(custom:lt_cafe) / 100)};13-16,${round(255 * k * $(custom:lt_chandeliers) / 100)};17-20,${round(255 * k * $(custom:lt_entry_hall) / 100)};21-24,${round(255 * k * $(custom:lt_sconces) / 100)};25-28,${round(255 * k * $(custom:lt_soffit) / 100)};29-30,${round(255 * k * $(custom:lt_fireplace) / 100)};31-32,${round(255 * k * $(custom:lt_outside) / 100)};`
+g0 = round(255 * k * $(custom:lt_linear) / 100);
+g1 = round(255 * k * $(custom:lt_cafe) / 100);
+g2 = round(255 * k * $(custom:lt_chandeliers) / 100);
+g3 = round(255 * k * $(custom:lt_entry_hall) / 100);
+g4 = round(255 * k * $(custom:lt_sconces) / 100);
+g5 = round(255 * k * $(custom:lt_soffit) / 100);
+g6 = round(255 * k * $(custom:lt_fireplace) / 100);
+g7 = round(255 * k * $(custom:lt_outside) / 100);
+`${g0} ${g0} ${g0} ${g0} ${g0} ${g0} ${g0} ${g0} ${g1} ${g1} ${g1} ${g1} ${g2} ${g2} ${g2} ${g2} ${g3} ${g3} ${g3} ${g3} ${g4} ${g4} ${g4} ${g4} ${g5} ${g5} ${g5} ${g5} ${g6} ${g6} ${g7} ${g7}`
 ```
 
 | Channels | Level | Full value | What they are |
 | --- | --- | --- | --- |
-| 1-8 | `lt_linear` | 255 | Linear house lights, on the ETC UFMP8 0-10V zones |
+| 1-8 | `lt_linear` | 255 | Linear house lights, placeholder: all eight ETC UFMP8 0-10V zones, until the patch sheet says which are linear |
 | 9-12 | `lt_cafe` | 255 | Cafe, placeholder channels until its outputs are assigned on the patch sheet |
 | 13-16 | `lt_chandeliers` | 255 | Chandeliers, placeholder channels until its outputs are assigned on the patch sheet |
 | 17-20 | `lt_entry_hall` | 255 | Entry Hall, placeholder channels until its outputs are assigned on the patch sheet |
@@ -337,7 +345,7 @@ k = $(custom:light_mode) == 'ipad' ? 0 : $(custom:lt_all) / 100;
 | 29-30 | `lt_fireplace` | 255 | Fireplace, placeholder channels until its outputs are assigned on the patch sheet |
 | 31-32 | `lt_outside` | 255 | Outside, placeholder channels until its outputs are assigned on the patch sheet |
 
-These channels are placeholders until the DMX patch sheet exists. To change the patch, edit `22/1/0` in Companion, or `LIGHT_GROUPS` in build.py before the first import. A fixture with a color mix that never changes can put those channels in `STATIC_CHANNELS`.
+**These channels are placeholders.** Only 1 to 8, the UFMP8's zones, match real hardware, and even those wait for the patch sheet to say which zones are linear lights. The area channels were set before the dimmers were chosen. To change the patch, edit `22/1/0` in Companion, or `LIGHT_AREAS`, `LIGHT_GROUPS` and `STATIC_CHANNELS` in build.py before the first import. A fixture with a color mix that never changes can put those channels in `STATIC_CHANNELS`.
 
 ## Library
 
@@ -414,8 +422,8 @@ No surface shows these pages. Keep them where they are, because every real key p
 | `22/0/6` | Save 2 | Saves the lights as they are now, the linear lights and every area, into Lights 2 | If the deck has the lights and they are on:<br>&nbsp;&nbsp;Set `look2_linear` to `round($(custom:lt_linear) * $(custom:lt_all) / 100)`<br>&nbsp;&nbsp;Set `look2_cafe` to `round($(custom:lt_cafe) * $(custom:lt_all) / 100)`<br>&nbsp;&nbsp;Set `look2_chandeliers` to `round($(custom:lt_chandeliers) * $(custom:lt_all) / 100)`<br>&nbsp;&nbsp;Set `look2_entry_hall` to `round($(custom:lt_entry_hall) * $(custom:lt_all) / 100)`<br>&nbsp;&nbsp;Set `look2_sconces` to `round($(custom:lt_sconces) * $(custom:lt_all) / 100)`<br>&nbsp;&nbsp;Set `look2_soffit` to `round($(custom:lt_soffit) * $(custom:lt_all) / 100)`<br>&nbsp;&nbsp;Set `look2_fireplace` to `round($(custom:lt_fireplace) * $(custom:lt_all) / 100)`<br>&nbsp;&nbsp;Set `look2_outside` to `round($(custom:lt_outside) * $(custom:lt_all) / 100)`<br>&nbsp;&nbsp;Wait 0.02 s<br>&nbsp;&nbsp;Keep `look2_linear` as its startup value<br>&nbsp;&nbsp;Keep `look2_cafe` as its startup value<br>&nbsp;&nbsp;Keep `look2_chandeliers` as its startup value<br>&nbsp;&nbsp;Keep `look2_entry_hall` as its startup value<br>&nbsp;&nbsp;Keep `look2_sconces` as its startup value<br>&nbsp;&nbsp;Keep `look2_soffit` as its startup value<br>&nbsp;&nbsp;Keep `look2_fireplace` as its startup value<br>&nbsp;&nbsp;Keep `look2_outside` as its startup value<br>&nbsp;&nbsp;Set `lt_look` to `2`<br>&nbsp;&nbsp;Set `lt_all` to `100`<br>&nbsp;&nbsp;Set `lt_linear` to `$(custom:look2_linear)`<br>&nbsp;&nbsp;Set `lt_cafe` to `$(custom:look2_cafe)`<br>&nbsp;&nbsp;Set `lt_chandeliers` to `$(custom:look2_chandeliers)`<br>&nbsp;&nbsp;Set `lt_entry_hall` to `$(custom:look2_entry_hall)`<br>&nbsp;&nbsp;Set `lt_sconces` to `$(custom:look2_sconces)`<br>&nbsp;&nbsp;Set `lt_soffit` to `$(custom:look2_soffit)`<br>&nbsp;&nbsp;Set `lt_fireplace` to `$(custom:look2_fireplace)`<br>&nbsp;&nbsp;Set `lt_outside` to `$(custom:look2_outside)`<br>&nbsp;&nbsp;Set `lt_saved` to `2`<br>&nbsp;&nbsp;Wait 0.02 s<br>&nbsp;&nbsp;Run `22/1/2` Apply Quick<br>&nbsp;&nbsp;Wait 2 s<br>&nbsp;&nbsp;Set `lt_saved` to `0` |
 | `22/0/7` | Save 3 | Saves the lights as they are now, the linear lights and every area, into Lights 3 | If the deck has the lights and they are on:<br>&nbsp;&nbsp;Set `look3_linear` to `round($(custom:lt_linear) * $(custom:lt_all) / 100)`<br>&nbsp;&nbsp;Set `look3_cafe` to `round($(custom:lt_cafe) * $(custom:lt_all) / 100)`<br>&nbsp;&nbsp;Set `look3_chandeliers` to `round($(custom:lt_chandeliers) * $(custom:lt_all) / 100)`<br>&nbsp;&nbsp;Set `look3_entry_hall` to `round($(custom:lt_entry_hall) * $(custom:lt_all) / 100)`<br>&nbsp;&nbsp;Set `look3_sconces` to `round($(custom:lt_sconces) * $(custom:lt_all) / 100)`<br>&nbsp;&nbsp;Set `look3_soffit` to `round($(custom:lt_soffit) * $(custom:lt_all) / 100)`<br>&nbsp;&nbsp;Set `look3_fireplace` to `round($(custom:lt_fireplace) * $(custom:lt_all) / 100)`<br>&nbsp;&nbsp;Set `look3_outside` to `round($(custom:lt_outside) * $(custom:lt_all) / 100)`<br>&nbsp;&nbsp;Wait 0.02 s<br>&nbsp;&nbsp;Keep `look3_linear` as its startup value<br>&nbsp;&nbsp;Keep `look3_cafe` as its startup value<br>&nbsp;&nbsp;Keep `look3_chandeliers` as its startup value<br>&nbsp;&nbsp;Keep `look3_entry_hall` as its startup value<br>&nbsp;&nbsp;Keep `look3_sconces` as its startup value<br>&nbsp;&nbsp;Keep `look3_soffit` as its startup value<br>&nbsp;&nbsp;Keep `look3_fireplace` as its startup value<br>&nbsp;&nbsp;Keep `look3_outside` as its startup value<br>&nbsp;&nbsp;Set `lt_look` to `3`<br>&nbsp;&nbsp;Set `lt_all` to `100`<br>&nbsp;&nbsp;Set `lt_linear` to `$(custom:look3_linear)`<br>&nbsp;&nbsp;Set `lt_cafe` to `$(custom:look3_cafe)`<br>&nbsp;&nbsp;Set `lt_chandeliers` to `$(custom:look3_chandeliers)`<br>&nbsp;&nbsp;Set `lt_entry_hall` to `$(custom:look3_entry_hall)`<br>&nbsp;&nbsp;Set `lt_sconces` to `$(custom:look3_sconces)`<br>&nbsp;&nbsp;Set `lt_soffit` to `$(custom:look3_soffit)`<br>&nbsp;&nbsp;Set `lt_fireplace` to `$(custom:look3_fireplace)`<br>&nbsp;&nbsp;Set `lt_outside` to `$(custom:look3_outside)`<br>&nbsp;&nbsp;Set `lt_saved` to `3`<br>&nbsp;&nbsp;Wait 0.02 s<br>&nbsp;&nbsp;Run `22/1/2` Apply Quick<br>&nbsp;&nbsp;Wait 2 s<br>&nbsp;&nbsp;Set `lt_saved` to `0` |
 | `22/1/0` | Compute DMX | Works out every channel from the levels. The patch lives here | Set `dmx_cmd` from the levels (see Lighting math) |
-| `22/1/1` | Apply Fade | Sends the levels to the ODE over 2 seconds | Run `22/1/0` Compute DMX<br>Wait 0.02 s<br>Art-Net to the ODE: `$(custom:dmx_cmd)`, fading 2 s |
-| `22/1/2` | Apply Quick | Sends the levels to the ODE right away, for the dials | Run `22/1/0` Compute DMX<br>Wait 0.02 s<br>Art-Net to the ODE: `$(custom:dmx_cmd)`, fading 0.15 s |
+| `22/1/1` | Apply Fade | Sends the levels to the Lobby sACN DMX Gateway over 2 seconds | Run `22/1/0` Compute DMX<br>Wait 0.02 s<br>sACN universe 20 to the gateway: every channel from 1 as in `$(custom:dmx_cmd)`, fading 2 s |
+| `22/1/2` | Apply Quick | Sends the levels to the Lobby sACN DMX Gateway over 0.15 seconds, for the dials | Run `22/1/0` Compute DMX<br>Wait 0.02 s<br>sACN universe 20 to the gateway: every channel from 1 as in `$(custom:dmx_cmd)`, fading 0.15 s |
 | `22/1/3` | iPad Toggle | Hands the lights to the iPad by fading Companion's output out, or takes them back | If the deck has the lights, not the iPad:<br>&nbsp;&nbsp;Set `light_mode` to `ipad`<br>&nbsp;&nbsp;Wait 0.02 s<br>&nbsp;&nbsp;Run `22/1/1` Apply Fade<br>Otherwise:<br>&nbsp;&nbsp;Set `light_mode` to `deck`<br>&nbsp;&nbsp;Wait 0.02 s<br>&nbsp;&nbsp;Run `22/1/1` Apply Fade |
 | `22/1/4` | All Up | Raises all lights by 5% for each step in `turn_n`, stopping at 100% | If the deck has the lights, not the iPad:<br>&nbsp;&nbsp;Set `lt_all` to `min(100, $(custom:lt_all) + 5 * $(custom:turn_n))`<br>&nbsp;&nbsp;Wait 0.01 s<br>&nbsp;&nbsp;Run `22/1/2` Apply Quick |
 | `22/1/5` | All Down | Lowers all lights by 5% for each step in `turn_n`, stopping at 0% | If the deck has the lights, not the iPad:<br>&nbsp;&nbsp;Set `lt_all` to `max(0, $(custom:lt_all) - 5 * $(custom:turn_n))`<br>&nbsp;&nbsp;Wait 0.01 s<br>&nbsp;&nbsp;Run `22/1/2` Apply Quick |
@@ -625,7 +633,7 @@ All of these keep their value through a restart, except `lt_saved`, `wing_poll`,
 | `look3_fireplace` | Lights 3 Fireplace level, saved by holding its key | 100 |
 | `look3_outside` | Lights 3 Outside level, saved by holding its key | 100 |
 | `lt_saved` | Look just saved, shown on its key for two seconds | 0 |
-| `dmx_cmd` | The DMX channels and values last sent to the ODE | (empty) |
+| `dmx_cmd` | Every DMX channel's value from channel 1, last sent to the Lobby sACN DMX Gateway | (empty) |
 | `aud_level` | Auditorium fader in dB, kept in step with the Wing | -20 |
 | `music_level` | Music fader in dB, kept in step with the Wing | -20 |
 | `bt_level` | Bluetooth fader in dB, kept in step with the Wing | -20 |

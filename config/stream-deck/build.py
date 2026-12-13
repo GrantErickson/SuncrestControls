@@ -27,6 +27,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -44,8 +45,8 @@ IMAGES = ROOT / "docs" / "images"
 # An address with an x in it is a TODO: the Page doesn't place that device yet, so its connection is in the file but
 # turned off (see placeholder()). Put the real address here once the Page has it, and the connection turns on.
 WING_IP = "192.168.40.31"   # Behringer WING Rack, Lobby Pro 24 #1 port 2 (the Page)
-GATEWAY_IP = "192.168.40.20"  # Lobby sACN DMX Gateway, Lobby Pro 24 #1 port 4 (the Page). The Page doesn't name its model
-ODE_IP = "192.168.50.31"    # the old Art-Net node. The move to sACN replaces it with GATEWAY_IP
+GATEWAY_IP = "192.168.40.20"  # Lobby sACN DMX Gateway, Lobby Pro 24 #1 port 4 (the Page). The Page doesn't name its model:
+                              # TODO (Grant), is it the ENTTEC ODE Mk3 the plan had? The ODE Mk3 speaks sACN
 WIIM_IP = "192.168.40.x"    # TODO: the WiiM Pro Plus isn't on the Page yet. It belongs in VLAN 40's static .10 to .99
 POWER_IP = "192.168.40.65"  # Juice Goose iP-1520, Lobby Pro 24 #1 port 3 (the Page): sequences the rack's switched pods
 POWER_PORT = 30333          # the iP-1520's UDP console port. UDP is off until it's enabled on the unit's web page
@@ -56,7 +57,13 @@ SPEAKER_PLUGS = [  # Companion connection, address: TP-Link Kasa EP10 plugs that
     ("speaker2", "192.168.40.x"),  # TODO: not on the Page yet. A DHCP reservation on VLAN 40
 ]
 SPEAKERS_AFTER_MS = 2 * SEQ_SECONDS * 1000 + 500  # the speakers come on once the last pod is up
-ARTNET_UNIVERSE = 0
+# The lights: Companion sends sACN (E1.31) universe 20 unicast to the gateway (the Page), through Companion's sACN
+# module, generic-sacn 3.0. It replaced Art-Net universe 0 to an ODE Mk3 on the old AV VLAN
+SACN_UNIVERSE = 20
+SACN_PRIORITY = 100  # the module's default. A lighting app sending at a higher priority would win outright
+SACN_NAME = "Suncrest Lobby Companion"  # the source name the gateway shows
+SACN_UUID = str(uuid.uuid5(uuid.NAMESPACE_DNS, "dmx.lobby.suncrest"))  # fixed, so the gateway sees the same source
+                                                                       # across restarts and rebuilds
 # The production ATEM, a 4 M/E Constellation HD, always on, in the Backstage Rack on VLAN 30 'Auditorium' (the Page).
 # Companion is on VLAN 40, so the UDM needs a rule from the Companion host, 192.168.40.10, to it on UDP 9910
 ATEM_IP = "192.168.30.20"
@@ -94,6 +101,9 @@ LOOKS = [  # number, linear %, every light area's %. Starting points: holding a 
     (2, 65, 65),
     (3, 100, 100),
 ]
+# PLACEHOLDER channel map, on sACN universe 20. It keeps the old layout, 1 to 8 linear on the ETC UFMP8 and then the
+# areas, until config/network/dmx-patch.csv assigns each dimmer output. The Page's candidate loads don't list Soffit
+# or Fireplace: TODO (Grant), keep those two areas?
 LIGHT_AREAS = [  # number, name, icon, DMX channels. The channels are placeholders until the fixtures are chosen
     (1, "Cafe", "cup", "9-12"),
     (2, "Chandeliers", "chandelier", "13-16"),
@@ -110,7 +120,8 @@ def slug(name):
 
 
 LIGHT_GROUPS = [  # DMX channels, level that drives them, DMX value at 100%, what they are
-    ("1-8", "lt_linear", 255, "Linear house lights, on the ETC UFMP8 0-10V zones"),
+    ("1-8", "lt_linear", 255, "Linear house lights, placeholder: all eight ETC UFMP8 0-10V zones, until the patch "
+                              "sheet says which are linear"),
     *[(channels, f"lt_{slug(name)}", 255, f"{name}, placeholder channels until its outputs are assigned on the patch sheet")
       for _, name, _, channels in LIGHT_AREAS],
 ]
@@ -262,7 +273,7 @@ def wrap(o):
     return {k: (v if is_wrapped(v) else val(v)) for k, v in o.items()}
 
 
-ARTNET_UPGRADE = 1  # the generic-artnet module has two upgrade scripts, and these actions are already current
+SACN_UPGRADE = 0  # generic-sacn 3.0 has one upgrade script (Set Values to Set/Fade Values), and these are already current
 
 
 def action(conn, definition, children=None, upgrade=None, **options):
@@ -356,7 +367,9 @@ def wing_level_from(sel, var):
 
 
 def dmx_send(ms):
-    return action("dmx", "set_complex", upgrade=ARTNET_UPGRADE, params="$(custom:dmx_cmd)", duration=ms)
+    """Fades every channel from 1 to the values in dmx_cmd over `ms`, through the sACN module's Set/Fade Values
+    (multiple). Its options are text boxes that take variables, since the module is on the 1.x module API."""
+    return action("dmx", "fadeValues", upgrade=SACN_UPGRADE, duration=str(ms), start="1", values="$(custom:dmx_cmd)")
 
 
 def goose(command):
@@ -680,13 +693,36 @@ def scene_expr(zones):
     return " && ".join(f"$(custom:z{i + 1}_src) == '{s}'" for i, s in enumerate(zones))
 
 
+def channel_list(channels):
+    """The channels in a range like 9-12, or a single channel like 7."""
+    first, _, last = channels.partition("-")
+    return list(range(int(first), int(last or first) + 1))
+
+
+def dmx_slots():
+    """What each channel from 1 to the last one patched gets: a group's or a fixed channel's name in the expression,
+    or 0 for a channel nobody uses. The sACN module takes a start channel and one value per channel, so the gaps
+    need a value too."""
+    slots = {}
+    for names, rows in (("g", LIGHT_GROUPS), ("s", STATIC_CHANNELS)):
+        for i, row in enumerate(rows):
+            for ch in channel_list(row[0]):
+                assert ch not in slots, f"DMX channel {ch} is patched twice"
+                slots[ch] = f"{names}{i}"
+    return [slots.get(ch, "0") for ch in range(1, max(slots) + 1)]
+
+
 def compute_expr():
+    """Every channel's value, from channel 1 up, separated by spaces: the form the sACN module's Values box takes."""
+    lines = [f"k = {IPAD} ? 0 : {ALL} / 100;"]
+    lines += [f"g{i} = round({full} * k * $(custom:{variable}) / 100);"
+              for i, (_, variable, full, _) in enumerate(LIGHT_GROUPS)]
+    lines += [f"s{i} = {IPAD} ? 0 : {value};" for i, (_, value) in enumerate(STATIC_CHANNELS)]
     parts = []
-    for channels, variable, full, _ in LIGHT_GROUPS:
-        parts += [f"{channels},", X(f"round({full} * k * $(custom:{variable}) / 100)"), ";"]
-    for channels, value in STATIC_CHANNELS:
-        parts += [f"{channels},", X(f"{IPAD} ? 0 : {value}"), ";"]
-    return f"k = {IPAD} ? 0 : {ALL} / 100;\n" + tmpl(*parts)
+    for i, slot in enumerate(dmx_slots()):
+        parts += [" "] if i else []
+        parts += [X(slot) if slot != "0" else "0"]
+    return "\n".join(lines) + "\n" + tmpl(*parts)
 
 
 # ---------------------------------------------------------------- pages
@@ -899,9 +935,9 @@ def build_library():
     lib(COMPUTE, "Compute\nDMX", [setexpr("dmx_cmd", compute_expr())],
         "Works out every channel from the levels. The patch lives here")
     lib(APPLY_FADE, "Apply\nFade", [press(COMPUTE), wait(20), dmx_send(FADE_MS)],
-        f"Sends the levels to the ODE over {FADE_MS / 1000:g} seconds")
+        f"Sends the levels to the Lobby sACN DMX Gateway over {FADE_MS / 1000:g} seconds")
     lib(APPLY_QUICK, "Apply\nQuick", [press(COMPUTE), wait(20), dmx_send(QUICK_MS)],
-        "Sends the levels to the ODE right away, for the dials")
+        f"Sends the levels to the Lobby sACN DMX Gateway over {QUICK_MS / 1000:g} seconds, for the dials")
     lib(IPAD_TOGGLE, "iPad\nToggle", [when(DECK, [setvar("light_mode", "ipad"), wait(20), press(APPLY_FADE)],
                                            [setvar("light_mode", "deck"), wait(20), press(APPLY_FADE)])],
         "Hands the lights to the iPad by fading Companion's output out, or takes them back")
@@ -1433,7 +1469,7 @@ VARIABLES = {  # name: (description, default)
                         str(lin if g == "linear" else level))
        for n, lin, level in LOOKS for g in LIGHT_LEVELS},
     "lt_saved": ("Look just saved, shown on its key for two seconds", "0"),
-    "dmx_cmd": ("The DMX channels and values last sent to the ODE", ""),
+    "dmx_cmd": ("Every DMX channel's value from channel 1, last sent to the Lobby sACN DMX Gateway", ""),
     **{var: (f"{title.title()} fader in dB, kept in step with the Wing", str(SRC_NORMAL))
        for _, _, var, title, _ in VOLUME_SOURCES},
     **{f"z{z}_level": (f"{name} fader in dB, kept in step with the Wing", str(db)) for z, name, _, db, _ in ZONES},
@@ -2260,9 +2296,15 @@ def export():
                                 "startupVariableRequestChunkSize": 500, "startupVariableRequestChunkWait": 100,
                                 "subscriptionInterval": 9000, "enableOscForwarding": False,
                                 "oscForwardingHost": "", "oscForwardingPort": 2223}},
-            "dmx": {"label": "dmx", "moduleId": "generic-artnet", "enabled": True, "isFirstInit": False,
-                    "lastUpgradeIndex": ARTNET_UPGRADE, "sortOrder": 1, "updatePolicy": "stable",
-                    "config": {"host": ODE_IP, "universe": ARTNET_UNIVERSE, "timer_slow": 1000, "timer_fast": 40}},
+            # generic-sacn 3.0.3 (module API 1.12): transmit, unicast to the gateway rather than the universe's
+            # multicast group. It repeats every channel every timer_slow ms, and steps fades every timer_fast ms
+            "dmx": {"label": "dmx", "moduleId": "generic-sacn", "enabled": True, "isFirstInit": False,
+                    "lastUpgradeIndex": SACN_UPGRADE, "sortOrder": 1, "updatePolicy": "stable",
+                    "config": {"mode": "send", "universe": SACN_UNIVERSE, "customIP": True, "host": GATEWAY_IP,
+                               "localAddress": "0.0.0.0", "name": SACN_NAME, "uuid": SACN_UUID,
+                               "priority": SACN_PRIORITY, "timer_slow": 800, "timer_fast": 40,
+                               "variables": f"1-{len(dmx_slots())}", "enableSender": False,
+                               "enableReceiver": False}},
             "wiim": {"label": "wiim", "moduleId": "generic-http", "enabled": not placeholder(WIIM_IP),
                      "isFirstInit": False,
                      "lastUpgradeIndex": 3, "sortOrder": 2, "updatePolicy": "stable",
@@ -2618,7 +2660,7 @@ ALLOWED = {  # (connection, definition): option names, taken from the module and
     ("wing", "set-mute"): {"sel", "mute"},
     ("wing", "set-fader"): {"sel", "level", "level_use_variables", "level_variables", *FADE},
     ("wing", "send-command"): {"cmd"},
-    ("dmx", "set_complex"): {"params", "duration"},
+    ("dmx", "fadeValues"): {"duration", "start", "values"},
     ("wiim", "get"): {"url", "header", "jsonResultDataVariable", "result_stringify", "statusCodeVariable"},
     ("power", "send"): {"id_send", "id_end"},
     **{(conn, d): set() for conn, _ in SPEAKER_PLUGS for d in ("on", "off")},  # single-plug mode, no options
@@ -2769,6 +2811,7 @@ class Sim:
         self.sends, self.mutes, self.log, self.page = {}, {}, [], 1
         self.goose = []  # every console command sent to the Juice Goose, in order
         self.dmx = [0] * 512
+        self.fades = []  # how long each DMX send fades, in ms
         self.kept = {}
         self.clock, self.this = 1_000_000, {}
         self.lag, self.unreported = False, {}  # lag: the Wing takes values, but the module doesn't report them yet
@@ -2872,14 +2915,12 @@ class Sim:
                 level = self.text(o["level_variables"]) if o.get("level_use_variables") else o["level"]
                 self.wing_log.append(("level", self.level_name(o["sel"]), float(level)))
                 self.desk_set(self.level_name(o["sel"]), float(level))
-            elif d == "set_complex":
-                params = self.text(o["params"])
-                self.log.append(("dmx", params))
-                for group in filter(None, params.split(";")):
-                    channels, value = group.split(",")
-                    first, _, last = channels.partition("-")
-                    for ch in range(int(first), int(last or first) + 1):
-                        self.dmx[ch - 1] = int(float(value))
+            elif d == "fadeValues":
+                values = self.text(o["values"])
+                self.log.append(("dmx", values))
+                self.fades.append(int(o["duration"]))
+                for i, value in enumerate(values.split(" ")):
+                    self.dmx[int(o["start"]) - 1 + i] = int(value)
             elif d == "custom_variable_sync_to_default":
                 self.kept[o["name"]] = self.vars[o["name"]]
             elif d == "wait":
@@ -3683,6 +3724,26 @@ def tests():
         e[0] == "tv5" or e == ("atem", TV_AUX[5], s.vars["atem_stream"])
         for e in s.log if e[0] in TV_CONNS or e[0] == "atem"))
     ok("every TV has its own ATEM output", len(set(TV_AUX.values())) == len(TVS))
+    file_text = json.dumps(export())
+    ok("nothing in the file uses 192.168.50, now VLAN 50 Door_Access", "192.168.50." not in file_text)
+    dmx = export()["instances"]["dmx"]
+    ok(f"the lights go out as sACN universe {SACN_UNIVERSE}, sent only to the Lobby sACN DMX Gateway",
+       dmx["moduleId"] == "generic-sacn" and dmx["config"]["mode"] == "send"
+       and dmx["config"]["universe"] == SACN_UNIVERSE == 20 and dmx["config"]["customIP"] is True
+       and dmx["config"]["host"] == GATEWAY_IP == "192.168.40.20")
+    sends = [a for loc in (APPLY_FADE, APPLY_QUICK) for a in walk(KEYS[loc].down) if a["connectionId"] == "dmx"]
+    ok(f"looks fade over {FADE_MS / 1000:g} s and the dials over {QUICK_MS / 1000:g} s, as with Art-Net",
+       [a["options"]["duration"]["value"] for a in sends] == [str(FADE_MS), str(QUICK_MS)] == ["2000", "150"])
+    module_values = re.compile(r"^(?:(?:^| )(?:[1-9]?[0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])){1,512}$")  # its Values regex
+    looks = []
+    for st, act in ((Sim(), None), (Sim(), "1/0/3"), (Sim(), "1/0/1"), (Sim(), IPAD_KEY)):
+        if act:
+            st.press(act, held=act == IPAD_KEY)
+        st.press(COMPUTE)
+        looks.append(st.vars["dmx_cmd"])
+    ok("Compute DMX lists one whole value from 0 to 255 for every channel from 1, as the sACN module's Values box "
+       "takes them", all(module_values.match(v) and len(v.split(" ")) == len(dmx_slots()) for v in looks)
+       and looks[1].split(" ")[0] == "255" and set(looks[3].split(" ")) == {"0"})
     hosts = {conn: c["config"].get("host", c["config"].get("prefix", "")) for conn, c in export()["instances"].items()}
     ok("every connection whose address is a placeholder is off, and every other one is on", all(
         export()["instances"][conn]["enabled"] == (not placeholder(h)) for conn, h in hosts.items()))
@@ -3808,8 +3869,9 @@ def describe(actions, indent=0):
             if a["children"]["else_actions"]:
                 out.append(f"{pad}Otherwise:")
                 out += describe(a["children"]["else_actions"], indent + 1)
-        elif d == "set_complex":
-            out.append(f"{pad}Art-Net to the ODE: `$(custom:dmx_cmd)`, fading {int(o['duration']) / 1000:g} s")
+        elif d == "fadeValues":
+            out.append(f"{pad}sACN universe {SACN_UNIVERSE} to the gateway: every channel from {o['start']} as in "
+                       f"`$(custom:dmx_cmd)`, fading {int(o['duration']) / 1000:g} s")
         elif d == "send" and a["connectionId"] == "power":
             cmd = o["id_send"]
             what = ("its front switch can't override Companion" if cmd == "DEACTIVATE" else
@@ -3896,7 +3958,8 @@ def write_doc(count, checks):
     a("Real keys don't talk to hardware directly. Each one runs a block on a Library page, so a change happens in one place.\n")
     a("| Target | Connection | Message | Example |\n| --- | --- | --- | --- |\n"
       f"| Wing Rack | `wing`, {WING_IP} | Wing OSC through the Behringer module | `/bus/14/send/MX1/on` = 1 |\n"
-      f"| ODE Mk3 | `dmx`, {ODE_IP}, Art-Net universe {ARTNET_UNIVERSE} | Channel values through the Art-Net module | `1-8,166;9-12,166;13-16,166;` and so on |\n"
+      f"| Lobby sACN DMX Gateway | `dmx`, {GATEWAY_IP}, sACN universe {SACN_UNIVERSE}, unicast | Every channel's "
+      "value from channel 1, through the sACN module's Set/Fade Values (multiple) | `166 166 166 166` and so on |\n"
       f"| WiiM | `wiim`, {addr(f'https://{WIIM_IP}/')} | HTTPS GET to `httpapi.asp?command=` | `MCUKeyShortClick:1` |\n"
       f"| Rack power | `power`, {POWER_IP}, UDP {POWER_PORT} | Console commands to a Juice Goose iP-1520 through "
       f"the generic TCP/UDP module, each ended with a carriage return | `DEACTIVATE`, then `SEQUP{SEQ_SECONDS}` |\n"
@@ -4088,14 +4151,19 @@ def write_doc(count, checks):
       "copies that look's saved levels in. Lights Off sets `lt_all` to 0 and keeps the rest, which is why turning "
       "All Lights brings the same look back.\n")
     a("Every channel's value is its full value, times `lt_all`, times its group's level. In iPad Mode every value is 0, "
-      "so the iPad's levels are the only ones the ODE sees. This is the expression in `22/1/0` Compute DMX:\n")
+      "so the iPad's levels are the only ones the gateway sees. The sACN module takes a start channel and one value "
+      "for each channel, separated by spaces, so the expression works out each group once, then lists every channel "
+      f"from 1 to {len(dmx_slots())}, with 0 for any channel nobody uses. It goes out as sACN universe "
+      f"{SACN_UNIVERSE}. This is the expression in `22/1/0` Compute DMX:\n")
     a("```\n" + compute_expr() + "\n```\n")
     a("| Channels | Level | Full value | What they are |\n| --- | --- | --- | --- |")
     for channels, variable, full, what in LIGHT_GROUPS:
         a(f"| {channels} | `{variable}` | {full} | {what} |")
-    a("\nThese channels are placeholders until the DMX patch sheet exists. To change the patch, edit `22/1/0` in "
-      "Companion, or `LIGHT_GROUPS` in build.py before the first import. A fixture with a color mix that never "
-      "changes can put those channels in `STATIC_CHANNELS`.\n")
+    a("\n**These channels are placeholders.** Only 1 to 8, the UFMP8's zones, match real hardware, and even those "
+      "wait for the patch sheet to say which zones are linear lights. The area channels were set before the dimmers "
+      "were chosen. To change the patch, edit `22/1/0` in Companion, or `LIGHT_AREAS`, `LIGHT_GROUPS` and "
+      "`STATIC_CHANNELS` in build.py before the first import. A fixture with a color mix that never changes can put "
+      "those channels in `STATIC_CHANNELS`.\n")
     a("## Library\n")
     a("No surface shows these pages. Keep them where they are, because every real key points to them by address.\n")
     for page, (name, kind) in PAGES.items():  # headings come from the page names, so they always match Companion

@@ -6,7 +6,7 @@ The design is not final until the bench tests pass. Those tests are cheap, and t
 
 | # | Your answer | What it means for the design |
 | --- | --- | --- |
-| 1 | One DMX universe | Companion sends one Art-Net universe, and one DMX node is enough |
+| 1 | One DMX universe | Companion sends one universe, and one gateway is enough. Since 2026-12-12 it's sACN universe 20 to the Lobby sACN DMX Gateway, 192.168.40.20, from the Page |
 | 2 | Emergency lights are separate, with batteries | No bypass hardware in this system |
 | 3 | Covers, height, or a do-nothing front screen | Start with a sensible height and each door limited to the pages it needs. Add a PIN lockout or covers only if needed |
 | 4 | Static is fine, active would be nice | Launch with static looks and add active ones later |

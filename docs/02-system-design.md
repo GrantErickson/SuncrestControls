@@ -1,10 +1,10 @@
 # System design
 
-Every button talks to Companion. Companion sends the lights itself as Art-Net, and sends simple messages to the audio devices, which run on their own. If Companion stops, the buttons stop and the audio stays as it is. The lights depend on how the ODE handles a lost source, which bench test 4 settles.
+Every button talks to Companion. Companion sends the lights itself as sACN universe 20 to the Lobby sACN DMX Gateway, and sends simple messages to the audio devices, which run on their own. If Companion stops, the buttons stop and the audio stays as it is. The lights depend on how the gateway handles a lost source, which bench test 4 settles. The [Suncrest Production Racks & Network Reference](https://suncrest-production-racks-and-network-otlb.pages.grok.bot/) is the source of truth for the parts and addresses here.
 
 ![Lobby control system, showing control paths and signal paths](images/system-design.png)
 
-Companion holds the looks, the Wing Rack holds the zones, and the iPad takes over lighting through the ODE Mk3. The diagram's source is [system-design.svg](images/system-design.svg).
+Companion holds the looks, the Wing Rack holds the zones, and the iPad takes over lighting through the sACN gateway. The diagram's source is [system-design.svg](images/system-design.svg).
 
 The seven TVs are on the deck too. Companion keeps whether each is on and what it shows, and a TV that comes on shows its default. They're planned as Sony BRAVIA 3 II, each fed by its own output on the production ATEM, a 4 M/E Constellation HD, over SDI. Companion turns each one on or off and picks its input over the network with Sony's Simple IP control, and picks the source on its ATEM output. The diagram leaves them out. [TVs](15-tvs.md) has the plan.
 
@@ -18,12 +18,12 @@ The seven TVs are on the deck too. Companion keeps whether each is on and what i
 
 | Part that fails | What people notice | How to carry on |
 | --- | --- | --- |
-| Companion host | Buttons stop responding. Lights hold or go dark, depending on bench test 4 | Lighting iPad straight to the ODE, Wing app for audio |
+| Companion host | Buttons stop responding. Lights hold or go dark, depending on bench test 4 | Lighting iPad straight to the gateway, Wing app for audio |
 | One door station | That door stops responding | Use another door |
-| ODE Mk3 | Lighting control is lost | Spare node |
+| Lobby sACN DMX Gateway | Lighting control is lost | Spare gateway. Its model isn't on the Page yet |
 | Wing Rack | All lobby audio stops | No fallback, so it must stay powered. The Page puts it on Juice Goose pod 1, which the audio power key switches as built: see below |
 | WiiM | Playlist stops | Use Bluetooth or the auditorium feed |
-| Network switch | All stations stop responding, and the lights follow the ODE's lost-source behavior | Replace it, and keep it on the UPS |
+| Network switch, Lobby Pro 24 #1 | All stations stop responding, and the lights follow the gateway's lost-source behavior | Replace it, and keep it on the UPS |
 | Juice Goose | The audio power key and the source keys can't turn the amplifiers on or off | Its recessed slide switch turns every outlet on. Unplug the amplifiers at night |
 | A speaker plug | That powered speaker stays as it was | Press the plug's own button |
 
@@ -37,7 +37,7 @@ The deck was built for an older plan, where the Wing Rack, the WiiM and the Blue
 
 A [Springtree SMD-8](https://www.springtree.net/?p=21197) master with two satellites costs about $760 and needs no network. Its master even has a [built-in console switch](https://www.springtree.net/?p=21197). It remains the fallback if the bench tests fail.
 
-The matching parts here cost about $1,110 for three doors: the Stream Deck + decks, the docks, and the ODE that turns Companion's Art-Net into DMX. That extra $350 or so buys changeable labels, live levels and dials at every door, audio at the doors, saved looks, and a schedule. It also keeps a single system when the audio already needs Stream Decks.
+The matching parts here cost about $1,110 for three doors: the Stream Deck + decks, the docks, and the gateway that turns Companion's sACN into DMX. That extra $350 or so buys changeable labels, live levels and dials at every door, audio at the doors, saved looks, and a schedule. It also keeps a single system when the audio already needs Stream Decks.
 
 ## Why Companion runs the lights
 
