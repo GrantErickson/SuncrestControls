@@ -58,7 +58,7 @@ POWER_IP = "192.168.40.65"  # Juice Goose iP-1520, Lobby Pro 24 #1 port 3 (the P
 POWER_PORT = 30333          # the iP-1520's UDP console port. UDP is off until it's enabled on the unit's web page
 SEQ_SECONDS = 1             # seconds between the iP-1520's pods as it sequences them off, 3 to 1
 WING_BOOT_S = 15            # Grant, 2026-12-13: the WING Rack powers down with the audio, and takes about 15 s after
-                            # pod 1 comes on before it takes commands. The Page says 20 to 30 s to boot and settle, so
+                            # pod 1 comes on before it takes commands. The Page carries 15 s too (planning doc), so
                             # time it on the bench and change this if it needs longer
 AMPS_AFTER_MS = 1000        # pod 3, the amplifiers, comes on this long after pod 2, both after the Wing has booted
 SPEAKER_PLUGS = [  # Companion connection, address: TP-Link Kasa EP10 plugs that power the powered speakers
@@ -2378,24 +2378,25 @@ DECK_PAGES = [p for p, (_, kind) in PAGES.items() if kind == "deck"]
 # The stations. Grant, 2026-12-13: one Stream Deck + station for now, at the entry door, and more later if needed.
 # Its deck sits on an Elgato Network Dock on the Page's first Lobby StreamDeck drop, Lobby Pro 24 #1 port 10, with no
 # adapter in the closet. A dock needs 802.3af PoE, though the Page lists the port as plain RJ45. The Page's second
-# drop, port 11, 192.168.40.13, is kept free for a later station. The rack's Stream Deck + is on USB at the Companion
-# host. The old plan had three doors
+# drop, port 11, 192.168.40.13, is kept free for a later station. There's no deck at the rack (Grant, 2026-12-13: not
+# now, start with the entry door station). The old plan had three doors and a rack deck
 DOOR_STATIONS = [  # id, name, its Network Dock's address, its Lobby Pro 24 #1 port
-    ("entry", "Entry Door", "192.168.40.12", 10),  # TODO (Grant): confirm port 10's drop is the one at the entry door
+    # The entry door is the outside door (planning doc, 2026-12-13). TODO: confirm with the Page its drop is port 10's
+    ("entry", "Entry Door", "192.168.40.12", 10),
 ]
 SURFACE_GROUPS = {  # group id: (name, startup page, pages it may use). One group per deck, so each keeps its own page.
     # Every station starts with every page. Narrow a door's pages in Companion to lock it out of them
-    "group:rack": ("Rack", 1, DECK_PAGES),
     **{f"group:{key}": (name, 1, DECK_PAGES) for key, name, *_ in DOOR_STATIONS},
 }
 # The Network Docks Companion connects to, and the group each one's deck joins. In Companion 5.1.3, resetting
 # surfaces also deletes its remote surface connections, so a full reset import used to drop every dock. The file
 # carries them now: the dock comes back by itself, and its deck lands in its group when it connects. The bench
-# dock (the user's, 2026-11-28, on the bench network) holds the Stream Deck + whose serial is below. Each door's dock
+# dock (the user's, 2026-11-28, on the bench network) holds the Stream Deck + whose serial is below. With no rack deck,
+# it joins the entry door's group, so it works as that station on the bench and keeps the group at the door. Each door's
 # is here from the Page, but its deck's serial isn't known until it's up: add it then, from the Surfaces page
 # (Companion calls it streamdeck:<serial>), and the deck lands in its door's group by itself
 NETWORK_DOCKS = [  # id, name, address, serial of the Stream Deck on it (None until known), its group
-    ("bench", "Stream Deck Network Dock 03BE32", "192.168.0.138", "A5Z5A6341IF9BC", "group:rack"),
+    ("bench", "Stream Deck Network Dock 03BE32", "192.168.0.138", "A5Z5A6341IF9BC", f"group:{DOOR_STATIONS[0][0]}"),
     *[(key, f"{name} Network Dock", ip, None, f"group:{key}") for key, name, ip, _ in DOOR_STATIONS],
 ]
 DOCK_PORT = 5343  # the port a Network Dock listens on for Companion
@@ -3465,7 +3466,7 @@ def tests():
     groups = surface_groups()
     ok("every station starts on Home with every page", all(
         g["startup_page"] == 1 and g["allowed_pages"] == DECK_PAGES for g in groups.values())
-       and len(groups) == 1 + len(DOOR_STATIONS))
+       and len(groups) == len(DOOR_STATIONS) and "group:rack" not in groups)
     ok("pages are numbered from 1 with no gaps", DECK_PAGES == list(range(1, len(DECK_PAGES) + 1))
        and max(DECK_PAGES) < min(p for p, (_, kind) in PAGES.items() if kind == "library"))
     ok("each installed TV's page follows TVs, in roster order", [TV_PAGE[n] for n, *_ in TVS] == list(
@@ -4404,8 +4405,9 @@ def write_doc(count, checks):
       "uses it.\n")
     a("## Pages\n")
     a("Every station is a Stream Deck + with 8 keys, a touch strip and 4 dials, and they all share these pages. "
-      "The rack and each door have their own surface group, which sets the pages that station may use. Every group "
-      "starts on Home with every page, so to lock a door out of something, untick its page in that door's group.\n")
+      "Each station has its own surface group, which sets the pages it may use. There's one station for now, at the "
+      "entry door, and no deck at the rack. Every group starts on Home with every page, so to lock a door out of "
+      "something, untick its page in that door's group.\n")
     a("The first two dials and the last one do the same thing on every page, so hands learn them. The third dial "
       "follows the page: Volume on Home, More, Playlists and the TV pages, the picked area on Light Control, "
       "Bluetooth on Audio Source, and the picked zone on Audio Zones.\n")

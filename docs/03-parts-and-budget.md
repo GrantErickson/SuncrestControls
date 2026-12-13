@@ -1,10 +1,10 @@
 # Parts list and budget
 
-The control electronics come to about $1,540 for one door station and the rack deck. About $840 comes from retail listings and about $695 is an assumption. Check prices before ordering.
+The control electronics come to about $1,360 for the one door station. About $660 comes from retail listings and about $695 is an assumption. Check prices before ordering.
 
 | Item | Qty | Each (USD) | Total (USD) | Job | Price basis |
 | --- | --- | --- | --- | --- | --- |
-| [Stream Deck +](https://www.bhphotovideo.com/c/product/1972608-REG/elgato_stream_deck_with.html/overview) | 2 | 180 | 360 | Every station: the entry door and the rack, 8 keys and 4 dials each. TODO (Grant): confirm the rack keeps its deck | Listed, older listings show $200 |
+| [Stream Deck +](https://www.bhphotovideo.com/c/product/1972608-REG/elgato_stream_deck_with.html/overview) | 1 | 180 | 180 | The entry door station, 8 keys and 4 dials. No rack deck for now (Grant, 2026-12-13) | Listed, older listings show $200 |
 | [Elgato Network Dock](https://www.thomannmusic.com/elgato_stream_deck_network_dock.htm) | 1 | 83 | 83 | Puts the entry door's deck on PoE Cat6 | Listed |
 | [ENTTEC DIN Ethergate Mk2 PoE, 71031](https://www.enttec.com/sku/71031) | 1 | 270 | 270 | The Lobby sACN DMX Gateway: turns Companion's sACN universe 20 into DMX, and hands over to the iPad by sACN priority. Grant named it on 2026-12-13. TODO: confirm whether it's already bought | Listed by ENTTEC |
 | USB audio interface, class compliant, with balanced line outputs | 1 | 100 | 100 | Carries the music from the Companion Mini PC to the Wing's playlist inputs. TODO: choose the model | Assumed |

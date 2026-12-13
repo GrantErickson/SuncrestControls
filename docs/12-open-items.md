@@ -7,25 +7,19 @@ The church's broader music license settles the licensing question, so these rema
 A [handoff doc for the planning agent](https://claude.ai/artifact/74m2CZr44RM6xNRjPxZuWh) carries these decisions to the Page and asks the questions below there.
 
 - [ ] Add the two UDM rules from the Companion host, 192.168.40.10: to the ATEM at 192.168.30.20 on UDP 9910, and to each TV's VLAN 10 reservation on TCP 20060. See [Network plan](04-network-plan.md#rules-between-vlans)
-- [ ] Ask for the Page's Wing boot time to read about 15 seconds, as Grant decided, rather than 20 to 30. Bench test 15 still times it, and `WING_BOOT_S` in build.py goes up if the first levels go missing
 - [ ] Check the Juice Goose's sequence delay range in its manual. [Audio setup](06-audio-setup.md) step 6 sets 8 seconds
-- [ ] **The iPad lighting app.** Which app is it, and does it send sACN universe 20 at a priority below 150? Companion sends at 150, so it takes the lights back with the app still open, and the app takes over when Companion stops sending. See [How the iPad override works](05-lighting-setup.md#how-the-ipad-override-works)
 - [ ] Give the two Kasa EP10 plugs their VLAN 40 reservations on the Page, then put them in `SPEAKER_PLUGS` in build.py, which turns their connections on
 - [ ] **The USB audio interface** that carries the music from the Companion Mini PC to the Wing's playlist inputs: choose the model. Class compliant, with balanced line outputs. See [Audio setup](06-audio-setup.md#set-up-the-music-player)
 - [ ] **The music folders.** Which SharePoint site and library hold the seven playlist folders? Set up the rclone sync on the Mini PC, and allow the Companion host outbound HTTPS to Microsoft 365 for it, on the Page too
 - [ ] Choose VLC's password on the Mini PC, keep it out of the repo, and type it into the `music` connection after every import
-- [ ] **The Bluetooth receiver's power.** It plugs into the WING Rack in the Lobby Rack (Grant). It's the Denon DN-200BR in the parts list, which has no network. Which outlet powers it: Juice Goose pod 1, so it goes off with the Wing, or the always-on PDU?
 - [ ] Take VLAN 40's gateway address from the Page for the Juice Goose's and the DIN Ethergate's network settings
 - [ ] Ask for ports 4, 10 and 11 to be labeled PoE on the Page. The DIN Ethergate and the Network Docks need 802.3af PoE, and the Page lists them as plain RJ45
 - [ ] Put the DIN Ethergate (port 4) on the UPS on the Page, beside the switches, which Grant says are all on a UPS
-- [ ] Is the DIN Ethergate already bought? The parts list counts it at $270
-- [ ] Which door is each Lobby StreamDeck drop at? build.py assumes port 10 (192.168.40.12) is the entry door's, and keeps port 11 (192.168.40.13) free for a second station later
-- [ ] Keep the rack deck? The parts list counts a Stream Deck + for the rack, on USB at the Companion host, beside the entry door's
-- [ ] Name the Chauvet DMX distro's model, and confirm the always-on CyberPower PDU it's on is on the UPS, since the DMX path stays up all the time
+- [ ] Is the outside door's drop port 10? The entry door is the outside door (planning doc, 2026-12-13). build.py puts its dock on port 10 (192.168.40.12), and keeps port 11 (192.168.40.13) free for a second station later
+- [ ] Name the Chauvet DMX distro's model
 - [ ] Choose the wall-wash fixtures on Chauvet distro lines 2 to 4, with their DMX mode and addresses
 - [ ] Assign the dimmer channels as the lighting is worked out: which loads go on the UFMP8 (0-10V, 8 channels), the PD804 (8) and the PD408 (4). Not all will be filled
-- [ ] Keep the Soffit and Fireplace light areas? They aren't on the Page's list of candidate loads (chandeliers, 2-inch cans, cafe ceiling lights, entry hall cans and track, wall sconces, outside cans, step and landscape transformers, Christmas plugs, cross lighting)
-- [ ] Confirm rows 1 to 3 and 17 of the [DMX patch sheet](../config/network/dmx-patch.csv): they say Area `Auditorium`, though the lobby controls cover only the lobby, and row 3 repeats Linear Right
+- [ ] Row 3 of the [DMX patch sheet](../config/network/dmx-patch.csv) repeats Linear Right. Should it be Linear Left?
 - [ ] Put each door deck's serial in `NETWORK_DOCKS` in build.py once it's up, so a full reset import puts it back in its group
 - [ ] Give each TV its VLAN 10 reservation on the Page, and put it in `TV_IPS` in build.py, which turns its connection on
 - [ ] Later: a schedule that switches the TVs from Announcements to Stream when the service starts
@@ -54,6 +48,15 @@ A [handoff doc for the planning agent](https://claude.ai/artifact/74m2CZr44RM6xN
 - [x] TV pages numbered with no gaps
 - [x] No night backstop yet: the night schedule stays off
 - [x] Saving a look doesn't happen from Home. Lights 1 to 3 only play, and until the Save screen a technician saves from Companion's web page. Built
+- [x] No rack deck for now: start with the entry door station, and add one later if needed. Dropped from build.py and the parts list; the bench deck joins the Entry Door group
+- [x] The entry door is the outside door
+- [x] The iPad lighting app is Luminair. Set it to sACN, universe 20, at a priority under 150 (the sACN default is 100). Bench test 5 checks it. See [Connect the iPad](05-lighting-setup.md#connect-the-ipad)
+- [x] The Page carries the Wing's boot time as about 15 seconds. Bench test 15 still times it, and `WING_BOOT_S` in build.py goes up if the first levels go missing
+- [x] The Bluetooth receiver, the Denon DN-200BR, plugs into the WING Rack and is powered from pod 1, so it comes on with the Wing. The Page names its outlet
+- [x] The Chauvet DMX distro is on the UPS, so the whole DMX path stays up with the gateway
+- [x] Rows 1 to 3 and 17 of the DMX patch sheet are the lobby's units: the lobby and the auditorium each have a UFMP8, kept on separate DMX, and the DLS packs are the lobby's. Their Area is now Linear and Chandeliers
+- [x] Keep the Soffit and Fireplace light areas until the lighting team sends its details
+- [x] The DIN Ethergate is specified (71031); nothing more is needed
 - [x] The WiiM is replaced: VLC on the Companion Mini PC plays a SharePoint-synced folder a playlist, into the Wing through a USB audio interface. Built: see [Audio setup](06-audio-setup.md#set-up-the-music-player)
 
 ## Earlier items

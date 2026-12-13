@@ -19,7 +19,7 @@ The TVs are on the deck too: the lobby controls have eight of the Page's ten, fo
 | Part that fails | What people notice | How to carry on |
 | --- | --- | --- |
 | Companion host | Buttons stop responding. Lights hold or go dark, depending on bench test 4 | Lighting iPad straight to the gateway, Wing app for audio |
-| The door station | The entry door stops responding | Use the rack station |
+| The door station | The entry door stops responding | Lighting iPad and Wing app, or Companion's web page on a laptop. There's no second station for now |
 | Lobby sACN DMX Gateway | Lighting control is lost | A spare ENTTEC DIN Ethergate Mk2 |
 | Wing Rack | All lobby audio stops | No fallback. It's on Juice Goose pod 1 and powers down with the audio; if the Juice Goose fails, its slide switch turns every outlet on |
 | The music player, VLC on the Companion Mini PC | Playlist stops | Use Bluetooth or the auditorium feed |

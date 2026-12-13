@@ -34,7 +34,7 @@ Companion holds the button layouts, the logic and the lights. Every page, artwor
 
 The Wing module's stable releases can't take expressions in their options, so every dial sets its fader from a variable instead: the level box's **Use Variables** is ticked, with a variable such as `$(custom:mic_level)`. Leave it that way. Version 2.4 converts these by itself when it's installed.
 
-The file holds pages, variables, triggers, connections, 161 artwork images, the Elgato Stream Deck surface integration, and two surface groups, Rack and Entry Door. It doesn't hold the decks themselves or passwords, so add those next, including VLC's password on the `music` connection. The TVs need no key. [TVs](15-tvs.md#setting-up-each-bravia-3-ii) has the settings on each TV, and the [TV sheet](../config/network/tvs.csv) lists them.
+The file holds pages, variables, triggers, connections, 161 artwork images, the Elgato Stream Deck surface integration, and one surface group, Entry Door. It doesn't hold the decks themselves or passwords, so add those next, including VLC's password on the `music` connection. The TVs need no key. [TVs](15-tvs.md#setting-up-each-bravia-3-ii) has the settings on each TV, and the [TV sheet](../config/network/tvs.csv) lists them.
 
 Companion 5 drives USB Stream Decks through a surface integration. A full reset replaces the integrations with the ones in the file, which is why the file carries the Elgato one. An import that resets surfaces from a file without it leaves every Stream Deck showing Offline.
 
@@ -42,20 +42,18 @@ The artwork lives in Companion's image library, and each key refers to it by nam
 
 ## Add the surfaces
 
-Every station is a Stream Deck +, and they all share the same pages. There are two for now: the rack deck on USB at the Companion host, and the entry door's deck on an Elgato Network Dock at the deck itself, on the Page's first Lobby StreamDeck drop, Lobby Pro 24 #1 port 10, with no adapter in the closet. Grant wants one door station for now, and more later if needed (2026-12-13). The Page's second drop, port 11, 192.168.40.13, is kept for a later station. The file includes a surface group for each deck, with its startup page and page permissions already set. Each door has its own group, because the decks in a group always show the same page. Companion knows decks by serial number, so a deck joins its group only once you add it, or once its serial is in build.py.
+Every station is a Stream Deck +, and they all share the same pages. There's one for now, at the entry door, which is the outside door: its deck sits on an Elgato Network Dock at the deck itself, on the Page's first Lobby StreamDeck drop, Lobby Pro 24 #1 port 10, with no adapter in the closet. Grant wants one station for now, with no deck at the rack, and more later if needed (2026-12-13). The Page's second drop, port 11, 192.168.40.13, is kept for a later station. The file includes a surface group for each deck, with its startup page and page permissions already set. Each door has its own group, because the decks in a group always show the same page. Companion knows decks by serial number, so a deck joins its group only once you add it, or once its serial is in build.py.
 
 | Group | Station | Starts on | Can use |
 | --- | --- | --- | --- |
-| Rack | USB on the Companion host | Page 1, Home | Every deck page |
-| Entry Door | Network Dock at 192.168.40.12, Lobby Pro 24 #1 port 10. TODO: confirm with the Page that this drop is the one at the entry door | Page 1, Home | Every deck page, until you lock it out of some |
+| Entry Door | At the outside door. Network Dock at 192.168.40.12, Lobby Pro 24 #1 port 10. TODO: confirm with the Page that this drop is the one at the outside door | Page 1, Home | Every deck page, until you lock it out of some |
 
 The file also carries a remote surface connection to the entry door's dock, at its address above, so a full reset import brings it back. Its deck's serial goes into `NETWORK_DOCKS` in build.py once it's up, and then the deck lands in its group by itself. A later door gets its own line in `DOOR_STATIONS` in build.py, and with it a group and a dock connection.
 
-1. Plug the rack Stream Deck + into the Companion host by USB. The install script handles Linux USB permissions.
-2. Power the entry door's dock from its switch port, which must give 802.3af PoE, then set its static address on the dock itself: 192.168.40.12.
-3. In Companion, open [Surfaces, then Remote Surfaces](https://github.com/bitfocus/companion/blob/main/docs/user-guide/3_config/surfaces.md). The file already has a connection to each door's dock. If one isn't listed, click **Add Connection** beside it in the **Discover Surfaces** panel, or use **Add Remote Surface Connection**, choose **elgato**, and type its address. A dock has no row on the Surfaces page until it has a connection. [Elgato's guide](https://www.elgato.com/explorer/products/stream-deck/how-to-set-up-stream-deck-network-dock/) covers the dock itself.
-4. In the Configured Surfaces list, click each deck and set **Surface Group** to its group. The rack goes in Rack, and the entry door's deck in Entry Door. Then put the door deck's serial in `NETWORK_DOCKS` in build.py, so the next import keeps it.
-5. On each Stream Deck +, turn off page turning by swiping the touch strip, so a stray swipe can't move a volunteer to another page.
+1. Power the entry door's dock from its switch port, which must give 802.3af PoE, then set its static address on the dock itself: 192.168.40.12.
+2. In Companion, open [Surfaces, then Remote Surfaces](https://github.com/bitfocus/companion/blob/main/docs/user-guide/3_config/surfaces.md). The file already has a connection to each door's dock. If one isn't listed, click **Add Connection** beside it in the **Discover Surfaces** panel, or use **Add Remote Surface Connection**, choose **elgato**, and type its address. A dock has no row on the Surfaces page until it has a connection. [Elgato's guide](https://www.elgato.com/explorer/products/stream-deck/how-to-set-up-stream-deck-network-dock/) covers the dock itself.
+3. In the Configured Surfaces list, click the deck and set **Surface Group** to Entry Door. Then put its serial in `NETWORK_DOCKS` in build.py, so the next import keeps it. The bench deck is already there, in Entry Door, so if it's the deck that goes to the door, there's nothing to do.
+4. On each Stream Deck +, turn off page turning by swiping the touch strip, so a stray swipe can't move a volunteer to another page.
 
 Groups also make a spare easy to swap in: put the new deck in the old one's group, and nothing else changes. Because every station is the same deck, one spare covers them all.
 
@@ -86,12 +84,12 @@ You can try the whole file at a desk before the church hardware exists. Lights a
 2. Import the file as above.
 3. Connect the deck:
    - **On USB:** open **Surfaces**. If the + shows **Offline**, check the right-hand panel (**Show Settings** on a narrow window): **Elgato Stream Deck** must be listed under surface integrations and turned on. If it's missing, choose **Add Surface Integration** and add it. Then press **Rescan USB**.
-   - **On a Network Dock:** the file connects to the bench dock at 192.168.0.138 by itself and puts its + in the **Rack** group, so there's nothing to do. For another dock, open **Surfaces, then Remote Surfaces**, find it in **Discover Surfaces**, and click **Add Connection**, then add it to `NETWORK_DOCKS` in build.py so the next import keeps it.
-4. On the Surfaces page, check the + is in the **Rack** group, or set its **Surface Group** to **Rack**. It shows page 1, Home.
+   - **On a Network Dock:** the file connects to the bench dock at 192.168.0.138 by itself and puts its + in the **Entry Door** group, so there's nothing to do. For another dock, open **Surfaces, then Remote Surfaces**, find it in **Discover Surfaces**, and click **Add Connection**, then add it to `NETWORK_DOCKS` in build.py so the next import keeps it.
+4. On the Surfaces page, check the + is in the **Entry Door** group, or set its **Surface Group** to **Entry Door**. It shows page 1, Home.
 
 A deck outside any group also starts on page 1, so it shows Home before you assign it.
 
-To try a door's group, set the +'s **Surface Group** to **Entry Door**. It works exactly like the rack until you take pages out of that group. Set it back to **Rack** when you finish.
+The bench deck then works exactly as the entry door station will, with every page until you take some out of that group.
 
 ## Loading a rebuilt file
 

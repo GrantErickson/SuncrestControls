@@ -14,8 +14,7 @@ The gateway is an [ENTTEC DIN Ethergate Mk2 PoE](https://support.enttec.com/user
 | Lights Off | Fades everything out, and remembers the look |
 | All Lights dial | Dims or brightens every light together, 5% a click, more when turned quickly. Turning it from off brings the look back. Push it to turn the lights off or on |
 | Linear dial | Sets just the linear house lights, 5% a click, more when turned quickly. Push it to put them back to the look |
-| Dimmer and Brighter, at the doors | Move every light 10% |
-| Hold a Lights key on the rack for 3 seconds | Saves the lights as they are now into that key. The key turns green and says Saved |
+| Save 1, 2 or 3 on Library page 22, from Companion's web page | Saves the lights as they are now into that look. Its key on Home turns green and says Saved. No key on the station saves (Grant, 2026-12-13) |
 
 ## The dimmers
 
@@ -54,7 +53,7 @@ Three DMX lines from the Chauvet distro go to wall-wash lighting, still to be ch
 
 In Channel use, a plain name such as `Dimmer` follows the area's level from 0 to 255. `Red up to 200` follows the level but tops out at 200, which sets a color mix that still dims. `Strobe = 0` holds a channel at that value. A dimmer output set to switch only can say `Switch`.
 
-Rows 1 to 3 and 17 already name some lights, with the Area `Auditorium`. These controllers serve the lobby, and the lobby controls cover only the lobby (Grant, 2026-12-13), so the Area is probably wrong: Linear for rows 1 to 3 and Chandeliers for row 17. TODO for Grant: confirm those rows, and whether row 3 should be Linear Left rather than a second Linear Right.
+Rows 1 to 3 and 17 name the first lights. They used to say Area `Auditorium`, but these are the lobby's units: the lobby and the auditorium each have their own ETC UFMP8, on separate DMX, and the DLS packs are the lobby's only (planning doc, 2026-12-13). So rows 1 to 3 now follow Linear, and row 17 Chandeliers. Label each UFMP8 with its room, and never patch an auditorium unit on universe 20. TODO for Grant: row 3 repeats Linear Right; should it be Linear Left?
 
 ## Wire the DMX
 
@@ -117,13 +116,13 @@ Every station and the schedule use the saved looks at once. Saving also writes t
 
 ## Connect the iPad
 
-The Page says the Lobby iPads are on Suncrest_Lobby, the VLAN 40 Wi-Fi, and control the lobby lights. For Luminair:
+The Page says the Lobby iPads are on Suncrest_Lobby, the VLAN 40 Wi-Fi, and control the lobby lights. The lighting app is Luminair (planning doc, 2026-12-13). It can send sACN or Art-Net, so set it to sACN:
 
 1. Join Suncrest_Lobby.
 2. Tap the status icon in the upper right and select sACN.
 3. Set the universe to 20 and confirm output is enabled.
 4. Send it unicast to the gateway at 192.168.40.20 if Luminair offers that. Multicast also works, and IGMP snooping on VLAN 40 keeps it off the other ports.
-5. If Luminair has an sACN priority setting, leave it at 100, or anything under Companion's 150.
+5. Keep Luminair's sACN priority under Companion's 150. The sACN default is 100. Check it on the bench, in [test 5](09-testing.md).
 
 For your own app, send sACN universe 20 to 192.168.40.20 at a priority under 150. It must send sACN, not Art-Net, since port 1 listens for sACN.
 

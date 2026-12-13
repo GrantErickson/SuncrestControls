@@ -98,7 +98,7 @@ Now                                                Proposed, for example
 
 ## 6. Return to Home
 
-**Built (Grant, 2026-12-13).** Once nobody has touched a key or dial for 60 seconds, each station on another page goes back to Home, the rack deck too. The 60 seconds is `HOME_AFTER_S` in build.py. The timer counts touches on every station together, which is fine with one door station. [Bench test 17](09-testing.md) checks it.
+**Built (Grant, 2026-12-13).** Once nobody has touched a key or dial for 60 seconds, each station on another page goes back to Home. The 60 seconds is `HOME_AFTER_S` in build.py. The timer counts touches on every station together, which is fine with one door station. [Bench test 17](09-testing.md) checks it.
 
 ## 7. More TVs than fit on one TVs page
 

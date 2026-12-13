@@ -1,7 +1,7 @@
 ID,Controller,Output,Universe,Start channel,Channels,End channel,Dimming,Light,Area,Location,Make and model,Fixtures,Load (W),Max load (W),Channel use,Status,Notes
-1,ETC UFMP8,1,20,1,1,1,0-10V,Linear Right,Auditorium,,,,,,Dimmer,Open,"Panel start address 1. Each zone's relay switches its circuit and its 0-10V output dims the drivers. Check the relay rating in ETC's manual. In the pantry off the kitchen, next to the service panel (the Page). First on Chauvet distro line 1 from the gateway (ENTTEC DIN Ethergate Mk2, port 1), then the PD804 and the PD408 (Grant, 2026-12-13). On the Page: 8 zones, the lobby linear lights plus a few other 0-10V zones. Electrician's list: 3 lobby linear zones on 2 circuits, 2 Outside zones on 2 circuits. Address, mode and circuit mapping TBD"
-2,ETC UFMP8,2,20,2,1,2,0-10V,Linear Center,Auditorium,,,,,,Dimmer,Open,
-3,ETC UFMP8,3,20,3,1,3,0-10V,Linear Right,Auditorium,,,,,,Dimmer,Open,
+1,ETC UFMP8,1,20,1,1,1,0-10V,Linear Right,Linear,,,,,,Dimmer,Open,"Panel start address 1. Each zone's relay switches its circuit and its 0-10V output dims the drivers. Check the relay rating in ETC's manual. In the pantry off the kitchen, next to the service panel (the Page). First on Chauvet distro line 1 from the gateway (ENTTEC DIN Ethergate Mk2, port 1), then the PD804 and the PD408 (Grant, 2026-12-13). On the Page: 8 zones, the lobby linear lights plus a few other 0-10V zones. Electrician's list: 3 lobby linear zones on 2 circuits, 2 Outside zones on 2 circuits. Address, mode and circuit mapping TBD"
+2,ETC UFMP8,2,20,2,1,2,0-10V,Linear Center,Linear,,,,,,Dimmer,Open,
+3,ETC UFMP8,3,20,3,1,3,0-10V,Linear Right,Linear,,,,,,Dimmer,Open,"TODO (Grant): repeats row 1's Linear Right; should it be Linear Left?"
 4,ETC UFMP8,4,20,4,1,4,0-10V,,,,,,,,Dimmer,Open,
 5,ETC UFMP8,5,20,5,1,5,0-10V,,,,,,,,Dimmer,Open,
 6,ETC UFMP8,6,20,6,1,6,0-10V,,,,,,,,Dimmer,Open,
@@ -15,7 +15,7 @@ ID,Controller,Output,Universe,Start channel,Channels,End channel,Dimming,Light,A
 14,DLS PD804-DMX-120,6,20,14,1,14,Forward phase,,,,,,,480,Dimmer,Open,
 15,DLS PD804-DMX-120,7,20,15,1,15,Forward phase,,,,,,,480,Dimmer,Open,
 16,DLS PD804-DMX-120,8,20,16,1,16,Forward phase,,,,,,,480,Dimmer,Open,
-17,DLS PD408-DMX-120,1,20,17,1,17,Forward phase,Chandeliers,Auditorium,,,,,960,Dimmer,Open,"Pack start address 17, proposed. 4 channels at 8 A, 1000 W each on the Page; DLS also lists 960 W at 120 V, so size to 960 until DLS confirms. LEDs must be TRIAC (forward phase) dimmable. DMX in and out on RJ45. In the pantry off the kitchen, next to the service panel (the Page). Address, mode and circuit mapping TBD"
+17,DLS PD408-DMX-120,1,20,17,1,17,Forward phase,Chandeliers,Chandeliers,,,,,960,Dimmer,Open,"Pack start address 17, proposed. 4 channels at 8 A, 1000 W each on the Page; DLS also lists 960 W at 120 V, so size to 960 until DLS confirms. LEDs must be TRIAC (forward phase) dimmable. DMX in and out on RJ45. In the pantry off the kitchen, next to the service panel (the Page). Address, mode and circuit mapping TBD"
 18,DLS PD408-DMX-120,2,20,18,1,18,Forward phase,,,,,,,960,Dimmer,Open,
 19,DLS PD408-DMX-120,3,20,19,1,19,Forward phase,,,,,,,960,Dimmer,Open,
 20,DLS PD408-DMX-120,4,20,20,1,20,Forward phase,,,,,,,960,Dimmer,Open,

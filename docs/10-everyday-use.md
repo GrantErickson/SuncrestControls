@@ -1,16 +1,12 @@
 # Everyday use
 
-Most people only need a door station. This section can be printed as a card for the rack and for volunteers.
+The station is at the entry door. This section can be printed as a card for volunteers.
 
 A key that glows with a bright ring is what's on now. A white ring marks the light or place you've picked for a dial. Grey keys with a lock mean someone is running the lights from the iPad.
 
-## At a door
+If the panels above the dials say **iPad**, someone is running an event. Ask them before changing anything.
 
-Every door works like the rack station below. Some doors may not have every page, so if **More** does nothing, use the rack station for that.
-
-If the panels above the dials say **iPad**, someone is running an event. Ask them, or go to the rack station.
-
-## At the rack station
+## At the station
 
 The top row is the lights, the bottom row is the sound, and the dials fine-tune both. The panel above each dial shows its value.
 
@@ -92,15 +88,15 @@ Saving a look isn't on the station. To change what Lights 1, 2 or 3 brings up, a
 | Problem | Try this |
 | --- | --- |
 | Door screen is blank | Wait one minute, then check the rack power |
-| The panels say iPad and no event is running | Press **More** on the rack station, then hold **iPad Mode** for one second |
+| The panels say iPad and no event is running | Press **More**, then hold **iPad Mode** for one second |
 | Lights keys are grey with a lock | Same as above |
-| Door buttons don't change the lights | Use the rack station, then call your technical contact |
+| The station's buttons don't change the lights | Check the panels don't say iPad, then call your technical contact |
 | One place has no sound | Press **More**, then **Audio Zones**, and tap the place. If the switch says **Turn On**, press it |
 | One area of lights is off or wrong | Press **More**, then **Light Control**, tap the area and turn the third dial. Lights 1, 2 or 3 also resets every area |
 | No sound, and the audio key is red | The sound system is off. Press **Auditorium** or **Music**, or **Turn Audio On** to turn it on with nothing playing |
 | No sound, and the audio key is grey, saying **Audio Starting** | The sound desk is starting up. Wait about 20 seconds. If the key stays grey for a minute, call your technical contact |
-| Nobody can hear the mic | Check the Mics panel on the rack. If it says **Off**, the sound system is off, so turn it on as above; the wireless mics start with it. If it says **Starting**, wait. If it says **Muted**, push the Mics dial, or turn it up |
-| The Volume or Mics panel says **NO WING** | The rack can't reach the sound desk. Call your technical contact |
+| Nobody can hear the mic | Check the Mics panel on the station. If it says **Off**, the sound system is off, so turn it on as above; the wireless mics start with it. If it says **Starting**, wait. If it says **Muted**, push the Mics dial, or turn it up |
+| The Volume or Mics panel says **NO WING** | The station can't reach the sound desk. Call your technical contact |
 | Music stopped | Press the playlist again. If it still doesn't play, call your technical contact: the music player runs on the Companion computer in the rack |
 | A TV shows the wrong thing | Press **More**, **TVs**, then that TV, and press what it should show |
 | A TV is blank on Local HDMI or USB | Check the laptop or the USB stick at that TV, or press **Announcements** |

@@ -40,7 +40,7 @@ Inside Companion the same 161 images live in the image library, stored once, and
 
 ## Pages
 
-Every station is a Stream Deck + with 8 keys, a touch strip and 4 dials, and they all share these pages. The rack and each door have their own surface group, which sets the pages that station may use. Every group starts on Home with every page, so to lock a door out of something, untick its page in that door's group.
+Every station is a Stream Deck + with 8 keys, a touch strip and 4 dials, and they all share these pages. Each station has its own surface group, which sets the pages it may use. There's one station for now, at the entry door, and no deck at the rack. Every group starts on Home with every page, so to lock a door out of something, untick its page in that door's group.
 
 The first two dials and the last one do the same thing on every page, so hands learn them. The third dial follows the page: Volume on Home, More, Playlists and the TV pages, the picked area on Light Control, Bluetooth on Audio Source, and the picked zone on Audio Zones.
 

@@ -120,6 +120,7 @@ Pleas ask questions and help me work through the best technical solution for thi
 68. **More answers (2026-12-13):** Shutdown option A. The backstage TVs are turned on and managed from the auditorium, so remove them from the lobby controls. The Wing's boot time is fine, and so is the wireless mics not working until the Wing is on. The lighting screens can be worked out once the specific lighting details are: buttons and knobs adjust the lights, and a separate screen holds the save buttons. Saving should probably sit behind a PIN or similar, while anyone can make custom changes that aren't saved.
 69. **Blank keys (2026-12-13):** Fine to wait on the TVs page's blank keys. Blank keys are fine generally; we don't need to fill them all.
 70. **Night, saving and music (2026-12-13):** No backstop at night yet. No, saving a lighting look should not happen from the main screen. Yes, replace the WiiM. Once done, make sure the handoff document is up to date to send to Grok.
+71. **Rack deck and the doc's answers (2026-12-13):** Yes, drop the rack deck and bring in the doc answers. Then commit and push. I'll give the doc to the other bot handling the docs.
 
 ## Decision log
 
@@ -127,6 +128,8 @@ Newest first. Add a row whenever a decision is made or changed.
 
 | Date | Decision | Status |
 |---|---|---|
+| 2026-12-13 | No rack deck for now: one Stream Deck + station, at the entry door, which is the outside door. The Rack surface group is gone, and the bench deck joins Entry Door. Parts list: one Stream Deck + | Built |
+| 2026-12-13 | From the planning doc's answers: the iPad app is Luminair (sACN, universe 20, priority under 150); the Denon DN-200BR is on pod 1 with the Wing; the Chauvet distro is on the UPS; the Page carries a 15 s Wing boot; DMX patch rows 1 to 3 and 17 are the lobby's units (Area Linear and Chandeliers; the auditorium's UFMP8 stays on its own DMX); Soffit and Fireplace stay until the lighting team's details | Recorded. Row 3 (Linear Left?) and port 10's door still open |
 | 2026-12-13 | Music: the WiiM Pro Plus is dropped. VLC on the Companion Mini PC plays one folder a playlist from `music_root` (`file:///srv/lobby-music`), synced down from SharePoint by rclone. The `music` connection is the videolan-vlc module at 127.0.0.1:8080, its password typed in after each import. A class-compliant USB audio interface carries it to the Wing's playlist inputs | Built. The interface model, the SharePoint library and the host's outbound internet pending |
 | 2026-12-13 | Saving a look is off Home: Lights 1 to 3 only play. Until the Save screen, a technician saves with Save 1 to 3 (`22/0/5` to `22/0/7`) and the Test button in Companion's web page | Built |
 | 2026-12-13 | No night backstop: the night schedule stays off | Decided |
@@ -220,6 +223,6 @@ Newest first. Add a row whenever a decision is made or changed.
 | 2026-11-04 | Launch with static looks and add active looks later | Decided |
 | 2026-11-04 | Use one system for lighting and audio, run by Bitfocus Companion with Stream Decks | Proposed, pending bench test |
 | 2026-11-04 | Speaker zones live in Wing Rack matrices | Proposed, pending bench test |
-| 2026-11-04 | Rack station is required and handles audio and lighting. Audio at the doors is optional | Decided |
+| 2026-11-04 | Rack station is required and handles audio and lighting. Audio at the doors is optional | Replaced on 2026-12-13: no rack deck for now; the entry door station has audio and lighting |
 | 2026-11-04 | Emergency lighting stays outside this system | Decided |
 | 2026-11-04 | Auditorium feed is an analog run to the Wing Rack | Decided |

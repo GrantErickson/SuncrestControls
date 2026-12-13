@@ -1,6 +1,6 @@
 # Summary
 
-One controller, Bitfocus Companion, will run lobby lighting, audio and TVs from identical Stream Deck + stations: one at the entry door and one beside the rack for now, with more doors later if needed. The core is configuration, not custom code. Lay people change playlists without touching it, by changing the songs in SharePoint folders.
+One controller, Bitfocus Companion, will run lobby lighting, audio and TVs from identical Stream Deck + stations: one at the entry door for now, with more later if needed. There's no deck at the rack (2026-12-13). The core is configuration, not custom code. Lay people change playlists without touching it, by changing the songs in SharePoint folders.
 
 The design is not final until the bench tests pass. Those tests are cheap, and they cover the few things the manufacturers' documents could not confirm.
 
@@ -19,7 +19,7 @@ The design is not final until the bench tests pass. Those tests are cheap, and t
 | 11 | Spotify playlists, a few to choose from | A streaming player with selectable playlists, under the church music license. Since 2026-12-13, VLC on the Companion Mini PC plays a SharePoint folder a playlist instead |
 | 12 | Bluetooth at the rack | A receiver in the rack, feeding one Wing input |
 | 13 | Technical people exist, lay people change content | Lay people change playlists outside Companion, in SharePoint. Since 2026-12-13 no key saves a look: a technician saves from Companion's web page until a Save screen with a PIN |
-| 17, 18 | A Stream Deck + at the rack, with a simple main page | Lights Off and Lights 1 to 3 on top, the audio power key, Auditorium, Music and More below |
+| 17, 18 | A Stream Deck + at the rack, with a simple main page | Lights Off and Lights 1 to 3 on top, the audio power key, Auditorium, Music and More below. The rack deck itself is dropped for now (2026-12-13): the entry door station has the same pages |
 | 20 | Dials for all lights, linear lights, volume and mics. Mics always on | Companion sends the lights itself, and the mics reach every zone through their own bus |
 | 28 | Volume follows what is selected, not the mains | The Volume dial moves the fader of whatever is playing |
 | 29 | Every station is a Stream Deck +, with the same functionality | All stations share one set of pages, and you lock doors out of pages in Companion |

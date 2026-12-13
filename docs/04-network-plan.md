@@ -25,12 +25,11 @@ The switch is Lobby Pro 24 #1, a UniFi USW Pro 24 PoE in the Lobby Rack.
 | Behringer WING Rack | 192.168.40.31, static. OSC on UDP 2223 | Lobby Pro 24 #1, port 2 | Juice Goose pod 1, on the Page. See [Audio power](06-audio-setup.md#audio-power) for the decision this needs |
 | Rack power, Juice Goose iP-1520 | 192.168.40.65, static. Console on UDP 30333 | Lobby Pro 24 #1, port 3 | Its own 20 A circuit |
 | Lobby sACN DMX Gateway | 192.168.40.20, static. sACN universe 20 | Lobby Pro 24 #1, port 4 | TODO: not in the Page values used here. It carries the lights, so it belongs on the UPS |
-| Entry Door station, a Stream Deck + on an Elgato Network Dock | 192.168.40.12, static, set on the dock | Lobby Pro 24 #1, port 10, a Lobby StreamDeck drop | 802.3af PoE from the switch. TODO for the Page: it lists ports 10 and 11 as plain RJ45, and should say PoE |
+| Entry Door station, at the outside door, a Stream Deck + on an Elgato Network Dock | 192.168.40.12, static, set on the dock | Lobby Pro 24 #1, port 10, a Lobby StreamDeck drop | 802.3af PoE from the switch. TODO for the Page: it lists ports 10 and 11 as plain RJ45, and should say PoE |
 | Spare Lobby StreamDeck drop, kept for a later station | 192.168.40.13, kept free | Lobby Pro 24 #1, port 11 | 802.3af PoE from the switch, once a station uses it |
-| Rack station, a Stream Deck + | No address | USB on the Companion host | From the host |
 | Speaker plug 1, Kasa EP10 | TODO: not on the Page. A DHCP reservation on VLAN 40 | Suncrest_Lobby Wi-Fi, 2.4 GHz | At the speaker |
 | Speaker plug 2, Kasa EP10 | TODO: not on the Page. A DHCP reservation on VLAN 40 | Suncrest_Lobby Wi-Fi, 2.4 GHz | At the speaker |
-| Denon DN-200BR Bluetooth receiver | TODO: not on the Page. Companion doesn't talk to it | Rack | TODO |
+| Denon DN-200BR Bluetooth receiver | None: Companion doesn't talk to it | Lobby Rack, into the WING Rack's inputs | Juice Goose pod 1, with the Wing |
 | AV Wi-Fi access point | TODO: not on the Page. The Page has the Suncrest_Lobby SSID, but not the access point that serves the speaker plugs | TODO | PoE |
 | Lighting iPad | TODO: the Page puts the Lobby iPads on Suncrest_Lobby, DHCP .100 to .250. The old plan gave it a static address | Suncrest_Lobby Wi-Fi | Battery |
 | Wing app iPad | TODO: the same | Suncrest_Lobby Wi-Fi | Battery |
@@ -60,7 +59,7 @@ Video reaches the TVs over SDI, not the network. The WING Rack, the Juice Goose 
 4. On Suncrest_Lobby, keep a 2.4 GHz band for the Kasa plugs, make sure it reaches the powered speakers, and let wired devices reach its clients, so Companion can reach the plugs.
 5. Add the two rules above on the UDM, and no others for these devices.
 6. Allow internet for the Kasa plugs while they're set up in the Kasa app. The Companion host now plays the music, synced from SharePoint (Grant, 2026-12-13), so it needs outbound HTTPS to Microsoft 365 all the time. Allow it that, and anything more only during planned updates. TODO: confirm with Grant and add it to the Page.
-7. Keep the Companion host on the always-on UPS, as the Page has it. Companion sends the lights, so Lobby Pro 24 #1 and the sACN gateway carry them too. TODO: confirm with the Page that both are on the always-on UPS.
-8. Companion sends sACN unicast to the gateway at 192.168.40.20, so it doesn't depend on multicast. A lighting app may send multicast instead, and IGMP snooping keeps that off the other ports.
+7. Keep the Companion host on the always-on UPS, as the Page has it. Companion sends the lights, so Lobby Pro 24 #1, the sACN gateway and the Chauvet DMX distro carry them too. Every switch is on a UPS, the gateway takes PoE from Lobby Pro 24 #1, and the distro is on the UPS (Grant, 2026-12-13).
+8. Companion sends sACN unicast to the gateway at 192.168.40.20, so it doesn't depend on multicast. The lighting app, Luminair, may send multicast instead, and IGMP snooping keeps that off the other ports.
 
 [ENTTEC recommends wired connections where possible](https://support.enttec.com/dmx/edmx-art-net-sacn-networking/edmx-art-net-sacn-sending-over-wifi). For important events, consider a USB-C Ethernet adapter on the lighting iPad instead of Wi-Fi.

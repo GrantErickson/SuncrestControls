@@ -83,14 +83,14 @@ The [Page](04-network-plan.md) sets what goes on each pod:
 
 | Outlet | Plug in, from the Page | Order |
 | --- | --- | --- |
-| Pod 1 | The Behringer WING Rack, the four existing Shure SLX wireless receivers (two handhelds, two bodypacks), and a reserved future wireless antenna distro | On first and off last. Grant puts the Wing's boot at about 15 seconds; the Page says 20 to 30 seconds to boot and settle |
+| Pod 1 | The Behringer WING Rack, the Denon DN-200BR Bluetooth receiver, the four existing Shure SLX wireless receivers (two handhelds, two bodypacks), and a reserved future wireless antenna distro | On first and off last. The Wing takes about 15 seconds to boot, as Grant puts it and the Page now carries |
 | Pod 2 | A delay buffer, or spare | Comes on with the amplifiers, once the Wing has booted |
 | Pod 3 | The Rockville ROCK MATRIX 4, the 70V amplifier, and the existing 500 W outside speaker amplifier | On last and off first, so the speakers don't pop |
 | Unswitched | Nothing on the Page. The old plan put the WiiM here, and the WiiM is gone: music plays from the Companion Mini PC, on the UPS (Grant, 2026-12-13) | Always on |
 
-The Bluetooth receiver plugs into a WING Rack input in the Lobby Rack (Grant, 2026-12-13). Its power outlet isn't on the Page yet. Pod 1 would suit it, since it only plays through the Wing.
+The Bluetooth receiver, the Denon DN-200BR, plugs into a WING Rack input in the Lobby Rack and is powered from pod 1, so it comes on and goes off with the Wing (Grant and the planning doc, 2026-12-13). Its outlet on pod 1 is for the Page to name.
 
-The Page also shows a CyberPower CPS1215RMS always-on PDU in the Lobby Rack, for the Chauvet DMX distro and the rack light. Companion doesn't control it.
+The Page also shows a CyberPower CPS1215RMS always-on PDU in the Lobby Rack, for the Chauvet DMX distro and the rack light. The distro is on the UPS, so the DMX path stays up with the gateway (planning doc, 2026-12-13). Companion doesn't control it.
 
 ### Turning the audio on and off
 

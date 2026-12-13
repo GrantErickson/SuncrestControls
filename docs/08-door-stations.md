@@ -1,8 +1,8 @@
 # Door stations
 
-Every door station is a Stream Deck +, the same as the rack, with the same pages. Start with a sensible height and each door [locked out of the pages it doesn't need](07-companion-setup.md#lock-a-door-out-of-pages), and add a PIN lockout or covers only if real use shows a need. Both starting steps are free, and a door's pages can be changed later without touching the wall.
+Every door station is a Stream Deck +, with the same pages. Start with a sensible height and each door [locked out of the pages it doesn't need](07-companion-setup.md#lock-a-door-out-of-pages), and add a PIN lockout or covers only if real use shows a need. Both starting steps are free, and a door's pages can be changed later without touching the wall.
 
-There is one door station for now, at the entry door, and more can come later if needed (Grant, 2026-12-13). The lobby has two UniFi-controlled doors, the outside door and the kitchen door. The entry door's deck sits on an Elgato Network Dock on the [Page's](04-network-plan.md) first Lobby StreamDeck drop, Lobby Pro 24 #1 port 10, at 192.168.40.12 on VLAN 40, powered by the drop, with no adapter in the closet. The dock needs [802.3af PoE](https://www.elgato.com/explorer/products/stream-deck/how-to-set-up-stream-deck-network-dock/), but the Page lists the port as plain RJ45, so its label should say PoE. The Page's second drop, port 11, 192.168.40.13, is kept for a later station. TODO: confirm with the Page which door each drop is at.
+There is one station for now, at the entry door, which is the outside door, and more can come later if needed. There's no deck at the rack (Grant, 2026-12-13). The lobby has two UniFi-controlled doors, the outside door and the kitchen door. The entry door's deck sits on an Elgato Network Dock on the [Page's](04-network-plan.md) first Lobby StreamDeck drop, Lobby Pro 24 #1 port 10, at 192.168.40.12 on VLAN 40, powered by the drop, with no adapter in the closet. The dock needs [802.3af PoE](https://www.elgato.com/explorer/products/stream-deck/how-to-set-up-stream-deck-network-dock/), but the Page lists the port as plain RJ45, so its label should say PoE. The Page's second drop, port 11, 192.168.40.13, is kept for a later station. TODO: confirm with the Page that port 10's drop is the one at the outside door.
 
 | Protection | Stops | Cost | Downside |
 | --- | --- | --- | --- |
@@ -17,7 +17,7 @@ US accessibility rules commonly cap controls at about 48 inches above the floor.
 
 Every station is a [Stream Deck +](https://www.bhphotovideo.com/c/product/1972608-REG/elgato_stream_deck_with.html/overview): 8 keys, a touch strip and 4 dials. Using one deck everywhere means any deck can replace any other, and one spare covers every station. The test + already runs on a Network Dock.
 
-The cost is a less wall-friendly shape. I found no Elgato wall mount for the Stream Deck +, and its dials need room for fingers, so plan on a shallow shelf or a custom angled plate at each door, the same as at the rack.
+The cost is a less wall-friendly shape. I found no Elgato wall mount for the Stream Deck +, and its dials need room for fingers, so plan on a shallow shelf or a custom angled plate at each door.
 
 The 15-key [Stream Deck Module](https://www.elgato.com/ww/en/p/stream-deck-module-15-keys), which suits a flush wall better, was the earlier plan for the doors. It has no dials or touch strip, so choosing it again would mean separate door pages.
 

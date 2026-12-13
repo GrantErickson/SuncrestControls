@@ -6,10 +6,10 @@ Buy one Stream Deck + with a Network Dock and the Lobby sACN DMX Gateway first, 
 | --- | --- | --- | --- |
 | 1 | Cut power to the dock and Companion, repeatedly | The door reconnects by itself within a minute | Use [Companion Satellite](https://companion.free/user-guide/surfaces/satellite) on a Pi at the door |
 | 2 | Leave the door station running for two weeks | No dropped connections | Same as test 1 |
-| 3 | Press Lights Off and Lights 1 to 3 from a door and the rack, then turn both light dials | Each look fades in over 2 seconds, and the dials move the lights smoothly with no steps or flicker | Raise the Quick fade in `22/1/2`, or lower the `dmx` connection's fade interval, `timer_fast` in build.py |
+| 3 | Press Lights Off and Lights 1 to 3 from the station, then turn both light dials | Each look fades in over 2 seconds, and the dials move the lights smoothly with no steps or flicker | Raise the Quick fade in `22/1/2`, or lower the `dmx` connection's fade interval, `timer_fast` in build.py |
 | 4 | With the lights on, stop Companion, wait a minute, then start it. Then pull the Companion host's network cable instead | Record whether the gateway holds the last look or goes dark, both when Companion ends its sACN stream cleanly and when the stream just stops (sACN drops a silent source after 2.5 seconds). Either way, the look returns 5 seconds after Companion starts | If dark is unacceptable, look for a hold-last-look setting on the gateway, or plan the lighting iPad as the fallback |
-| 5 | Open the lighting app on the iPad, sending sACN universe 20 over Suncrest_Lobby, and move a fader. Then hold iPad Mode, and move it again. Then hold iPad Mode again with the app still open | Before iPad Mode the lights ignore the iPad. In iPad Mode the gateway follows the iPad within about 5 seconds of the fade ending, with smooth control and no flicker. Leaving iPad Mode, Companion takes the lights back at once and the look fades in | Check the gateway's port 1 merging is HTP and the app's sACN priority is under Companion's 150. If the gateway ignores priority, tell Grant |
-| 6 | Close the lighting app during iPad Mode | The lights do something acceptable | Check the gateway's lost-source settings |
+| 5 | Open Luminair on the iPad, set to sACN, sending sACN universe 20 over Suncrest_Lobby, and move a fader. Then hold iPad Mode, and move it again. Then hold iPad Mode again with the app still open | Before iPad Mode the lights ignore the iPad. In iPad Mode the gateway follows the iPad within about 5 seconds of the fade ending, with smooth control and no flicker. Leaving iPad Mode, Companion takes the lights back at once and the look fades in | Check the gateway's port 1 merging is HTP and the app's sACN priority is under Companion's 150. If the gateway ignores priority, tell Grant |
+| 6 | Close Luminair during iPad Mode | The lights do something acceptable | Check the gateway's lost-source settings |
 | 7 | Set the light dials at the station, run Save 2 (`22/0/6`) with its Test button in Companion's web page, then pick Lights 3 and back to Lights 2. Then hold Lights 2 for 5 seconds | Lights 2 turns green and says Saved, and returns exactly as saved. An export shows the new values as startup values. Holding Lights 2 only plays it and saves nothing | Check the Save block on page 22 |
 | 8 | Change sends, mutes and faders from Companion | All 20 sends and 5 matrices respond | Send OSC directly on port 2223, such as `/bus/14/send/MX1/on` |
 | 9 | Keep the Wing app open while using Companion | Button status stays correct | See the note below |
@@ -29,12 +29,12 @@ Test 9 matters because the Wing [allows one active subscription](https://github.
 
 1. **Bench.** Run the tests above.
 2. **Lighting and doors.** Set the patch, save the three looks in the room, install door stations, and hand them to volunteers.
-3. **Audio.** Configure the Wing Rack and build the rack station.
+3. **Audio.** Configure the Wing Rack, the Juice Goose and the music player.
 4. **Extras.** Add the schedule and active looks.
 
 ## Commissioning checklist
 
-- [ ] Every look works from every door and from the rack, and the dials work
+- [ ] Every look works from the station, and the dials work
 - [ ] Every zone plays each source, and only the chosen one
 - [ ] Zone levels are set during a real service
 - [ ] Turning off the whole rack and back on returns the last look
