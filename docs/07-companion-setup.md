@@ -30,7 +30,7 @@ Companion holds the button layouts, the logic and the lights. Every page, artwor
 | `power` | [generic-tcp-udp](https://github.com/bitfocus/companion-module-generic-tcp-udp) | UDP to 192.168.40.65, port 30333, the Juice Goose iP-1520 that sequences the rack's switched outlets |
 | `speaker1`, `speaker2` | [tplink-kasasmartplug](https://github.com/bitfocus/companion-module-tplink-kasasmartplug) | Plug IP 192.168.40.x for both, network scan off, polling on. The Kasa plugs on the powered speakers. **Off**: TODO, the plugs aren't on the Page yet |
 | `atem` | [bmd-atem](https://github.com/bitfocus/companion-module-bmd-atem) | 192.168.30.20 on VLAN 30, model 4 M/E Constellation HD. The production ATEM, which feeds each TV from its own output. Needs the UDM rule from 192.168.40.10 on UDP 9910 |
-| `tv1`, `tv2`, `tv5`, `tv6` | [generic-tcp-udp](https://github.com/bitfocus/companion-module-generic-tcp-udp) | TCP to 192.168.10.x, port 20060, Sony's Simple IP control, for Lobby Main, Lobby Side, Kitchen and Meeting Room. **Off**: TODO, each TV's VLAN 10 reservation isn't assigned yet. Needs the UDM rule from 192.168.40.10 on TCP 20060. Stage Right (`tv7`) and Stage Left (`tv8`) are turned on by hand for now (Grant, 2026-12-13), so they get no connection, and the four TVs still to come none until they're installed |
+| `tv1`, `tv2`, `tv5`, `tv6` | [generic-tcp-udp](https://github.com/bitfocus/companion-module-generic-tcp-udp) | TCP to 192.168.10.x, port 20060, Sony's Simple IP control, for Lobby Main, Lobby Side, Kitchen and Meeting Room. **Off**: TODO, each TV's VLAN 10 reservation isn't assigned yet. Needs the UDM rule from 192.168.40.10 on TCP 20060. The four TVs still to come get none until they're installed. The two backstage TVs are turned on and managed from the auditorium, so they're not in the file (Grant, 2026-12-13) |
 
 The Wing module's stable releases can't take expressions in their options, so every dial sets its fader from a variable instead: the level box's **Use Variables** is ticked, with a variable such as `$(custom:mic_level)`. Leave it that way. Version 2.4 converts these by itself when it's installed.
 
@@ -114,11 +114,10 @@ A full reset clears the rest of Companion as well, so the file carries what woul
 | 5 | Audio Source | Every station, unless locked out |
 | 6 | Audio Zones | Every station, unless locked out |
 | 7 | TVs | Every station, unless locked out |
-| 8, 9 | Lobby Main TV, Lobby Side TV | Every station, unless locked out |
-| 12 to 15 | Kitchen TV, Meeting Room TV, Stage Right TV, Stage Left TV | Every station, unless locked out |
-| 20 to 25, 27 to 29 | Library, the shared building blocks | No surface |
+| 8 to 11 | Lobby Main TV, Lobby Side TV, Kitchen TV, Meeting Room TV | Every station, unless locked out |
+| 20 to 27 | Library, the shared building blocks | No surface |
 
-The Library is why this stays maintainable. Each real key runs a Library block with **Button: Trigger press and release**, so a change happens in one place. A TV's page is 7 plus its number, so it stays put as the other TVs are installed. Pages 10, 11, 16 and 17 wait for the four TVs still to come, and 18, 19 and 26 are empty.
+The Library is why this stays maintainable. Each real key runs a Library block with **Button: Trigger press and release**, so a change happens in one place. The TV pages follow TVs in roster order, with no gaps, so when one of the four TVs still to come is installed, the pages after it move along. Pages 12 to 19 are empty.
 
 ## The main page
 
@@ -126,6 +125,8 @@ The Library is why this stays maintainable. Each real key runs a Library block w
 | --- | --- | --- | --- | --- |
 | **Bottom row** | **Turn Audio Off**, or **Turn Audio On** | **Auditorium** | **Music** | **More** |
 | **Dials** | **All Lights** | **Linear** | **Volume** | **Mics** |
+
+**Closing up** (Grant, 2026-12-13). A tap on **Lights Off** fades the lights out. For the next 10 seconds the key reads **Hold: All Off**, and the touch strip spells it out across its four panels: HOLD Lights Off, FOR 3 seconds, TURNS OFF lights, audio, AND the TVs. Holding Lights Off for 3 seconds runs Close Up: the lights, every TV and the audio go off, iPad Mode ends, and the key shows a check and says **All Off** for two seconds. Another tap starts the 10 seconds again. The hint shows only on Home, and works in iPad Mode too.
 
 The touch strip shows each dial's value and a level bar above it. The first two dials and the last one do the same thing on every page. The third dial follows the page: Volume on Home, More, Playlists and the TV pages, the picked area on Light Control, Bluetooth on Audio Source, and the picked zone on Audio Zones.
 
@@ -169,7 +170,7 @@ More is the jumping-off point. Its dials match Home's, and **Home** is in the bo
 - **Audio Zones** has a key for each zone: Lobby, Main Entry, North Entry, Bathrooms and Vestibule. Tap one to pick it. The switch beside Vestibule names the picked zone and turns it on or off: green and saying Turn Off while it plays, red and saying Turn On while it's off. A zone switched on plays what the other zones are playing, or the source played last if nothing is, and turns the audio system on if it's off. The third dial, Zone, sets the picked zone's volume.
 
 - **Turn TVs Off** or **Turn TVs On** switches every TV at once. It's green while any TV is on, saying Turn TVs Off, with how many are on when it isn't all of them. It's red while they're all off, saying Turn TVs On, and a press turns each TV on showing its default.
-- **TVs** opens a page with a key for each installed TV: Lobby Main, Lobby Side and Stage Left on the top row, then Kitchen, Meeting Room, Stage Right and Home. The top row's last key is a blank spare. Each is green while that TV is on, with what it shows above its name, and red while it's off. Tap one to open that TV's page. Stage Right and Stage Left are turned on by hand for now, so their keys only pick what their ATEM output shows.
+- **TVs** opens a page with a key for each installed TV: Lobby Main and Lobby Side on the top row, then Kitchen, Meeting Room and Home. The other three keys are blank. Each is green while that TV is on, with what it shows above its name, and red while it's off. Tap one to open that TV's page.
 - **Each TV's page** starts with a switch that names the TV: green and saying Turn Off while it's on, red and saying Turn On while it's off. The next six keys choose what it shows: Stream, Announcements, Custom, SDI, USB and Local HDMI. The one it shows is lit, and choosing one turns the TV on. Back returns to TVs, whose last key is Home. [TVs](15-tvs.md) has the defaults and how the TVs connect.
 
 Blank keys show their piece of the page's picture and do nothing.
@@ -219,7 +220,7 @@ Any station that can open More can leave iPad Mode. Lock a door out of More to k
 
 ## Close Up
 
-**Close Up** is a Library block, `22/2/6`, that leaves iPad Mode, turning the `dmx` connection back on, then turns off the lights, every TV and the audio system, so the doors can't stay locked. The night schedule runs it, and no key does. To shut down by hand, press **Lights Off** and **Turn Audio Off** on Home, and **Turn TVs Off** on More.
+**Close Up** is a Library block, `22/2/6`, that leaves iPad Mode, turning the `dmx` connection back on, then turns off the lights, every TV and the audio system, so the doors can't stay locked. Holding **Lights Off** on Home for 3 seconds runs it, through the `22/3/1` Close Up Now block, which also shows the check on the key. The `22/3/0` Close Hint block shows the hint after a tap. The night schedule runs Close Up too.
 
 ## The startup and Wing refresh triggers
 

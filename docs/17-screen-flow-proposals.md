@@ -8,29 +8,27 @@ The grids show the 8 keys of a Stream Deck +, top row first. A key address reads
 
 | # | Item | Where it stands |
 | --- | --- | --- |
-| 1 | Back and Home | Waiting for an answer |
-| 2 | Shutting everything down | Grant: a hold is fine only if the deck shows it. Two ways below |
-| 3 | Saving a look | Grant: off Home, with a confirmation. Where it goes is below |
+| 1 | Back and Home | Waiting for an answer. TVs now has room for Back without moving a key |
+| 2 | Shutting everything down | Built: option A (Grant, 2026-12-13) |
+| 3 | Saving a look | Later, with the lighting details. Grant's direction is below |
 | 4 | A locked-out More key | Doesn't apply: one station, with every page |
 | 5 | Audio Source's blank keys | Explained again below |
 | 6 | Return to Home | Built, after 60 seconds untouched |
-| 7 | Ten TVs | Later, once the church has lived in the space |
+| 7 | More TVs than fit | Later, once the church has lived in the space |
 
 ## 1. Back and Home work differently from page to page
 
-**Now.** Audio Source (5) and Audio Zones (6) have Back, to More, and Home. Playlists (3), Light Control (4) and TVs (7) have Home only, so getting back to More takes two presses, Home then More. A TV's page (8 and on) has Back, to TVs, and no Home, so Home takes two presses, Back then Home.
+**Now.** Audio Source (5) and Audio Zones (6) have Back, to More, and Home. Playlists (3), Light Control (4) and TVs (7) have Home only, so getting back to More takes two presses, Home then More. A TV's page (8 to 11) has Back, to TVs, and no Home, so Home takes two presses, Back then Home.
 
-Playlists and Light Control use all 8 keys, 7 items and Home, so a Back key there means moving or dropping an item. TVs has room now that it shows only the 6 installed TVs.
+Playlists and Light Control use all 8 keys, 7 items and Home, so a Back key there means moving or dropping an item. TVs now shows only the 4 lobby TVs, since the backstage TVs went to the auditorium, so it has three blank keys.
 
-**Proposal for TVs.** Move Stage Right up into the spare key and put Back where it was, so TVs matches Audio Source and Audio Zones.
+**Proposal for TVs.** Put Back in the blank key beside Home, so TVs matches Audio Source and Audio Zones. No key moves.
 
 ```
-Now                                              Proposed
-| Lobby Main | Lobby Side | Stage Left  | -    |   | Lobby Main | Lobby Side | Stage Left | Stage Right |
-| Kitchen    | Meeting Rm | Stage Right | Home |   | Kitchen    | Meeting Rm | Back       | Home        |
+Now                                             Proposed
+| Lobby Main | Lobby Side | -  | -    |         | Lobby Main | Lobby Side | -    | -    |
+| Kitchen    | Meeting Rm | -  | Home |         | Kitchen    | Meeting Rm | Back | Home |
 ```
-
-Cost: Stage Right moves from `7/1/2` to `7/0/3`. It uses the spare key, which item 7 also needs later.
 
 **Proposal for each TV's page.** Two choices:
 
@@ -43,57 +41,37 @@ Now                                             B
 | SDI      | USB    | Local HDMI    | Back   |   | SDI      | Local HDMI | Back          | Home   |
 ```
 
-**Playlists and Light Control.** Leave them with Home only, since both are a press from More and Home is where people usually go next. The other way is to drop a playlist or a light area to make room for Back.
+**Playlists and Light Control.** Leave them with Home only, since both are a press from More and Home is where people usually go next. Light Control waits for the lighting details anyway (item 3).
 
-**Recommended:** move Stage Right and add Back on TVs, A for the TV pages, and leave Playlists and Light Control as they are. Grant's rule, that people shouldn't generally have to leave the main screen, and the return to Home (item 6) make this less pressing.
+**Recommended:** Back on TVs, A for the TV pages, and leave Playlists as it is. Grant's rule, that people shouldn't generally have to leave Home, and the return to Home (item 6) make this less pressing.
 
-**Question, still open:** Move Stage Right and add Back on TVs? A or B for the TV pages? Leave Playlists and Light Control as they are?
+**Question, still open:** Back on TVs? A or B for the TV pages?
 
-## 2. Shutting everything down takes four presses over two screens
+## 2. Shutting everything down
 
-**Now.** Lights Off and Turn Audio Off on Home, then More, then Turn TVs Off. A Close Up block exists in the Library, `22/2/6`: it leaves iPad Mode and turns off the lights, every TV and the audio. No key runs it. Only the night schedule does, at 22:00, and that schedule is off at first.
-
-**Grant (2026-12-13):** if it's a hold, the deck has to say so, perhaps with a message after a press saying to hold to shut the system down. Open to ideas.
-
-**Options.** Both keep Lights Off where it is, so nothing moves on Home.
-
-- **A. A tap shows how, a hold does it.** A tap on Lights Off fades the lights out, as now. For the next 10 seconds the key reads **Hold: All Off**, and the touch strip, across all four panels, reads **Hold Lights Off for 3 seconds to turn off everything: lights, audio and TVs**. Holding the key for 3 seconds runs Close Up, and the key shows a check. The message appears exactly when someone is closing up, so nobody has to be shown it, and a hold is hard to do by accident.
-- **B. A second tap, no hold.** After Lights Off, while the audio or a TV is still on, the key changes to **All Off** for 10 seconds. A tap on it turns off the audio and the TVs. There's nothing to learn, because the key says what it does. The cost: a quick double tap during an event would turn the audio off, so the key changes only after the lights finish fading, 2 seconds.
+**Built: option A (Grant, 2026-12-13).** A tap on **Lights Off** fades the lights out, as before. For the next 10 seconds the key reads **Hold: All Off**, with the power symbol, and the touch strip spells it out across its four panels. Holding Lights Off for 3 seconds runs Close Up: the lights, every TV and the audio go off, iPad Mode ends, and the key shows a check and says **All Off**. Another tap starts the 10 seconds again. The hint shows only on Home, and works in iPad Mode too. [Bench test 18](09-testing.md) checks it, and the last card in [Stream Deck pages](14-stream-deck-pages.md#pages) shows it.
 
 ```
-A: after a tap on Lights Off
-| Hold: All Off | Lights 1   | Lights 2 | Lights 3 |
-| Turn Audio Off | Auditorium | Music   | More     |
-strip: Hold Lights Off for 3 seconds to turn off everything: lights, audio and TVs
-
-B: after a tap on Lights Off, while audio or a TV is on
-| All Off       | Lights 1   | Lights 2 | Lights 3 |
-| Turn Audio Off | Auditorium | Music   | More     |
+Home, after a tap on Lights Off
+| Hold: All Off  | Lights 1   | Lights 2 | Lights 3 |
+| Turn Audio Off | Auditorium | Music    | More     |
+strip: HOLD Lights Off | FOR 3 seconds | TURNS OFF Lights, audio | AND the TVs
 ```
 
-Either way, turn on the night schedule as a backstop, so anything left on goes off at 22:00.
-
-**Recommended:** A, since it's Grant's idea and the safer of the two.
-
-**Question:** A or B? Or another idea?
+The night schedule, which runs the same Close Up at 22:00, is still turned off. Turning it on as a backstop is Grant's call: it would also end an evening event that runs past 22:00.
 
 ## 3. Saving a look
 
-**Now.** Holding Lights 1, 2 or 3 on Home for 3 seconds saves the lights as they are into that look, at once, with no confirmation.
+**Now.** Holding Lights 1, 2 or 3 on Home for 3 seconds saves the lights as they are into that look, at once, with no confirmation. It stays that way until the lighting screens are worked out.
 
-**Grant (2026-12-13):** a confirmation is fine, and saving shouldn't be on Home. The Home keys should just work.
+**Grant (2026-12-13).** The lighting screens wait until the lighting details are worked out: which loads go on which dimmer channels, and so the light areas. His direction for then:
 
-**Proposal.** Lights 1 to 3 on Home become tap only. Saving moves to Light Control, where people set the areas, as a **Save Look** key. It opens a small Save page with Lights 1, Lights 2 and Lights 3. Tapping one turns it into **Tap again to save** for 5 seconds. A second tap saves, and the key shows a check. Doing nothing, or pressing anything else, cancels.
+- Keys and dials adjust the lights. Anyone can make changes, and they aren't saved.
+- A separate screen holds the save buttons, Lights 1 to 3, and saving there asks for a confirmation.
+- Saving should probably sit behind a PIN or something like it.
+- Saving comes off Home, so the Home keys just play the looks.
 
-```
-Light Control, proposed                               Save page, new
-| Cafe   | Chandeliers | Entry Hall | Sconces |      | Lights 1 | Lights 2 | Lights 3 | -    |
-| Soffit | Save Look   | Outside    | Home    |      | -        | -        | Back     | Home |
-```
-
-**Cost.** Light Control is full, 7 areas and Home, so one area gives way. Soffit or Fireplace is the natural one: neither is on the Page's list of candidate loads, and the lobby lighting isn't worked out yet, so the areas will change anyway. The grid shows Fireplace giving way. The Save page is a new page after the TV pages, which renumbers nothing before it.
-
-**Question:** Save Look on Light Control in place of Fireplace, Soffit or another area?
+**Notes for then.** Companion's own PIN lock covers a whole station, not one page or action, so a PIN only for saving means a keypad page built from keys, four digits and a Clear, with the code in a custom variable. A lighter choice is a hidden way in, such as holding a key on Light Control for 5 seconds, which keeps casual hands out but isn't a lock. Light Control is full, 7 areas and Home, so the way to the Save screen takes the place of an area, which the lighting design will settle.
 
 ## 4. A station locked out of More still shows the More key
 
@@ -122,6 +100,6 @@ Now                                                Proposed, for example
 
 **Built (Grant, 2026-12-13).** Once nobody has touched a key or dial for 60 seconds, each station on another page goes back to Home, the rack deck too. The 60 seconds is `HOME_AFTER_S` in build.py. The timer counts touches on every station together, which is fine with one door station. [Bench test 17](09-testing.md) checks it.
 
-## 7. Ten TVs don't fit on one TVs page
+## 7. More TVs than fit on one TVs page
 
-**Later (Grant, 2026-12-13),** once the church has lived in the space. TVs holds the 6 installed TVs, a spare key and Home, and the 4 future TVs, Cafe TV #1 and #2, the Mission Wall and the Fireplace Mantle, don't fit. The idea for then: split TVs in two, the lobby's TVs on the first page and the rest on an Other TVs page reached from it.
+**Later (Grant, 2026-12-13),** once the church has lived in the space. TVs holds the 4 lobby TVs, three blank keys and Home. The 4 future TVs, Cafe TV #1 and #2, the Mission Wall and the Fireplace Mantle, make 8, which don't fit beside Home on 8 keys. The idea for then: the most-used TVs on the first page, and the rest on a second TVs page reached from it.

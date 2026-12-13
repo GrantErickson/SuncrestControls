@@ -16,7 +16,8 @@ The top row is the lights, the bottom row is the sound, and the dials fine-tune 
 
 | Press | What happens |
 | --- | --- |
-| Lights Off | The lights fade out, and the key turns red |
+| Lights Off | The lights fade out, and the key turns red. For a few seconds it then says **Hold: All Off**, and the panels above the dials say to hold it |
+| Lights Off, held for 3 seconds | Everything turns off: the lights, the sound and every TV. The key shows a check and says **All Off** |
 | Lights 1, 2 or 3 | The lights fade to that look, and its key turns green |
 | Turn Audio Off | Everything goes quiet and the sound system turns off. The key turns red and says **Turn Audio On**. Press it to turn the sound system back on |
 | Turn Audio On, Auditorium or Music, while the sound is off | The key goes grey and says **Audio Starting** while the sound desk starts up. The sound plays about 20 seconds later, and the key turns green |
@@ -43,13 +44,13 @@ To set one area of lights, such as the fireplace, press **More**, then **Light C
 
 To turn the sound on or off in one place, press **More**, then **Audio Zones**. Tap the place, then press the switch beside **Vestibule**. It names the place and says **Turn Off** or **Turn On**. The third dial sets that place's volume.
 
-When you leave for the night, press **Lights Off** and **Turn Audio Off**, then **More** and **Turn TVs Off**.
+When you leave for the night, hold **Lights Off** for 3 seconds. The lights, the sound and the TVs all turn off.
 
 ## The TVs
 
 Press **More**. The key beside **iPad Mode** switches every TV at once: green and saying **Turn TVs Off** while any is on, red and saying **Turn TVs On** while they're all off. Each TV comes on showing what it usually shows.
 
-To change one TV, press **More**, then **TVs**, then that TV: **Lobby Main**, **Lobby Side**, **Stage Left**, **Kitchen**, **Meeting Room** or **Stage Right**. Green means it's on, and the line above its name says what it shows. On its page:
+To change one TV, press **More**, then **TVs**, then that TV: **Lobby Main**, **Lobby Side**, **Kitchen** or **Meeting Room**. Green means it's on, and the line above its name says what it shows. On its page:
 
 | Press | What happens |
 | --- | --- |
@@ -63,7 +64,7 @@ To change one TV, press **More**, then **TVs**, then that TV: **Lobby Main**, **
 
 The one it shows is lit. Choosing one turns the TV on if it's off. **Back** returns to the list of TVs.
 
-For now the deck can't turn the two backstage TVs, **Stage Left** and **Stage Right**, on or off. Turn them on with their remote and pick the input the switcher feeds. The deck still chooses what that input shows.
+The backstage TVs aren't on this deck: the auditorium team runs them.
 
 ## Playing music from a phone
 

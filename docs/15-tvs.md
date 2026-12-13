@@ -2,16 +2,16 @@
 
 **Source of truth:** the [Suncrest Production Racks & Network Reference](https://suncrest-production-racks-and-network-otlb.pages.grok.bot/) ("the Page") has the TV roster, drops and network. Where this page and the Page disagree, the Page wins.
 
-The Page has ten TVs: six go in first, and four more are pre-wired with network and SDI but not installed yet. Every TV is on VLAN 10 'Suncrest' with a DHCP reservation and a wired drop, so staff can cast to it, and has an SDI run back to the Backstage Rack. The production ATEM there, a 4 M/E Constellation HD, feeds each TV from its own output, over SDI to a Blackmagic SDI to HDMI converter behind the TV (the church already owns them), which feeds the TV's HDMI 1. Companion turns each Sony on or off and picks its input over the network, using Sony's Simple IP control. For Stream, Announcements, Custom and SDI, it also picks the source on that TV's ATEM output.
+The Page has ten TVs. The lobby controls have eight of them: four go in first, and four more are pre-wired with network and SDI but not installed yet. The other two, the backstage TVs, are turned on and managed from the auditorium, so they're not here (Grant, 2026-12-13). Every TV is on VLAN 10 'Suncrest' with a DHCP reservation and a wired drop, so staff can cast to it, and has an SDI run back to the Backstage Rack. The production ATEM there, a 4 M/E Constellation HD, feeds each TV from its own output, over SDI to a Blackmagic SDI to HDMI converter behind the TV (the church already owns them), which feeds the TV's HDMI 1. Companion turns each Sony on or off and picks its input over the network, using Sony's Simple IP control. For Stream, Announcements, Custom and SDI, it also picks the source on that TV's ATEM output.
 
-Simple IP control works only on a Sony BRAVIA. Every TV in the lobby, the kitchen and the meeting room is a Sony (Grant, 2026-12-13). The two backstage TVs are turned on by hand for now, so they get no connection and no Simple IP messages, whatever their brand: their keys still pick what their ATEM output carries, and someone turns them on and picks the input with the remote. Stage Right happens to be a Sony too, so it can join Simple IP control later.
+Simple IP control works only on a Sony BRAVIA. Every TV in the lobby, the kitchen and the meeting room is a Sony (Grant, 2026-12-13).
 
 [Stream Deck pages](14-stream-deck-pages.md#tvs) has every key and block, and [Everyday use](10-everyday-use.md#the-tvs) has the volunteer version. The TV sheet, [config/network/tvs.csv](../config/network/tvs.csv), lists each TV's address, ATEM output, model, serial and MAC address. Fill it in as the TVs go up.
 
 ## What the deck does
 
 - **More** has **Turn TVs On** and **Turn TVs Off**, which switch every TV at once, and **TVs**, which opens the list of TVs.
-- **TVs** has a key for each of the six installed TVs, a blank spare and **Home**. A key is green while that TV is on, with what it shows above its name, and red while it's off. Tapping one opens that TV's page. The four TVs still to come have no key until they're installed. Then the page needs a second TVs page or a new layout, which waits until the church has lived in the space a while (Grant, 2026-12-13): see [Screen flow proposals](17-screen-flow-proposals.md).
+- **TVs** has a key for each of the four installed TVs, three blank keys and **Home**. A key is green while that TV is on, with what it shows above its name, and red while it's off. Tapping one opens that TV's page. The four TVs still to come have no key until they're installed. Eight TVs won't fit beside Home, so then the page needs a second TVs page or a new layout, which waits until the church has lived in the space a while (Grant, 2026-12-13): see [Screen flow proposals](17-screen-flow-proposals.md).
 - **Each TV's page** has a switch that names the TV and turns it on or off, then a key for each of the six things it can show, then **Back** to the list of TVs, whose last key is **Home**. Choosing one turns the TV on if it's off.
 - The night schedule turns every TV off with the lights and the audio. Five seconds after Companion starts, it sends every TV its state again.
 
@@ -19,7 +19,7 @@ A TV that comes on shows its default, not what it showed last, so it's always pr
 
 ## The TVs
 
-The number is the TV's in `build.py`: its variable is `tv<n>_src` and its connection `tv<n>`. A TV kept its old number where the Page has its match. The TV pages follow TVs, from page 8, in roster order, with no gaps. Grant confirmed the matches, the brands and one ATEM output per TV on 2026-12-13. No TV has its VLAN 10 reservation yet, so every address is a placeholder and every `tv` connection is in the file turned off.
+The number is the TV's in `build.py`: its variable is `tv<n>_src` and its connection `tv<n>`. A TV kept its old number where the Page has its match. The TV pages follow TVs, from page 8, in roster order, with no gaps. Grant confirmed the matches, the brands and one ATEM output per TV on 2026-12-13. The backstage TVs were `tv7`, Stage Right (the old Back Stage), and `tv8`, Stage Left; those numbers stay unused. No TV has its VLAN 10 reservation yet, so every address is a placeholder and every `tv` connection is in the file turned off.
 
 | # | TV | Size | Network drop | Brand | Page | Address | ATEM output | Shows when it comes on | Note |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -27,8 +27,6 @@ The number is the TV's in `build.py`: its variable is `tv<n>_src` and its connec
 | 2 | Lobby Side | 75" | Lobby Pro 24 #1 port 22 | Sony BRAVIA 3 II, planned | 9 | 192.168.10.x, TODO | 19 | Announcements | Was Right Lobby |
 | 5 | Kitchen | 55" | Lobby Pro 24 #1 port 20 | Sony BRAVIA 3 II K-55XR30M2, installed | 10 | 192.168.10.x, TODO | 22 | Announcements | |
 | 6 | Meeting Room | 65" | Backstage Pro 24 #2 port 18 | Sony BRAVIA 3 II, planned | 11 | 192.168.10.x, TODO | 23 | Announcements | A meeting picks Local HDMI for a laptop |
-| 7 | Stage Right | 75" | Backstage Pro 24 #2 port 19 | Sony, donated by Jim. Model TODO | 12 | 192.168.10.x, TODO | 24 | Announcements | Turned on by hand for now. Was Back Stage |
-| 8 | Stage Left | | Backstage Pro 24 #2 port 20 | An existing TV repurposed. Brand doesn't matter | 13 | 192.168.10.x, TODO | 17 | Announcements | Turned on by hand for now |
 
 Still to come, pre-wired but not installed. They're defined in `build.py` with `installed` set to False, so they have no key, page, Library block, variable or connection until it's True. Each takes the next page after the others when it's installed:
 
@@ -41,7 +39,7 @@ Still to come, pre-wired but not installed. They're defined in `build.py` with `
 
 The Kitchen TV is up: a 55" BRAVIA 3 II, K-55XR30M2. On 2026-11-28, on a bench network at 192.168.0.60, it answered Simple IP control from the dev PC and switched to HDMI 1 on command. That address is gone: it gets a VLAN 10 reservation for its MAC, 58:18:62:c4:a5:35, which goes in `TV_IPS` in build.py. Turning it on from standby, which needs Remote start, is still to try. Its HDMI inputs aren't wired yet.
 
-**The outputs.** One per TV (Grant, 2026-12-13). TVs 1 to 7 keep outputs 18 to 24, the last seven of the Constellation's 24, which were confirmed for the old seven TVs on 2026-11-22. TVs 8, 9 and 10 count down from 17. The auditorium's own feeds, such as the confidence feed that runs through the attic to the projector on the auditorium's back wall, and the multiview, use other outputs and aren't part of the lobby controls.
+**The outputs.** One per TV (Grant, 2026-12-13). TVs 1 to 6 keep outputs 18 to 23, confirmed for the old TVs on 2026-11-22, and TVs 9 and 10 take 16 and 15. Outputs 24 and 17 feed the two backstage TVs, which the auditorium manages, so the lobby keys never touch them. The auditorium's own feeds, such as the confidence feed that runs through the attic to the projector on the auditorium's back wall, and the multiview, use other outputs and aren't part of the lobby controls.
 
 To change a default after import, edit that TV's On block in the Library, the second block on its first row, and point it at another Show block on its second row. Before the first import, change `TV_ROSTER` in [build.py](../config/stream-deck/build.py). To install a TV, set its `installed` to True there, give it a key on TVs, the last field of its line, and rebuild. Keep the TV sheet the same as `build.py`, because `build.py` doesn't read it.
 
@@ -75,7 +73,7 @@ A `tv` connection is green once its TCP connection is open. That shows the TV is
 
 ## Which TVs work reliably
 
-Every TV the church buys is a Sony, and every TV in the lobby, the kitchen and the meeting room is one. A Samsung home TV was tried as the Main Lobby TV and dropped on 2026-12-02. Of the backstage TVs, Stage Right is a Sony, and Stage Left, an existing TV, may not be: both are turned on by hand for now. A TV that isn't a Sony can still show the ATEM's picture, but Companion can't turn it on or off or pick its input.
+Every TV the church buys is a Sony, and every TV in the lobby, the kitchen and the meeting room is one. A Samsung home TV was tried as the Main Lobby TV and dropped on 2026-12-02. A TV that isn't a Sony can still show the ATEM's picture, but Companion can't turn it on or off or pick its input.
 
 | TV | With Companion | Why |
 | --- | --- | --- |
@@ -98,8 +96,8 @@ Then turn the TV off and on from the deck, and try each input.
 
 ## The ATEM
 
-- **The model.** It's a 4 M/E Constellation HD, in the Backstage Rack, which has 24 outputs. The ten TVs take ten, and the auditorium's attic projector feed and the multiview take more. The `atem` connection is set to that model, so its dropdowns show every output before it connects.
-- **The outputs belong to the TVs.** Production shouldn't route them, and the lobby keys never touch any other output. Name them in ATEM Software Control, such as "TV Kitchen". The TV sheet has a name for each.
+- **The model.** It's a 4 M/E Constellation HD, in the Backstage Rack, which has 24 outputs. The lobby's eight TVs take eight, the backstage TVs two more, and the auditorium's attic projector feed and the multiview more again. The `atem` connection is set to that model, so its dropdowns show every output before it connects.
+- **The outputs belong to the TVs.** Production shouldn't route the lobby TVs' outputs, and the lobby keys never touch any other output, the backstage TVs' included. Name them in ATEM Software Control, such as "TV Kitchen". The TV sheet has a name for each.
 - **The ATEM is always on.** Stream, Announcements, Custom and SDI come from it, so if it's ever off, those TVs go black. Local HDMI and USB still work.
 - **Companion must reach it.** The ATEM is at 192.168.30.20 on VLAN 30 'Auditorium', and Companion is on VLAN 40, so the UDM needs a rule from the Companion host, 192.168.40.10, to 192.168.30.20 on UDP 9910. [Network plan](04-network-plan.md#rules-between-vlans) has it. Until the rule is in, the connection stays red and the TVs' ATEM outputs don't change.
 - **Connections are limited.** An ATEM takes only a few control connections at once. Users report about five on some models. Companion takes one, beside ATEM Software Control and any panels or other Companions production uses.
@@ -107,14 +105,13 @@ Then turn the TV off and on from the deck, and try each input.
 
 ## How the Send block works
 
-Each TV has two rows in the Library, two installed TVs to a page from page 25: TVs 1 and 2 on 25, 5 and 6 on 26, and 7 and 8 on 27. Page 28 holds the All TVs blocks. A TV not installed has no rows, and when one is installed, the pages after it move along. The first row holds its Send, On and Off blocks, and the second a Show block for each thing it can show. The Send block is the first on the first row. Every key, the night schedule and the startup trigger set the TV's variable, such as `tv5_src`, then run it. It's the only block that talks to the TV or the ATEM.
+Each TV has two rows in the Library, two installed TVs to a page from page 25: TVs 1 and 2 on 25, and 5 and 6 on 26. Page 27 holds the All TVs blocks. A TV not installed has no rows, and when one is installed, the pages after it move along. The first row holds its Send, On and Off blocks, and the second a Show block for each thing it can show. The Send block is the first on the first row. Every key, the night schedule and the startup trigger set the TV's variable, such as `tv5_src`, then run it. It's the only block that talks to the TV or the ATEM.
 
 1. If the variable says Off, it turns the TV off. Nothing else.
 2. Otherwise it turns the TV on. Sending on to a TV that's already on does nothing.
 3. For Stream, Announcements, Custom or SDI, it sets the TV's ATEM output to that source, then the TV to HDMI 1. For Local HDMI, it sets the TV to HDMI 2.
 4. Three seconds later it does step 3 again, because a TV that was off may ignore an input change while it wakes. If the TV was turned off meanwhile, it sends nothing.
 
-For a TV turned on by hand, the two backstage TVs for now, the Send block only sets its ATEM output, once, for Stream, Announcements, Custom or SDI. Off, Local HDMI and USB send nothing.
 
 [Bench test 16](09-testing.md) checks it.
 
@@ -142,7 +139,6 @@ These are in [Open items](12-open-items.md):
 
 - The UDM rules from Companion to the ATEM, UDP 9910, and to the TVs, TCP 20060
 - Each TV's VLAN 10 reservation
-- When the backstage TVs join Simple IP control. Stage Right is a Sony and can; Stage Left's brand is to check
 - Which ATEM source SDI shows, and whether to give the key a friendlier name
 - The schedule that switches the TVs to Stream when the service starts
 - Whether the morning schedules turn the TVs on

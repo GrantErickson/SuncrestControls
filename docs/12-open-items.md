@@ -7,7 +7,7 @@ The church's broader music license settles the licensing question, so these rema
 A [handoff doc for the planning agent](https://claude.ai/artifact/74m2CZr44RM6xNRjPxZuWh) carries these decisions to the Page and asks the questions below there.
 
 - [ ] Add the two UDM rules from the Companion host, 192.168.40.10: to the ATEM at 192.168.30.20 on UDP 9910, and to each TV's VLAN 10 reservation on TCP 20060. See [Network plan](04-network-plan.md#rules-between-vlans)
-- [ ] **Time the Wing's boot.** Grant says about 15 seconds before it takes commands, and the Page says 20 to 30 to boot and settle. `WING_BOOT_S` in build.py is 15. Time Turn Audio On to the Wing answering, and raise it if the first levels go missing
+- [ ] Ask for the Page's Wing boot time to read about 15 seconds, as Grant decided, rather than 20 to 30. Bench test 15 still times it, and `WING_BOOT_S` in build.py goes up if the first levels go missing
 - [ ] Check the Juice Goose's sequence delay range in its manual. [Audio setup](06-audio-setup.md) step 6 sets 8 seconds
 - [ ] **The iPad lighting app.** Which app is it, and does it send sACN universe 20 at a priority below 150? Companion sends at 150, so it takes the lights back with the app still open, and the app takes over when Companion stops sending. See [How the iPad override works](05-lighting-setup.md#how-the-ipad-override-works)
 - [ ] Give the two Kasa EP10 plugs their VLAN 40 reservations on the Page, then put them in `SPEAKER_PLUGS` in build.py, which turns their connections on
@@ -25,11 +25,12 @@ A [handoff doc for the planning agent](https://claude.ai/artifact/74m2CZr44RM6xN
 - [ ] Keep the Soffit and Fireplace light areas? They aren't on the Page's list of candidate loads (chandeliers, 2-inch cans, cafe ceiling lights, entry hall cans and track, wall sconces, outside cans, step and landscape transformers, Christmas plugs, cross lighting)
 - [ ] Confirm rows 1 to 3 and 17 of the [DMX patch sheet](../config/network/dmx-patch.csv): they say Area `Auditorium`, though the lobby controls cover only the lobby, and row 3 repeats Linear Right
 - [ ] Put each door deck's serial in `NETWORK_DOCKS` in build.py once it's up, so a full reset import puts it back in its group
-- [ ] **Do the backstage TVs belong on the lobby deck?** Grant confirmed the TV roster, Stage Right and Stage Left included, and also said the system controls only the lobby, with the auditorium handled separately. For now they're on the deck, turned on by hand, with their keys picking their ATEM output
 - [ ] Give each TV its VLAN 10 reservation on the Page, and put it in `TV_IPS` in build.py, which turns its connection on
 - [ ] Later: a schedule that switches the TVs from Announcements to Stream when the service starts
 - [ ] Later, once the church has lived in the space: the four future TVs. Give them network ports on the Page, set `installed` in `TV_ROSTER`, and choose a layout. See [Screen flow proposals](17-screen-flow-proposals.md), item 7
-- [ ] Review the rest of the [Screen flow proposals](17-screen-flow-proposals.md): how to show that holding a key shuts down, where Save goes, Back and Home, and Audio Source's blank keys
+- [ ] Review the rest of the [Screen flow proposals](17-screen-flow-proposals.md): Back and Home (item 1) and Audio Source's blank keys (item 5)
+- [ ] Decide whether to turn on the night schedule as a backstop to Close Up. It turns everything off at 22:00, an evening event included
+- [ ] Later, with the lighting details: the lighting screens. Keys and dials adjust, unsaved; a separate Save screen with a confirmation, probably behind a PIN; saving off Home. See [Screen flow proposals](17-screen-flow-proposals.md), item 3
 
 ### Answered by Grant, 2026-12-13
 
@@ -42,7 +43,10 @@ A [handoff doc for the planning agent](https://claude.ai/artifact/74m2CZr44RM6xN
 - [x] Every switch is on a UPS, and the sACN gateway should be too
 - [x] The iPads are on DHCP, and the AV access points need no addresses here
 - [x] The TV matches are right: the old Main Lobby and Right Lobby are Lobby Main and Lobby Side. There's no Entry Hall TV
-- [x] Every TV in the lobby, the kitchen and the meeting room is a Sony, and so is Stage Right. The backstage TVs are turned on by hand for now
+- [x] Every TV in the lobby, the kitchen and the meeting room is a Sony
+- [x] The two backstage TVs are turned on and managed from the auditorium, so they're out of the lobby controls, with their ATEM outputs, 24 and 17
+- [x] Shutdown: a tap on Lights Off shows Hold: All Off and a strip message, and a 3-second hold closes up. Built
+- [x] The Wing's boot time of about 15 seconds is fine, and so is the wireless mics not working until the Wing is on
 - [x] One ATEM output per TV, as proposed. The confidence feed runs through the attic to a projector on the auditorium's back wall, which belongs to the auditorium
 - [x] Every TV comes on showing Announcements
 - [x] Stations go back to Home by themselves: built, after 60 seconds untouched. See [Companion setup](07-companion-setup.md)
@@ -81,6 +85,6 @@ A [handoff doc for the planning agent](https://claude.ai/artifact/74m2CZr44RM6xN
 - [ ] Confirm battery lights come on with no help from DMX
 - [ ] Confirm the Denon DN-200BR, the Bluetooth receiver that plugs into the WING Rack, is still available, or pick another receiver with line outputs
 - [ ] Confirm the starting matrix levels and the seven playlist names, and that the WiiM holds seven presets
-- [ ] Pass all 17 bench tests, including the first real import of the Stream Deck file and test 4, what the sACN gateway does when Companion stops
+- [ ] Pass all 18 bench tests, including the first real import of the Stream Deck file and test 4, what the sACN gateway does when Companion stops
 - [ ] Set Bus 13's fader so the mic, on channel 1, stays below feedback in every zone with its fader at +10 dB, the top of the Mics dial
 - [ ] Choose whether swiping the touch strip turns pages. The setup turns it off

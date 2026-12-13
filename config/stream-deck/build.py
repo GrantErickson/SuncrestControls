@@ -157,35 +157,26 @@ TV_CONTENT = [  # what a TV can show: name and label, icon, and what it is
 # Rack. Six go in first. The other four are pre-wired but not installed: they stay defined here and hidden, with no
 # key, page, Library block, variable or connection, until installed is True. A TV keeps its old number where the
 # Page has its match, so its variable, connection, page and Library rows stay where they were.
-# Simple IP control works only on a Sony BRAVIA. A TV Companion doesn't power, as the backstage TVs for now, gets no
-# connection and no Simple IP message: its keys still route its ATEM output, but don't turn it on or off or change
-# its input
-TV_ROSTER = [  # number, name, icon, what it shows when it comes on, installed, brand, Companion powers it, its key
-    (1, "Lobby Main", "tv_lobby", "Announcements", True, "Sony", True, "7/0/0"),           # 100", the old Main Lobby
-    (2, "Lobby Side", "tv_lobby_right", "Announcements", True, "Sony", True, "7/0/1"),     # 75", the old Right Lobby
-    (3, "Cafe 1", "tv_cafe", "Announcements", False, "Sony", True, None),                 # future, the old Cafe
-    (4, "Cafe 2", "tv_cafe", "Announcements", False, "Sony", True, None),                 # future. No Entry Hall TV
-    (5, "Kitchen", "tv_kitchen", "Announcements", True, "Sony", True, "7/1/0"),           # 55" BRAVIA 3 II K-55XR30M2,
-                                                                                          # tested
-    (6, "Meeting Room", "tv_meeting", "Announcements", True, "Sony", True, "7/1/1"),      # 65"
-    (7, "Stage Right", "tv_stage_right", "Announcements", True, "Sony", False, "7/1/2"),  # 75", donated by Jim, the
-                                                                                          # old Back Stage
-    (8, "Stage Left", "tv_stage_left", "Announcements", True, None, False, "7/0/2"),      # an existing TV, repurposed
-    (9, "Mission Wall", "tv_mission", "Announcements", False, "Sony", True, None),        # future
-    (10, "Fireplace Mantle", "tv_mantle", "Announcements", False, "Sony", True, None),    # future
+# Simple IP control works only on a Sony BRAVIA, and every TV here is one (the user, 2026-12-02; Grant, 2026-12-13)
+TV_ROSTER = [  # number, name, icon, what it shows when it comes on, installed, its key on TVs
+    (1, "Lobby Main", "tv_lobby", "Announcements", True, "7/0/0"),         # 100", the old Main Lobby
+    (2, "Lobby Side", "tv_lobby_right", "Announcements", True, "7/0/1"),   # 75", the old Right Lobby
+    (3, "Cafe 1", "tv_cafe", "Announcements", False, None),               # future, the old Cafe
+    (4, "Cafe 2", "tv_cafe", "Announcements", False, None),               # future. No Entry Hall TV
+    (5, "Kitchen", "tv_kitchen", "Announcements", True, "7/1/0"),         # 55" BRAVIA 3 II K-55XR30M2, tested
+    (6, "Meeting Room", "tv_meeting", "Announcements", True, "7/1/1"),    # 65"
+    (9, "Mission Wall", "tv_mission", "Announcements", False, None),      # future
+    (10, "Fireplace Mantle", "tv_mantle", "Announcements", False, None),  # future
 ]
-# Grant, 2026-12-13: the matches with the old TVs are right, and there is no Entry Hall TV. Every TV in the lobby,
-# kitchen and meeting room is a Sony, the four future ones included, and so is Stage Right. The backstage TVs are turned
-# on by hand for now, so Companion only routes their picture, and Stage Left's brand doesn't matter. Every TV comes on
-# showing Announcements. A timer may later switch them to the stream when the service starts
-TVS = [(n, name, icon, default) for n, name, icon, default, installed, *_ in TV_ROSTER if installed]  # on the TVs page
-SIMPLE_IP = {n for n, *_, installed, brand, powered, _ in TV_ROSTER if installed and powered}  # the TVs Companion talks to
-assert all(brand == "Sony" for n, *_, brand, powered, _ in TV_ROSTER if powered), "Simple IP needs a Sony BRAVIA"
-TV_KEY = {n: key for n, *_, installed, _, _, key in TV_ROSTER if installed}
-# The ATEM output feeding each TV, one each (Grant, 2026-12-13): the first seven keep the Constellation's last seven
-# outputs, 18 to 24, and the rest count down from 17. The auditorium's own feeds, such as the attic projector, use
-# others
-TV_AUX = {**{n: 17 + n for n in range(1, 8)}, 8: 17, 9: 16, 10: 15}
+# Grant, 2026-12-13: the matches with the old TVs are right, and there is no Entry Hall TV. Every TV here is a Sony, and
+# every one comes on showing Announcements. A timer may later switch them to the stream when the service starts. The
+# two backstage TVs, Stage Right (was tv7) and Stage Left (tv8), are turned on and managed from the auditorium, so
+# they're not here, and the lobby doesn't touch their ATEM outputs, 24 and 17. The numbers of the rest stay as they were
+TVS = [(n, name, icon, default) for n, name, icon, default, installed, _ in TV_ROSTER if installed]  # on the TVs page
+TV_KEY = {n: key for n, *_, installed, key in TV_ROSTER if installed}
+# The ATEM output feeding each TV, one each (Grant, 2026-12-13). Outputs 24 and 17 feed the backstage TVs, which the
+# auditorium manages, and the auditorium's own feeds, such as the attic projector, use others
+TV_AUX = {1: 18, 2: 19, 3: 20, 4: 21, 5: 22, 6: 23, 9: 16, 10: 15}
 ATEM_SOURCES = {  # what the ATEM sends a TV for each kind of content: the variable that holds its source number, the
                   # number to start with and what that is (the user, 2026-11-22)
     "Stream": ("atem_stream", "10010", "M/E 1 Program"),
@@ -210,6 +201,13 @@ HOME_CHECK_S = 10  # how often the Return to Home trigger checks, so a station g
 SAVE_HOLD_MS = 3000
 CLOSE_HOLD_MS = 1500
 SAVED_MS = 2000
+# Grant, 2026-12-13, shutdown option A: a tap on Lights Off turns the lights off and shows how to close up, and holding
+# it turns everything off. A hold has to show itself, so for HINT_MS after a tap the key reads Hold: All Off and Home's
+# touch strip spells it out across its four panels
+CLOSE_HOLD_MS = 3000
+HINT_MS = 10000
+CLOSE_HINT_STRIP = [("HOLD", "Lights Off"), ("FOR", f"{CLOSE_HOLD_MS // 1000} seconds"), ("TURNS OFF", "Lights, audio"),
+                    ("AND", "the TVs")]  # each Home panel's title and value while the hint shows, read left to right
 VOL_MIN, VOL_MAX = -60, 0          # every zone fader stays inside this range
 SRC_MIN, SRC_MAX = -60, 10         # the Volume and Bluetooth dials keep a source fader inside this range. +10 dB is the
                                    # top of the Wing's fader, and -60 dB its lowest mark above -oo
@@ -461,7 +459,7 @@ def power_down():
 
 
 ATEM_UPGRADE = 10  # bmd-atem 4.5.0 has eleven. Its expression upgrade renumbers aux outputs, so it must not run on these
-TV_CONNS = {f"tv{n}": n for n, *_ in TVS if n in SIMPLE_IP}
+TV_CONNS = {f"tv{n}": n for n, *_ in TVS}
 TV_POWER = {"power_on": "*SCPOWR0000000000000001", "power_off": "*SCPOWR0000000000000000"}
 
 
@@ -513,25 +511,20 @@ def from_atem(n):
 
 def tv_picture(n):
     """Sends TV n's picture for what tv<n>_src says: an ATEM source on the ATEM's output to it and the TV on the ATEM's
-    input, or the TV on its local HDMI input. Nothing for Off, or for USB, which waits until it's tried on a TV.
-    A TV without Simple IP control gets only its ATEM output."""
+    input, or the TV on its local HDMI input. Nothing for Off, or for USB, which waits until it's tried on a TV."""
     src = f"$(custom:tv{n}_src)"
     *rest, last = ATEM_SOURCES
     pick = f"$(custom:{ATEM_SOURCES[last][0]})"
     for c in reversed(rest):
         pick = f"{src} == '{c}' ? $(custom:{ATEM_SOURCES[c][0]}) : ({pick})"
     route = action("atem", "aux", upgrade=ATEM_UPGRADE, aux=TV_AUX[n], input=expr(pick))
-    if n not in SIMPLE_IP:
-        return when(from_atem(n), [route])
     return when(f"{src} == 'Local HDMI'", [tv_input(n, TV_LOCAL_HDMI)], [
         when(from_atem(n), [route, tv_input(n, TV_ATEM_HDMI)])])
 
 
 def tv_send(n):
     """Everything TV n's Send block does: off, or on and showing what tv<n>_src says, then the picture again once
-    a TV that was off has woken. For a TV without Simple IP control, only its ATEM output, once."""
-    if n not in SIMPLE_IP:
-        return [tv_picture(n)]
+    a TV that was off has woken."""
     return [when(f"$(custom:tv{n}_src) == 'Off'", [tv_power(n, False)],
                  [tv_power(n, True), tv_picture(n), wait(TV_WAKE_MS), tv_picture(n)])]
 
@@ -548,6 +541,8 @@ def tmpl(*parts):
 
 IPAD = "$(custom:light_mode) == 'ipad'"
 DECK = "$(custom:light_mode) == 'deck'"
+HINTING = "$(custom:close_hint) == 1"  # for a few seconds after a tap on Lights Off, while Home shows how to close up
+CLOSED = "$(custom:closed_up) == 1"    # for two seconds after a hold on Lights Off closed everything up
 ALL, LIN, LOOK = "$(custom:lt_all)", "$(custom:lt_linear)", "$(custom:lt_look)"
 AREA = {n: f"$(custom:lt_{slug(name)})" for n, name, *_ in LIGHT_AREAS}
 AREA_PICK, ZONE_PICK = "$(custom:lt_pick)", "$(custom:zone_pick)"
@@ -813,14 +808,15 @@ class Key:
 
 
 TV_LIB_FIRST = 25  # each TV has two rows in the Library, two TVs a page from page 25
-ALL_TVS_PAGE = 28  # the blocks for every TV, on the third row of page 28
 TV_INDEX = {n: i for i, (n, *_) in enumerate(TVS)}  # each installed TV's place among them, in roster order
+# The blocks for every TV, on the third row of the page after the TVs' rows, or of the last TV page when its second TV
+# hasn't come yet, so the Library's pages have no gaps
+ALL_TVS_PAGE = TV_LIB_FIRST + len(TVS) // 2
 
 
 def tv_rows(n):
-    """The page and first row of TV n's two Library rows, two installed TVs a page in roster order. A seventh would
-    take page 28's first two rows, and an eighth on skip the rest of page 28, where the All TVs blocks are."""
-    i = TV_INDEX[n] if TV_INDEX[n] < 7 else TV_INDEX[n] + 1
+    """The page and first row of TV n's two Library rows, two installed TVs a page in roster order."""
+    i = TV_INDEX[n]
     return TV_LIB_FIRST + i // 2, 2 * (i % 2)
 
 
@@ -875,6 +871,7 @@ COMPUTE, APPLY_FADE, APPLY_QUICK, IPAD_TOGGLE = "22/1/0", "22/1/1", "22/1/2", "2
 ALL_UP, ALL_DOWN, LIN_UP, LIN_DOWN = "22/1/4", "22/1/5", "22/1/6", "22/1/7"
 LIN_RESET, VOL_UP, VOL_DOWN, MIC_UP, MIC_DOWN, MIC_MUTE, CLOSE_UP, VOL_RESET = (
     "22/2/0", "22/2/1", "22/2/2", "22/2/3", "22/2/4", "22/2/5", "22/2/6", "22/2/7")
+CLOSE_HINT, CLOSE_NOW = "22/3/0", "22/3/1"
 AREA_UP = {n: f"23/0/{n - 1}" for n, *_ in LIGHT_AREAS}
 AREA_DOWN = {n: f"23/1/{n - 1}" for n, *_ in LIGHT_AREAS}
 AREA_RESET = {n: f"23/2/{n - 1}" for n, *_ in LIGHT_AREAS}
@@ -1085,7 +1082,16 @@ def build_library():
         "Mutes or unmutes the mic channel, leaving its level where it is. Only while the audio is on")
     lib(CLOSE_UP, "Close\nUp", [setvar("light_mode", "deck"), dmx_output(True), wait(DMX_START_MS),
                                 press(LIGHTS_OFF), press(ALL_TVS_OFF), press(POWER_OFF)],
-        "Leaves iPad Mode, then turns off the lights, every TV and the audio system. The night schedule runs it")
+        "Leaves iPad Mode, then turns off the lights, every TV and the audio system. Holding Lights Off for "
+        f"{CLOSE_HOLD_MS // 1000} seconds runs it, and so does the night schedule")
+    lib(CLOSE_HINT, "Close\nHint", [setvar("close_hint", 1), setexpr("close_hint_ms", "unixNow()"), wait(HINT_MS),
+                                    when(f"unixNow() - $(custom:close_hint_ms) >= {HINT_MS - 200}",
+                                         [setvar("close_hint", 0)])],
+        f"Shows how to close up for {HINT_MS // 1000} seconds: Lights Off reads Hold: All Off, and Home's touch strip "
+        f"says to hold it for {CLOSE_HOLD_MS // 1000} seconds. Another tap starts the {HINT_MS // 1000} seconds again")
+    lib(CLOSE_NOW, "Close Up\nNow", [setvar("close_hint", 0), setvar("closed_up", 1), press(CLOSE_UP),
+                                     wait(SAVED_MS), setvar("closed_up", 0)],
+        f"Runs Close Up from a hold on Lights Off, and shows a check on the key for {SAVED_MS // 1000} seconds")
 
     # Page 23: each light area, and the picked one, for Light Control's dial
     for n, name, _, _ in LIGHT_AREAS:
@@ -1149,11 +1155,7 @@ def build_library():
             f"Sends the {name} TV what `tv{n}_src` says. Off turns it off. Anything else turns it on: Stream, "
             f"Announcements and Custom set ATEM output {TV_AUX[n]} to that source and the TV to HDMI {TV_ATEM_HDMI}, "
             f"and Local HDMI sets the TV to HDMI {TV_LOCAL_HDMI}. {TV_WAKE_MS / 1000:g} s later it sends the "
-            "picture again, for a TV that was waking up. USB only turns it on: there's no USB input to pick"
-            if n in SIMPLE_IP else
-            f"Sets ATEM output {TV_AUX[n]} to the source for what `tv{n}_src` says, for Stream, Announcements, "
-            f"Custom and SDI. The {name} TV is turned on by hand for now, so it has no Simple IP control: Companion "
-            "doesn't turn it on or off or pick its input")
+            "picture again, for a TV that was waking up. USB only turns it on: there's no USB input to pick")
         lib(TV_ON_LOC[n], f"TV{n}\nOn", [press(TV_SHOW[n][default])],
             f"Turns the {name} TV on showing its default, {content_noun[default]}. To change the default, point "
             "this at another Show block on the same row")
@@ -1255,6 +1257,30 @@ ZONE_DISPLAY = {
 }
 
 
+def instead(expression, condition, other):
+    """An expression giving `other` while `condition` holds, and otherwise what `expression` gives. An expression can
+    set names on its first lines, so the choice wraps only its last."""
+    head, sep, last = expression.rpartition(";\n")
+    return f"{head}{sep}{condition} ? {other} : ({last})"
+
+
+def with_close_hint(show, title, value):
+    """A Home panel that, while the close-up hint shows, gives its part of the message instead of its value."""
+    s = dict(show)
+    s["doc"] = (f"{show.get('doc') or show['title']}. For {HINT_MS // 1000} seconds after a tap on Lights Off, "
+                f"'{title} {value}', its part of the close-up message")
+    s["title"] = instead(show["title"] if show.get("title_expr") else f"'{show['title']}'", HINTING, f"'{title}'")
+    s["title_expr"] = True
+    s["value"] = instead(show["value"], HINTING, f"'{value}'")
+    s["value_color"] = instead(show["value_color"], HINTING, "'#ffffff'")
+    s["pct"] = instead(str(show["pct"]), HINTING, "0")
+    if show.get("dim"):
+        s["dim"] = f"!({HINTING}) && ({show['dim']})"
+    if show.get("badge"):
+        s["badge"] = f"!({HINTING}) && ({show['badge']})"
+    return s
+
+
 # ---------------------------------------------------------------- keys people use
 def nav(page, row, col, target, label, icon, does=None, cat="nav"):
     return add(page, row, col, label=label, icon=icon, cat=cat, down=[setpage(target)],
@@ -1293,9 +1319,15 @@ def audio_power_key(page, r, c):
 
 
 def lights_off_key(page, r, c):
-    add(page, r, c, label="Lights Off", icon="bulb_off", cat="off", down=[press(LIGHTS_OFF)],
-        does="Fades the lights out. Turning All Lights brings them back",
-        fb=[(f"!({LIGHTS_ON})", "active"), (IPAD, "locked")])
+    """Lights Off, which also closes up. A tap fades the lights out and shows how to close up; a hold closes up."""
+    add(page, r, c, label="Lights Off", icon="bulb_off", cat="off", up=[press(LIGHTS_OFF), press(CLOSE_HINT)],
+        hold=(CLOSE_HOLD_MS, [press(CLOSE_NOW)]),
+        does=f"Tap to fade the lights out. For {HINT_MS // 1000} seconds after, the key reads Hold: All Off and the "
+             f"touch strip says to hold it. Hold {CLOSE_HOLD_MS // 1000} seconds to close up: the lights, every TV "
+             "and the audio go off, iPad Mode ends, and the key shows a check. Turning All Lights brings the lights "
+             "back",
+        fb=[(f"!({LIGHTS_ON})", "active"), (IPAD, "locked"), (HINTING, "hint"), (CLOSED, "saved")],
+        labels={"hint": "Hold: All Off", "saved": "All Off"})
 
 
 def look_key(page, r, c, n):
@@ -1452,6 +1484,8 @@ def build_pages():
     source_key(1, 1, 2, "Music Inside", "Playlist", "Music", "note", cat="music")
     nav(1, 1, 3, 2, "More", "more")
     deck_dials(1)
+    for col, (title, value) in enumerate(CLOSE_HINT_STRIP):  # after a tap on Lights Off, the strip says to hold it
+        KEYS[f"1/2/{col}"].show = with_close_hint(KEYS[f"1/2/{col}"].show, title, value)
     # Page 2, more: the jumping-off point. Its dials match Home's
     add(2, 0, 0, label="Light Control", icon="sliders", cat="light", down=[setpage(4)], fb=[(IPAD, "locked")],
         does="Opens Light Control, to set each area of lights. Shows a lock in iPad Mode")
@@ -1604,6 +1638,10 @@ VARIABLES = {  # name: (description, default)
                     "amplifiers come on", "0"),
     "audio_on_ms": ("When Turn Audio On last turned on pod 1, from unixNow(), in ms", "0"),
     "last_press": ("When a key or dial was last pressed on any station, from unixNow(), in ms", "0"),
+    "close_hint": (f"1 for {HINT_MS // 1000} seconds after a tap on Lights Off, while Home shows how to close up", "0"),
+    "close_hint_ms": ("When Lights Off was last tapped, from unixNow(), in ms", "0"),
+    "closed_up": (f"1 for {SAVED_MS // 1000} seconds after a hold on Lights Off closed everything up, shown on the key",
+                  "0"),
     **{f"tv{n}_src": (f"What the {name} TV shows, or Off", "Off") for n, name, *_ in TVS},
     **{var: (f"ATEM source number the TVs get for {c}, such as 10010 for M/E 1 Program", number)
        for c, (var, number, _) in ATEM_SOURCES.items()},
@@ -1622,7 +1660,7 @@ VARIABLES = {  # name: (description, default)
     "turn_ms": ("When a dial last clicked, in ms", "0"),
     "turn_key": ("Which dial last clicked, and which way", ""),
 }
-PERSIST_OFF = {"lt_saved", "turn_n", "turn_held", "turn_ms", "turn_key", "wing_poll"}
+PERSIST_OFF = {"lt_saved", "close_hint", "close_hint_ms", "closed_up", "turn_n", "turn_held", "turn_ms", "turn_key", "wing_poll"}
 WING_QUERIES = ([f"/ch/{MIC_CH}/fdr", f"/ch/{MIC_CH}/mute"] + [f"{sel}/fdr" for _, sel, *_ in VOLUME_SOURCES]
                 + [f"/mtx/{mx}/fdr" for _, _, mx, *_ in ZONES])  # what the Wing refresh asks for: what the panels show
 WING_VARIABLES = ({f"mtx{mx}_level" for _, _, mx, *_ in ZONES} | {f"ch{MIC_CH}_level", f"ch{MIC_CH}_mute"}
@@ -2000,10 +2038,12 @@ def scene_tile_svg(picture, row, col, icon, cat, state):
     """A key: its piece of the page's picture and a large icon. Lit, it glows in its color with a bright ring."""
     pic = PICTURES[picture]
     x0, y0 = col * (KEY_PX + KEY_GAP), row * (KEY_PX + KEY_GAP)
-    lit = state in ("active", "saved", "on")
+    lit = state in ("active", "saved", "on", "hint")
     color = accent({"on": "power", "saved": "save"}.get(state, cat))
     if state == "saved":
         icon = "check"
+    elif state == "hint":  # Lights Off saying to hold it: the power symbol, for everything off
+        icon = "power"
     glyph = "#ffffff" if lit else ("#7d8590" if state == "locked" else mix(color, "#ffffff", 0.5))
     shade = {"locked": 0.62, "rest": 0.14}.get(state, 0)
     gray = ' filter="url(#gray)"' if state == "locked" else ""
@@ -3429,7 +3469,7 @@ def tests():
     s.turn("1/3/1", "right")
     s.press("1/0/1", held=True)
     ok("lights are locked in iPad Mode", s.channel(0) == 0 and s.vars["lt_look"] == "3" and s.vars["look1_linear"] == "35")
-    ok("the strip shows iPad", s.show("1/2/0", "value") == "iPad")
+    ok("the strip shows iPad", s.show("2/2/0", "value") == "iPad")
     s.press(IPAD_KEY, held=True)
     ok("leaving iPad Mode starts the stream again and restores the look", s.vars["light_mode"] == "deck"
        and s.dmx_on and s.channel(0) == 255)
@@ -3732,6 +3772,49 @@ def tests():
     ok("Close Up turns everything off and leaves iPad Mode", s.vars["light_mode"] == "deck" and s.channel(0) == 0
        and hears(s) == ["Off"] * 5 and s.dmx_on)
     ok("Close Up turns the audio system off", s.vars["audio_power"] == "0" and s.log[-1] == ("power", "off"))
+    # Lights Off: a tap shows how to close up, a hold closes up (Grant, 2026-12-13, option A)
+    s = Sim()
+    s.press("1/0/3")
+    s.press(SCENE_LOC["Lobby Stage"])
+    s.press(TVS_KEY)
+    s.clock = 1_000_000
+    s.press("1/0/0")
+    ok("a tap on Lights Off turns only the lights off", s.channel(0) == 0 and s.vars["audio_power"] == "1"
+       and all(s.vars[f"tv{n}_src"] != "Off" for n, *_ in TVS))
+    ok("then the key says to hold it for All Off", label_of(s, "1/0/0") == ("Hold: All Off", "hint"))
+    ok("and Home's touch strip spells it out, left to right",
+       [(s.show(f"1/2/{c}", "title"), s.show(f"1/2/{c}", "value")) for c in range(4)] == CLOSE_HINT_STRIP
+       and all(s.show(f"1/2/{c}", "pct") == 0 for c in range(4))
+       and not any(truthy(s.eval(KEYS[f"1/2/{c}"].show[f])) for c in range(4) for f in ("dim", "badge")
+                   if f in KEYS[f"1/2/{c}"].show))
+    tail = KEYS[CLOSE_HINT].down[-1:]  # what runs once the hint's time is up
+    s.clock += HINT_MS // 2
+    s.press("1/0/0")
+    s.clock += HINT_MS // 2
+    s.run(tail)
+    ok("a second tap starts the hint's time again", s.vars["close_hint"] == "1")
+    s.clock += HINT_MS // 2
+    s.run(tail)
+    ok(f"the hint goes after {HINT_MS // 1000} seconds, and the panels show their levels again",
+       s.vars["close_hint"] == "0" and label_of(s, "1/0/0") == ("Lights Off", "active")
+       and s.show("1/2/0", "title") == "ALL LIGHTS" and s.show("1/2/0", "value") == "Off")
+    s.press("1/0/0")
+    s.press("1/0/0", held=True)
+    ok(f"holding Lights Off for {CLOSE_HOLD_MS // 1000} seconds closes up: lights, every TV and the audio off",
+       s.channel(0) == 0 and s.vars["audio_power"] == "0" and hears(s) == ["Off"] * 5
+       and all(s.vars[f"tv{n}_src"] == "Off" for n, *_ in TVS) and s.vars["close_hint"] == "0")
+    presses = lambda acts: [a["options"]["location"]["value"] for a in acts if a["definitionId"] == "button_pressrelease"]
+    ok("the hold runs the same Close Up as the night schedule", KEYS["1/0/0"].hold[0] == CLOSE_HOLD_MS
+       and presses(KEYS["1/0/0"].hold[1]) == [CLOSE_NOW] and CLOSE_UP in presses(KEYS[CLOSE_NOW].down))
+    s = Sim()
+    s.press(IPAD_KEY, held=True)
+    s.press("1/0/0")
+    ok("in iPad Mode a tap still shows the hint, over the lock", label_of(s, "1/0/0") == ("Hold: All Off", "hint")
+       and s.vars["light_mode"] == "ipad")
+    s.press("1/0/0", held=True)
+    ok("and a hold closes up, taking the lights back from the iPad", s.vars["light_mode"] == "deck" and s.dmx_on)
+    ok("the hint shows only on Home's panels", all("close_hint" not in json.dumps(KEYS[f"{p}/2/{c}"].show)
+                                                  for p in DECK_PAGES if p != 1 for c in range(4)))
     s = Sim()
     s.vars.update(lt_all="70", lt_linear="50")
     s.run(TRIGGERS["startup_recovery"]["control"]["actions"])
@@ -3859,7 +3942,7 @@ def tests():
     defaults = [d for *_, d in TVS]
     default_of = {n: d for n, *_, d in TVS}
     tv_keys = dict(TV_KEY)
-    sony_tv = TVS[0][0]  # a TV on Simple IP control, for the checks below
+    sony_tv = TVS[0][0]  # a TV for the checks below
 
     def tv_states(st):
         return [st.vars[f"tv{n}_src"] for n, *_ in TVS]
@@ -3932,7 +4015,7 @@ def tests():
     s.log.clear()
     s.press(CLOSE_UP)
     ok("Close Up turns every TV off", tv_states(s) == ["Off"] * len(TVS)
-       and all(("tv%d" % n, "power_off") in s.log for n in SIMPLE_IP))
+       and all(("tv%d" % n, "power_off") in s.log for n, *_ in TVS))
 
     # What reaches the TVs and the ATEM
     def hw(st, n):
@@ -3940,7 +4023,7 @@ def tests():
 
     def picture(st, n, content):
         var = ATEM_SOURCES[content][0]
-        return [("atem", TV_AUX[n], st.vars[var])] + ([(f"tv{n}", f"hdmi{TV_ATEM_HDMI}")] if n in SIMPLE_IP else [])
+        return [("atem", TV_AUX[n], st.vars[var]), (f"tv{n}", f"hdmi{TV_ATEM_HDMI}")]
 
     s = Sim()
     t1 = sony_tv
@@ -3965,26 +4048,20 @@ def tests():
     s.log.clear()
     s.press(f"{TV_PAGE[t1]}/0/0")
     ok("a TV's switch turns it off and sends nothing else", hw(s, t1) == [(f"tv{t1}", "power_off")])
-    unknown = [n for n, *_ in TVS if n not in SIMPLE_IP]
-    s = Sim()
-    for n in unknown:
-        s.press(content_key(n, "Stream"))
-        s.press(content_key(n, "Local HDMI"))
-        s.press(f"{TV_PAGE[n]}/0/0")
-    ok("a TV turned on by hand gets no connection and no Simple IP message: Stream only routes its ATEM output, once", all(f"tv{n}" not in export()["instances"] for n in unknown)
-       and [e for e in s.log if e[0] != "tv"] == [e for n in unknown for e in [("atem", TV_AUX[n], s.vars["atem_stream"])]]
-       and not any(a["connectionId"] not in ("internal", "atem") for n in unknown for a in walk(KEYS[TV_SEND[n]].down)))
     s = Sim()
     s.press(content_key(5, "Stream"))
     ok("a TV's keys reach only that TV and its own ATEM output", all(
         e[0] == "tv5" or e == ("atem", TV_AUX[5], s.vars["atem_stream"])
         for e in s.log if e[0] in TV_CONNS or e[0] == "atem"))
-    ok("every TV on the Page, installed or not, has its own ATEM output", set(TV_AUX) == {n for n, *_ in TV_ROSTER}
-       and len(set(TV_AUX.values())) == len(TV_ROSTER) and all(1 <= o <= 24 for o in TV_AUX.values()))
+    ok("every TV here, installed or not, has its own ATEM output, and none is a backstage TV's, 24 or 17",
+       set(TV_AUX) == {n for n, *_ in TV_ROSTER} and len(set(TV_AUX.values())) == len(TV_ROSTER)
+       and all(1 <= o <= 24 for o in TV_AUX.values()) and not {24, 17} & set(TV_AUX.values()))
+    ok("the backstage TVs aren't here: the auditorium manages them", not any(
+        "Stage" in name for _, name, *_ in TV_ROSTER) and not {7, 8} & {n for n, *_ in TV_ROSTER})
     file_text = json.dumps(export())
-    hidden = [n for n, *_, installed, _, _, _ in TV_ROSTER if not installed]
+    hidden = [n for n, *_, installed, _ in TV_ROSTER if not installed]
     ok(f"only the {len(TVS)} installed TVs show, and the {len(hidden)} still to come have no key, page, block, variable "
-       "or connection", len(TV_ROSTER) == 10 and len(TVS) == 6 and len(hidden) == 4
+       "or connection", len(TV_ROSTER) == 8 and len(TVS) == 4 and len(hidden) == 4
        and sorted(k.label for k in KEYS.values() if k.page == 7 and k.row < 2 and k.kind != "blank")
        == sorted([name for _, name, *_ in TVS] + ["Home"])
        and not any(re.search(rf"\btv{n}(\b|_)", file_text) or n in TV_PAGE for n in hidden)
@@ -4024,8 +4101,8 @@ def tests():
            and m["options"]["id_send"]["value"].startswith("*SC") for m in sent)
        and sent[0]["options"]["id_send"]["value"] == "*SCINPT0000000100000001")
     tv_conns = [c for conn, c in export()["instances"].items() if conn in TV_CONNS]
-    ok("every TV known to be a Sony is on Simple IP control, through the generic TCP/UDP module on TCP port 20060",
-       len(tv_conns) == len(SIMPLE_IP) == len(TV_CONNS)
+    ok("every TV is on Simple IP control, through the generic TCP/UDP module on TCP port 20060",
+       len(tv_conns) == len(TVS) == len(TV_CONNS)
        and all(c["moduleId"] == "generic-tcp-udp" and c["config"]["port"] == TV_PORT and c["config"]["prot"] == "tcp"
                for c in tv_conns)
        and all(a["definitionId"] == "send" for n, *_ in TVS for a in walk(KEYS[TV_SEND[n]].down)
@@ -4039,12 +4116,12 @@ def tests():
            ALL_TVS_ON, ALL_TVS_OFF, TVS_TOGGLE, TVS_RESEND}) == len(TVS) * (3 + len(TV_CONTENT)) + 4)
     s.press(TVS_KEY)
     ok("Turn TVs On turns each TV on once and sends it its default", all(
-        hw(s, n) == ([(f"tv{n}", "power_on")] + picture(s, n, d) * 2 if n in SIMPLE_IP else picture(s, n, d))
+        hw(s, n) == [(f"tv{n}", "power_on")] + picture(s, n, d) * 2
         for n, *_, d in TVS))
     # Every display evaluates in every state without an error
     states = [Sim(), Sim(), Sim(), Sim(connected=False), Sim()]
     states[1].press(TVS_KEY)
-    states[1].press(f"{TV_PAGE[7]}/0/0")
+    states[1].press(f"{TV_PAGE[6]}/0/0")
     states[1].press("1/0/2")
     states[1].press(SCENE_LOC["Music Everywhere"])
     states[1].press("4/1/2")
@@ -4254,7 +4331,7 @@ def write_doc(count, checks):
       f"| Powered speakers | {', '.join(f'`{c}`, {addr(ip)}' for c, ip in SPEAKER_PLUGS)} | On and off through "
       "the TP-Link Kasa Smart Plug module, one connection a plug | Power On |\n"
       f"| TVs | {page_list_conns()}, "
-      + (f"{addr(TV_IP)}, VLAN 10 reservations" if not TV_IPS else ", ".join(f"`tv{n}` {tv_ip(n)}" for n in SIMPLE_IP))
+      + (f"{addr(TV_IP)}, VLAN 10 reservations" if not TV_IPS else ", ".join(f"`tv{n}` {tv_ip(n)}" for n, *_ in TVS))
       + f", TCP {TV_PORT} | Sony's Simple IP "
       "control through the generic TCP/UDP module: 24-byte messages, each ended with a line feed | "
       f"`{TV_POWER['power_on']}`, then `*SCINPT00000001{TV_ATEM_HDMI:08d}` for HDMI {TV_ATEM_HDMI} |\n"
@@ -4400,20 +4477,18 @@ def write_doc(count, checks):
       "| --- | --- | --- | --- | --- |")
     for tn, name, _, default in TVS:
         pg, row = tv_rows(tn)
-        conn = (f"`tv{tn}`, {addr(tv_ip(tn))}" if tn in SIMPLE_IP
-                else "None: turned on by hand for now, so Companion only routes its picture")
+        conn = f"`tv{tn}`, {addr(tv_ip(tn))}"
         a(f"| {name} | {default} | {conn} | {TV_AUX[tn]} | `{pg}/{row}` and `{pg}/{row + 1}` |")
     a("")
     a("Still to come, pre-wired but not installed, so they're defined in build.py and left out of the file until "
       "`installed` is True: " + ", ".join(f"{name} (`tv{n}`, output {TV_AUX[n]})"
-                                         for n, name, *_, installed, _, _, _ in TV_ROSTER if not installed) + ".\n")
-    a("Each TV has its own ATEM output (Grant, 2026-12-13). The auditorium's own feeds, such as the attic projector, "
-      "use other outputs.\n")
+                                         for n, name, *_, installed, _ in TV_ROSTER if not installed) + ".\n")
+    a("Each TV has its own ATEM output (Grant, 2026-12-13). Outputs 24 and 17 feed the two backstage TVs, which are "
+      "turned on and managed from the auditorium, and the auditorium's own feeds, such as the attic projector, use "
+      "others.\n")
     a("Every block that changes a TV sets its variable, then runs that TV's Send block, the first on its first row. "
       "The second row has a Show block for each thing it can show. Only "
       "the Send blocks talk to the TVs and the ATEM. Off turns the TV off. Anything else turns it on, and then:\n")
-    a("A TV turned on by hand, as the backstage TVs are for now, gets only the ATEM column: Companion doesn't turn it "
-      "on or off or change its input, so someone does that with its remote.\n")
     a("| It shows | The ATEM | The TV |\n| --- | --- | --- |")
     for c, (var, number, what) in ATEM_SOURCES.items():
         a(f"| {c} | The TV's output takes the source in `{var}`, {number} to start with: {what} | HDMI {TV_ATEM_HDMI} |")
@@ -4608,8 +4683,8 @@ def sample_state(ipad=False):
     s.turn("4/3/2", "right")
     s.press(SCENE_LOC["Music Inside"])
     s.wing[f"ch{MIC_CH}_level"] = -8.0
-    s.press(TVS_KEY)  # every TV on, then Stage Right off and Lobby Main switched to the stream
-    s.press(f"{TV_PAGE[7]}/0/0")
+    s.press(TVS_KEY)  # every TV on, then the Meeting Room off and Lobby Main switched to the stream
+    s.press(f"{TV_PAGE[6]}/0/0")
     s.press(f"{TV_PAGE[1]}/0/1")
     if ipad:
         s.press(IPAD_KEY, held=True)
@@ -4683,19 +4758,22 @@ def main():
         write_doc(len(KEYS), count)
         live, ipad, off = sample_state(), sample_state(ipad=True), sample_state()
         off.press("1/1/0")
+        hint = sample_state()
+        hint.press("1/0/0")  # a tap on Lights Off: the lights go off and Home says how to close up
         first = TV_PAGE[TVS[0][0]]
         shown = [n for n in DECK_PAGES if n not in TV_PAGE.values()]
         for cards, name, width, height, title, note in (
                 ([(n, f"Page {n}: {PAGES[n][0]}", live) for n in shown]
                  + [(first, f"Pages {page_list(TV_PAGE.values())}: each TV, here the {PAGES[first][0]}", live),
                     (1, "Home in iPad Mode", ipad), (1, "Home with the audio off", off),
-                    (4, "Light Control in iPad Mode", ipad)],
+                    (4, "Light Control in iPad Mode", ipad), (1, "Home after a tap on Lights Off", hint)],
                  "stream-deck-pages", 1720, 2100, "Stream Deck + pages, shared by every station",
                  "The touch strip shows each dial's value live. Shown with Lights 2 at 80%, music playing inside, "
                  "the mics at -8 dB, the Fireplace turned off, Chandeliers picked and turned up, Lobby picked "
-                 "on Audio Zones, and every TV on but Stage Right, with the Lobby Main TV switched to the stream. The last "
-                 "three cards show the lights locked in iPad Mode, and the audio system off, with the power key red "
-                 "and saying Turn Audio On, and the audio dials greyed out."),):
+                 "on Audio Zones, and every TV on but the Meeting Room, with the Lobby Main TV switched to the stream. The last "
+                 "four cards show the lights locked in iPad Mode, the audio system off, with the power key red "
+                 "and saying Turn Audio On and the audio dials greyed out, and Home just after a tap on Lights Off, "
+                 f"saying to hold it for {CLOSE_HOLD_MS // 1000} seconds to close up."),):
             page = layout(cards, tmp / name, width, title, note)
             target = IMAGES / f"{name}.png"
             chrome(profile, f"--screenshot={target}", f"--window-size={width + 56},{height}",

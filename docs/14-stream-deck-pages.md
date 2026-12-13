@@ -4,7 +4,7 @@ This is every Stream Deck page, key by key, with what runs behind each one. It i
 
 Import [lobby.companionconfig](../config/stream-deck/lobby.companionconfig) into Companion instead of building these by hand. [Companion setup](07-companion-setup.md) has the steps.
 
-**Status:** The file has 381 buttons and has not yet been imported into a real Companion. Its format, every action and every button element were checked against the Companion 5.1.3 and module source, every expression in it was parsed and run, and its logic passed 298 simulated checks. [Bench test 13](09-testing.md) is the real proof.
+**Status:** The file has 333 buttons and has not yet been imported into a real Companion. Its format, every action and every button element were checked against the Companion 5.1.3 and module source, every expression in it was parsed and run, and its logic passed 308 simulated checks. [Bench test 13](09-testing.md) is the real proof.
 
 ## How a press reaches the hardware
 
@@ -36,7 +36,7 @@ The touch strip shows a live panel above each dial: what the dial does, its valu
 
 Labels are live text, so you can rename a key in Companion without touching its artwork. The artwork is in [config/stream-deck/icons](../config/stream-deck/icons): 144-pixel keys, drawn larger than the Stream Deck +'s 120-pixel keys so they stay sharp, and 200 by 100 touch strip panels, the size of each strip segment.
 
-Inside Companion the same 169 images live in the image library, stored once, and keys refer to them by name, such as `$(image:dawn_r0c2_level2_active)`. Replacing an image there changes every key that uses it.
+Inside Companion the same 161 images live in the image library, stored once, and keys refer to them by name, such as `$(image:dawn_r0c2_level2_active)`. Replacing an image there changes every key that uses it.
 
 ## Pages
 
@@ -50,7 +50,7 @@ The first two dials and the last one do the same thing on every page, so hands l
 
 | Key | Shows | Does | What runs behind it |
 | --- | --- | --- | --- |
-| `1/0/0` | Lights Off | Fades the lights out. Turning All Lights brings them back | Run `22/0/3` Lights Off |
+| `1/0/0` | Lights Off | Tap to fade the lights out. For 10 seconds after, the key reads Hold: All Off and the touch strip says to hold it. Hold 3 seconds to close up: the lights, every TV and the audio go off, iPad Mode ends, and the key shows a check. Turning All Lights brings the lights back | Tap:<br>&nbsp;&nbsp;Run `22/0/3` Lights Off<br>&nbsp;&nbsp;Run `22/3/0` Close Hint<br>Hold 3 s:<br>&nbsp;&nbsp;Run `22/3/1` Close Up Now |
 | `1/0/1` | Lights 1 | Tap for Lights 1. Green while it plays. Hold 3 seconds to save the lights as they are now into it | Tap:<br>&nbsp;&nbsp;Run `22/0/0` Look 1<br>Hold 3 s:<br>&nbsp;&nbsp;Run `22/0/5` Save 1 |
 | `1/0/2` | Lights 2 | Tap for Lights 2. Green while it plays. Hold 3 seconds to save the lights as they are now into it | Tap:<br>&nbsp;&nbsp;Run `22/0/1` Look 2<br>Hold 3 s:<br>&nbsp;&nbsp;Run `22/0/6` Save 2 |
 | `1/0/3` | Lights 3 | Tap for Lights 3. Green while it plays. Hold 3 seconds to save the lights as they are now into it | Tap:<br>&nbsp;&nbsp;Run `22/0/2` Look 3<br>Hold 3 s:<br>&nbsp;&nbsp;Run `22/0/7` Save 3 |
@@ -58,10 +58,10 @@ The first two dials and the last one do the same thing on every page, so hands l
 | `1/1/1` | Auditorium | Lit while the auditorium feed plays. Press to play Auditorium, turning the audio system on if it is off and replacing anything else playing. Press again to turn the auditorium feed off | If any zone is on Auditorium:<br>&nbsp;&nbsp;Run `21/3/2` Stop Auditorium<br>Otherwise:<br>&nbsp;&nbsp;Run `21/2/0` Room Auditorium |
 | `1/1/2` | Music | Lit while music plays. Press to play Music Inside, turning the audio system on if it is off and replacing anything else playing. Press again to turn music off | If any zone is on Playlist:<br>&nbsp;&nbsp;Run `21/3/3` Stop Playlist<br>Otherwise:<br>&nbsp;&nbsp;Run `21/2/1` Room Music Inside |
 | `1/1/3` | More | Opens More | This surface goes to page 2 |
-| `1/2/0` | ALL LIGHTS (live) | Touch strip: the All Lights level, Off, or iPad | Nothing |
-| `1/2/1` | LINEAR (live) | Touch strip: the linear lights level | Nothing |
-| `1/2/2` | What is playing and its fader level, as the Wing shows it (live) | Touch strip: what is playing and its fader level, as the Wing shows it, with the bar where the Wing's fader sits and a tick at normal. Off while nothing plays | Nothing |
-| `1/2/3` | MICS (live) | Touch strip: the mic level, Muted, or Off while the audio is off | Nothing |
+| `1/2/0` | ALL LIGHTS. For 10 seconds after a tap on Lights Off, 'HOLD Lights Off', its part of the close-up message (live) | Touch strip: the All Lights level, Off, or iPad | Nothing |
+| `1/2/1` | LINEAR. For 10 seconds after a tap on Lights Off, 'FOR 3 seconds', its part of the close-up message (live) | Touch strip: the linear lights level | Nothing |
+| `1/2/2` | What is playing and its fader level, as the Wing shows it. For 10 seconds after a tap on Lights Off, 'TURNS OFF Lights, audio', its part of the close-up message (live) | Touch strip: what is playing and its fader level, as the Wing shows it, with the bar where the Wing's fader sits and a tick at normal. Off while nothing plays | Nothing |
+| `1/2/3` | MICS. For 10 seconds after a tap on Lights Off, 'AND the TVs', its part of the close-up message (live) | Touch strip: the mic level, Muted, or Off while the audio is off | Nothing |
 | `1/3/0` | Dial: All Lights | Turn to dim or brighten every light, 5% a click, more when turned quickly. Push to turn the lights off or back on | Push:<br>&nbsp;&nbsp;Run `22/0/4` Lights On/Off<br>Turn left:<br>&nbsp;&nbsp;Set `turn_n` from how fast the dial turned (see Dial speed)<br>&nbsp;&nbsp;Set `turn_held` to 1 if this dial clicked last and the Wing refresh hasn't run since (see Dial speed)<br>&nbsp;&nbsp;Set `turn_ms` to `unixNow()`<br>&nbsp;&nbsp;Set `turn_key` to `all-`<br>&nbsp;&nbsp;Run `22/1/5` All Down<br>Turn right:<br>&nbsp;&nbsp;Set `turn_n` from how fast the dial turned (see Dial speed)<br>&nbsp;&nbsp;Set `turn_held` to 1 if this dial clicked last and the Wing refresh hasn't run since (see Dial speed)<br>&nbsp;&nbsp;Set `turn_ms` to `unixNow()`<br>&nbsp;&nbsp;Set `turn_key` to `all+`<br>&nbsp;&nbsp;Run `22/1/4` All Up |
 | `1/3/1` | Dial: Linear | Turn to set just the linear lights, 5% a click, more when turned quickly. Push to put them back to the look | Push:<br>&nbsp;&nbsp;Run `22/2/0` Linear Reset<br>Turn left:<br>&nbsp;&nbsp;Set `turn_n` from how fast the dial turned (see Dial speed)<br>&nbsp;&nbsp;Set `turn_held` to 1 if this dial clicked last and the Wing refresh hasn't run since (see Dial speed)<br>&nbsp;&nbsp;Set `turn_ms` to `unixNow()`<br>&nbsp;&nbsp;Set `turn_key` to `lin-`<br>&nbsp;&nbsp;Run `22/1/7` Linear Down<br>Turn right:<br>&nbsp;&nbsp;Set `turn_n` from how fast the dial turned (see Dial speed)<br>&nbsp;&nbsp;Set `turn_held` to 1 if this dial clicked last and the Wing refresh hasn't run since (see Dial speed)<br>&nbsp;&nbsp;Set `turn_ms` to `unixNow()`<br>&nbsp;&nbsp;Set `turn_key` to `lin+`<br>&nbsp;&nbsp;Run `22/1/6` Linear Up |
 | `1/3/2` | Dial: Volume | Turn for the volume of whatever is playing: the auditorium feed, music, Bluetooth or the lobby stage. It moves along the Wing fader's own scale, 1 dB a click near the top, 2 dB from -10 to -30 dB and 4 dB below, more when turned quickly, from -60 to +10 dB. Push to put it back to normal, -20 dB. Does nothing while the audio is off or nothing plays | Push:<br>&nbsp;&nbsp;Run `22/2/7` Volume Reset<br>Turn left:<br>&nbsp;&nbsp;Set `turn_n` from how fast the dial turned (see Dial speed)<br>&nbsp;&nbsp;Set `turn_held` to 1 if this dial clicked last and the Wing refresh hasn't run since (see Dial speed)<br>&nbsp;&nbsp;Set `turn_ms` to `unixNow()`<br>&nbsp;&nbsp;Set `turn_key` to `vol-`<br>&nbsp;&nbsp;Run `22/2/2` Volume Down<br>Turn right:<br>&nbsp;&nbsp;Set `turn_n` from how fast the dial turned (see Dial speed)<br>&nbsp;&nbsp;Set `turn_held` to 1 if this dial clicked last and the Wing refresh hasn't run since (see Dial speed)<br>&nbsp;&nbsp;Set `turn_ms` to `unixNow()`<br>&nbsp;&nbsp;Set `turn_key` to `vol+`<br>&nbsp;&nbsp;Run `22/2/1` Volume Up |
@@ -78,7 +78,7 @@ More is the jumping-off point to the pages below it. Its dials match Home's. Tur
 | `2/0/2` | Audio Zones | Opens Audio Zones, to turn each zone on or off and set its volume | This surface goes to page 6 |
 | `2/0/3` | Playlists | Opens Playlists | This surface goes to page 3 |
 | `2/1/0` | iPad Mode | Hold 1 second to hand the lights to the iPad, or to take them back | Hold 1 s:<br>&nbsp;&nbsp;Run `22/1/3` iPad Toggle |
-| `2/1/1` | Turn TVs Off | Green while any TV is on, saying Turn TVs Off, and how many are on if not all: press to turn every TV off. Red while they're all off, saying Turn TVs On: press to turn every TV on, each showing its default | Run `28/2/2` TVs On/Off |
+| `2/1/1` | Turn TVs Off | Green while any TV is on, saying Turn TVs Off, and how many are on if not all: press to turn every TV off. Red while they're all off, saying Turn TVs On: press to turn every TV on, each showing its default | Run `27/2/2` TVs On/Off |
 | `2/1/2` | TVs | Opens TVs, to turn each TV on or off and choose what it shows | This surface goes to page 7 |
 | `2/1/3` | Home | Opens Home | This surface goes to page 1 |
 | `2/2/0` | ALL LIGHTS (live) | Touch strip: the All Lights level, Off, or iPad | Nothing |
@@ -192,17 +192,17 @@ Each zone is green while it plays and red while it's off. Tap a zone to pick it.
 
 ### Page 7: TVs
 
-A key for each of the 6 TVs installed: green while it's on, with what it shows above its name, and red while it's off. Tap one to open its page. The spare key is blank. The 4 TVs still to come have no key until they're installed, and then need a second TVs page or a new layout.
+A key for each of the 4 TVs installed: green while it's on, with what it shows above its name, and red while it's off. Tap one to open its page. The spare key is blank. The 4 TVs still to come have no key until they're installed, and then need a second TVs page or a new layout.
 
 | Key | Shows | Does | What runs behind it |
 | --- | --- | --- | --- |
 | `7/0/0` | Lobby Main | Opens the Lobby Main TV's page. Green while it's on, with what it shows above its name, and red while it's off | This surface goes to page 8 |
 | `7/0/1` | Lobby Side | Opens the Lobby Side TV's page. Green while it's on, with what it shows above its name, and red while it's off | This surface goes to page 9 |
-| `7/0/2` | Stage Left | Opens the Stage Left TV's page. Green while it's on, with what it shows above its name, and red while it's off | This surface goes to page 13 |
+| `7/0/2` | Blank, showing its piece of the picture | Nothing yet | Nothing |
 | `7/0/3` | Blank, showing its piece of the picture | Nothing yet | Nothing |
 | `7/1/0` | Kitchen | Opens the Kitchen TV's page. Green while it's on, with what it shows above its name, and red while it's off | This surface goes to page 10 |
 | `7/1/1` | Meeting Room | Opens the Meeting Room TV's page. Green while it's on, with what it shows above its name, and red while it's off | This surface goes to page 11 |
-| `7/1/2` | Stage Right | Opens the Stage Right TV's page. Green while it's on, with what it shows above its name, and red while it's off | This surface goes to page 12 |
+| `7/1/2` | Blank, showing its piece of the picture | Nothing yet | Nothing |
 | `7/1/3` | Home | Opens Home | This surface goes to page 1 |
 | `7/2/0` | ALL LIGHTS (live) | Touch strip: the All Lights level, Off, or iPad | Nothing |
 | `7/2/1` | LINEAR (live) | Touch strip: the linear lights level | Nothing |
@@ -213,7 +213,7 @@ A key for each of the 6 TVs installed: green while it's on, with what it shows a
 | `7/3/2` | Dial: Volume | Turn for the volume of whatever is playing: the auditorium feed, music, Bluetooth or the lobby stage. It moves along the Wing fader's own scale, 1 dB a click near the top, 2 dB from -10 to -30 dB and 4 dB below, more when turned quickly, from -60 to +10 dB. Push to put it back to normal, -20 dB. Does nothing while the audio is off or nothing plays | Push:<br>&nbsp;&nbsp;Run `22/2/7` Volume Reset<br>Turn left:<br>&nbsp;&nbsp;Set `turn_n` from how fast the dial turned (see Dial speed)<br>&nbsp;&nbsp;Set `turn_held` to 1 if this dial clicked last and the Wing refresh hasn't run since (see Dial speed)<br>&nbsp;&nbsp;Set `turn_ms` to `unixNow()`<br>&nbsp;&nbsp;Set `turn_key` to `vol-`<br>&nbsp;&nbsp;Run `22/2/2` Volume Down<br>Turn right:<br>&nbsp;&nbsp;Set `turn_n` from how fast the dial turned (see Dial speed)<br>&nbsp;&nbsp;Set `turn_held` to 1 if this dial clicked last and the Wing refresh hasn't run since (see Dial speed)<br>&nbsp;&nbsp;Set `turn_ms` to `unixNow()`<br>&nbsp;&nbsp;Set `turn_key` to `vol+`<br>&nbsp;&nbsp;Run `22/2/1` Volume Up |
 | `7/3/3` | Dial: Mics | Turn for mic volume, along the Wing fader's own scale like Volume, from -80 to +10 dB: 1 dB a click near the top and more lower down, more when turned quickly. Turning down past -80 dB mutes the mic, and turning up from muted brings it back at -80 dB. Push to mute, or to unmute at the level it had. Does nothing while the audio is off | Push:<br>&nbsp;&nbsp;Run `22/2/5` Mic Mute<br>Turn left:<br>&nbsp;&nbsp;Set `turn_n` from how fast the dial turned (see Dial speed)<br>&nbsp;&nbsp;Set `turn_held` to 1 if this dial clicked last and the Wing refresh hasn't run since (see Dial speed)<br>&nbsp;&nbsp;Set `turn_ms` to `unixNow()`<br>&nbsp;&nbsp;Set `turn_key` to `mic-`<br>&nbsp;&nbsp;Run `22/2/4` Mic Down<br>Turn right:<br>&nbsp;&nbsp;Set `turn_n` from how fast the dial turned (see Dial speed)<br>&nbsp;&nbsp;Set `turn_held` to 1 if this dial clicked last and the Wing refresh hasn't run since (see Dial speed)<br>&nbsp;&nbsp;Set `turn_ms` to `unixNow()`<br>&nbsp;&nbsp;Set `turn_key` to `mic+`<br>&nbsp;&nbsp;Run `22/2/3` Mic Up |
 
-### Pages 8 to 13: each TV
+### Pages 8 to 11: each TV
 
 Each TV has a page like this one, shown for the first TV. The first key names the TV and switches it, green and saying Turn Off while it's on, red and saying Turn On while it's off. The next five choose what it shows, turning it on if it's off, and the one it shows is lit. Back returns to TVs. A TV's page is 7 plus its number, so it stays put when the TVs still to come are installed.
 
@@ -223,8 +223,6 @@ Each TV has a page like this one, shown for the first TV. The first key names th
 | 9 | Lobby Side | `tv2_src` | Announcements |
 | 10 | Kitchen | `tv5_src` | Announcements |
 | 11 | Meeting Room | `tv6_src` | Announcements |
-| 12 | Stage Right | `tv7_src` | Announcements |
-| 13 | Stage Left | `tv8_src` | Announcements |
 
 | Key | Shows | Does | What runs behind it |
 | --- | --- | --- | --- |
@@ -270,7 +268,7 @@ Five seconds after Companion starts, the startup trigger sends the Juice Goose a
 
 ## TVs
 
-The Page has 10 TVs. 6 go in first, and only they are in the file. Each keeps its state in one variable, `tv1_src`, `tv2_src`, `tv5_src`, `tv6_src`, `tv7_src` and `tv8_src`: what it shows, or Off. It can show the live stream (Stream), the announcement slides (Announcements), the custom global signal (Custom), another ATEM source (SDI), the USB stick in the TV (USB) or the HDMI input at the TV (Local HDMI). A TV that comes on shows its default, from this table, rather than what it showed last, so it's always predictable. Choosing what a TV shows turns it on.
+The Page has 8 TVs. 4 go in first, and only they are in the file. Each keeps its state in one variable, `tv1_src`, `tv2_src`, `tv5_src` and `tv6_src`: what it shows, or Off. It can show the live stream (Stream), the announcement slides (Announcements), the custom global signal (Custom), another ATEM source (SDI), the USB stick in the TV (USB) or the HDMI input at the TV (Local HDMI). A TV that comes on shows its default, from this table, rather than what it showed last, so it's always predictable. Choosing what a TV shows turns it on.
 
 | TV | Default | Connection | ATEM output | Its rows in the Library |
 | --- | --- | --- | --- | --- |
@@ -278,16 +276,12 @@ The Page has 10 TVs. 6 go in first, and only they are in the file. Each keeps it
 | Lobby Side | Announcements | `tv2`, 192.168.10.x (TODO, off) | 19 | `25/2` and `25/3` |
 | Kitchen | Announcements | `tv5`, 192.168.10.x (TODO, off) | 22 | `26/0` and `26/1` |
 | Meeting Room | Announcements | `tv6`, 192.168.10.x (TODO, off) | 23 | `26/2` and `26/3` |
-| Stage Right | Announcements | None: turned on by hand for now, so Companion only routes its picture | 24 | `27/0` and `27/1` |
-| Stage Left | Announcements | None: turned on by hand for now, so Companion only routes its picture | 17 | `27/2` and `27/3` |
 
 Still to come, pre-wired but not installed, so they're defined in build.py and left out of the file until `installed` is True: Cafe 1 (`tv3`, output 20), Cafe 2 (`tv4`, output 21), Mission Wall (`tv9`, output 16), Fireplace Mantle (`tv10`, output 15).
 
-Each TV has its own ATEM output (Grant, 2026-12-13). The auditorium's own feeds, such as the attic projector, use other outputs.
+Each TV has its own ATEM output (Grant, 2026-12-13). Outputs 24 and 17 feed the two backstage TVs, which are turned on and managed from the auditorium, and the auditorium's own feeds, such as the attic projector, use others.
 
 Every block that changes a TV sets its variable, then runs that TV's Send block, the first on its first row. The second row has a Show block for each thing it can show. Only the Send blocks talk to the TVs and the ATEM. Off turns the TV off. Anything else turns it on, and then:
-
-A TV turned on by hand, as the backstage TVs are for now, gets only the ATEM column: Companion doesn't turn it on or off or change its input, so someone does that with its remote.
 
 | It shows | The ATEM | The TV |
 | --- | --- | --- |
@@ -444,8 +438,10 @@ No surface shows these pages. Keep them where they are, because every real key p
 | `22/2/3` | Mic Up | While the mic is muted, sets the mic channel to -80 dB, then unmutes it, so it comes back quietly. Otherwise raises it by 2.5% of the fader's travel for each step in `turn_n`, as the Wing's fader moves, from at least -80 dB, stopping at +10 dB. Only while the audio is on | If the audio system is on:<br>&nbsp;&nbsp;If the mic is muted:<br>&nbsp;&nbsp;&nbsp;&nbsp;Set `mic_level` to `-80`<br>&nbsp;&nbsp;&nbsp;&nbsp;Wing `/ch/1/fdr` = -80 dB<br>&nbsp;&nbsp;&nbsp;&nbsp;Wing `/ch/1/mute` = 0<br>&nbsp;&nbsp;&nbsp;&nbsp;Set `mic_muted` to `0`<br>&nbsp;&nbsp;Otherwise:<br>&nbsp;&nbsp;&nbsp;&nbsp;If the mic is under +10 dB:<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Set `mic_level` to its level moved up 2.5% of the fader's travel for each step in `turn_n`, from at least -80 dB up to +10 dB (see Dial speed)<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Wing `/ch/1/fdr` = `$(custom:mic_level)` dB<br>&nbsp;&nbsp;&nbsp;&nbsp;Set `mic_muted` to `0` |
 | `22/2/4` | Mic Down | Lowers the mic channel by 2.5% of the fader's travel for each step in `turn_n`, as the Wing's fader moves, stopping at -80 dB. One more click down mutes it, and a muted mic stays muted. Only while the audio is on | If the audio system is on:<br>&nbsp;&nbsp;If the mic isn't muted:<br>&nbsp;&nbsp;&nbsp;&nbsp;If the mic is at -80 dB or lower:<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Set `mic_level` to its level<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Wing `/ch/1/mute` = 1<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Set `mic_muted` to `1`<br>&nbsp;&nbsp;&nbsp;&nbsp;Otherwise:<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Set `mic_level` to its level moved down 2.5% of the fader's travel for each step in `turn_n`, down to -80 dB (see Dial speed)<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Wing `/ch/1/fdr` = `$(custom:mic_level)` dB<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Set `mic_muted` to `0` |
 | `22/2/5` | Mic Mute | Mutes or unmutes the mic channel, leaving its level where it is. Only while the audio is on | If the audio system is on:<br>&nbsp;&nbsp;If the mic is muted:<br>&nbsp;&nbsp;&nbsp;&nbsp;Wing `/ch/1/mute` = 0<br>&nbsp;&nbsp;&nbsp;&nbsp;Set `mic_muted` to `0`<br>&nbsp;&nbsp;Otherwise:<br>&nbsp;&nbsp;&nbsp;&nbsp;Wing `/ch/1/mute` = 1<br>&nbsp;&nbsp;&nbsp;&nbsp;Set `mic_muted` to `1` |
-| `22/2/6` | Close Up | Leaves iPad Mode, then turns off the lights, every TV and the audio system. The night schedule runs it | Set `light_mode` to `deck`<br>Turn the `dmx` connection on: Companion sends sACN again<br>Wait 1.5 s<br>Run `22/0/3` Lights Off<br>Run `28/2/1` All TVs Off<br>Run `21/3/1` Power Off |
+| `22/2/6` | Close Up | Leaves iPad Mode, then turns off the lights, every TV and the audio system. Holding Lights Off for 3 seconds runs it, and so does the night schedule | Set `light_mode` to `deck`<br>Turn the `dmx` connection on: Companion sends sACN again<br>Wait 1.5 s<br>Run `22/0/3` Lights Off<br>Run `27/2/1` All TVs Off<br>Run `21/3/1` Power Off |
 | `22/2/7` | Volume Reset | Puts whatever is playing back to its normal level, -20 dB | If the Volume dial is on Auditorium:<br>&nbsp;&nbsp;Wing `/bus/14/fdr` = -20 dB<br>&nbsp;&nbsp;Set `aud_level` to `-20`<br>If the Volume dial is on Playlist:<br>&nbsp;&nbsp;Wing `/bus/15/fdr` = -20 dB<br>&nbsp;&nbsp;Set `music_level` to `-20`<br>If the Volume dial is on Bluetooth:<br>&nbsp;&nbsp;Wing `/bus/16/fdr` = -20 dB<br>&nbsp;&nbsp;Set `bt_level` to `-20`<br>If the Volume dial is on Lobby Stage:<br>&nbsp;&nbsp;Wing `/main/1/fdr` = -20 dB<br>&nbsp;&nbsp;Set `lobby_level` to `-20` |
+| `22/3/0` | Close Hint | Shows how to close up for 10 seconds: Lights Off reads Hold: All Off, and Home's touch strip says to hold it for 3 seconds. Another tap starts the 10 seconds again | Set `close_hint` to `1`<br>Set `close_hint_ms` to `unixNow()`<br>Wait 10 s<br>If `unixNow() - $(custom:close_hint_ms) >= 9800`:<br>&nbsp;&nbsp;Set `close_hint` to `0` |
+| `22/3/1` | Close Up Now | Runs Close Up from a hold on Lights Off, and shows a check on the key for 2 seconds | Set `close_hint` to `0`<br>Set `closed_up` to `1`<br>Run `22/2/6` Close Up<br>Wait 2 s<br>Set `closed_up` to `0` |
 
 ### Page 23: Light Areas
 
@@ -546,37 +542,14 @@ Two rows for each TV, two TVs to a page: Send, On and Off, then a Show block for
 | `26/3/4` | TV6 USB | The Meeting Room TV shows the USB stick in the TV, turning on if it's off | Set `tv6_src` to `USB`<br>Wait 0.02 s<br>Run `26/2/0` TV6 Send |
 | `26/3/5` | TV6 Local HDMI | The Meeting Room TV shows the HDMI input at the TV, turning on if it's off | Set `tv6_src` to `Local HDMI`<br>Wait 0.02 s<br>Run `26/2/0` TV6 Send |
 
-### Page 27: TVs 7 and 8
+### Page 27: All TVs
 
 | Key | Block | Does | Sends |
 | --- | --- | --- | --- |
-| `27/0/0` | TV7 Send | Sets ATEM output 24 to the source for what `tv7_src` says, for Stream, Announcements, Custom and SDI. The Stage Right TV is turned on by hand for now, so it has no Simple IP control: Companion doesn't turn it on or off or pick its input | If the Stage Right TV shows Stream, Announcements, Custom or SDI:<br>&nbsp;&nbsp;ATEM output 24 takes the source in `atem_stream`, `atem_announcements`, `atem_custom` or `atem_sdi`, for what `tv7_src` says |
-| `27/0/1` | TV7 On | Turns the Stage Right TV on showing its default, the announcement slides. To change the default, point this at another Show block on the same row | Run `27/1/1` TV7 Announcements |
-| `27/0/2` | TV7 Off | Turns the Stage Right TV off | Set `tv7_src` to `Off`<br>Wait 0.02 s<br>Run `27/0/0` TV7 Send |
-| `27/1/0` | TV7 Stream | The Stage Right TV shows the live stream, turning on if it's off | Set `tv7_src` to `Stream`<br>Wait 0.02 s<br>Run `27/0/0` TV7 Send |
-| `27/1/1` | TV7 Announcements | The Stage Right TV shows the announcement slides, turning on if it's off | Set `tv7_src` to `Announcements`<br>Wait 0.02 s<br>Run `27/0/0` TV7 Send |
-| `27/1/2` | TV7 Custom | The Stage Right TV shows the custom global signal, turning on if it's off | Set `tv7_src` to `Custom`<br>Wait 0.02 s<br>Run `27/0/0` TV7 Send |
-| `27/1/3` | TV7 SDI | The Stage Right TV shows another ATEM source, turning on if it's off | Set `tv7_src` to `SDI`<br>Wait 0.02 s<br>Run `27/0/0` TV7 Send |
-| `27/1/4` | TV7 USB | The Stage Right TV shows the USB stick in the TV, turning on if it's off | Set `tv7_src` to `USB`<br>Wait 0.02 s<br>Run `27/0/0` TV7 Send |
-| `27/1/5` | TV7 Local HDMI | The Stage Right TV shows the HDMI input at the TV, turning on if it's off | Set `tv7_src` to `Local HDMI`<br>Wait 0.02 s<br>Run `27/0/0` TV7 Send |
-| `27/2/0` | TV8 Send | Sets ATEM output 17 to the source for what `tv8_src` says, for Stream, Announcements, Custom and SDI. The Stage Left TV is turned on by hand for now, so it has no Simple IP control: Companion doesn't turn it on or off or pick its input | If the Stage Left TV shows Stream, Announcements, Custom or SDI:<br>&nbsp;&nbsp;ATEM output 17 takes the source in `atem_stream`, `atem_announcements`, `atem_custom` or `atem_sdi`, for what `tv8_src` says |
-| `27/2/1` | TV8 On | Turns the Stage Left TV on showing its default, the announcement slides. To change the default, point this at another Show block on the same row | Run `27/3/1` TV8 Announcements |
-| `27/2/2` | TV8 Off | Turns the Stage Left TV off | Set `tv8_src` to `Off`<br>Wait 0.02 s<br>Run `27/2/0` TV8 Send |
-| `27/3/0` | TV8 Stream | The Stage Left TV shows the live stream, turning on if it's off | Set `tv8_src` to `Stream`<br>Wait 0.02 s<br>Run `27/2/0` TV8 Send |
-| `27/3/1` | TV8 Announcements | The Stage Left TV shows the announcement slides, turning on if it's off | Set `tv8_src` to `Announcements`<br>Wait 0.02 s<br>Run `27/2/0` TV8 Send |
-| `27/3/2` | TV8 Custom | The Stage Left TV shows the custom global signal, turning on if it's off | Set `tv8_src` to `Custom`<br>Wait 0.02 s<br>Run `27/2/0` TV8 Send |
-| `27/3/3` | TV8 SDI | The Stage Left TV shows another ATEM source, turning on if it's off | Set `tv8_src` to `SDI`<br>Wait 0.02 s<br>Run `27/2/0` TV8 Send |
-| `27/3/4` | TV8 USB | The Stage Left TV shows the USB stick in the TV, turning on if it's off | Set `tv8_src` to `USB`<br>Wait 0.02 s<br>Run `27/2/0` TV8 Send |
-| `27/3/5` | TV8 Local HDMI | The Stage Left TV shows the HDMI input at the TV, turning on if it's off | Set `tv8_src` to `Local HDMI`<br>Wait 0.02 s<br>Run `27/2/0` TV8 Send |
-
-### Page 28: All TVs
-
-| Key | Block | Does | Sends |
-| --- | --- | --- | --- |
-| `28/2/0` | All TVs On | Turns on every TV that's off, each showing its default. TVs already on keep what they show | If the Lobby Main TV is off:<br>&nbsp;&nbsp;Run `25/0/1` TV1 On<br>If the Lobby Side TV is off:<br>&nbsp;&nbsp;Run `25/2/1` TV2 On<br>If the Kitchen TV is off:<br>&nbsp;&nbsp;Run `26/0/1` TV5 On<br>If the Meeting Room TV is off:<br>&nbsp;&nbsp;Run `26/2/1` TV6 On<br>If the Stage Right TV is off:<br>&nbsp;&nbsp;Run `27/0/1` TV7 On<br>If the Stage Left TV is off:<br>&nbsp;&nbsp;Run `27/2/1` TV8 On |
-| `28/2/1` | All TVs Off | Turns every TV off, including any Companion already thinks is off | Run `25/0/2` TV1 Off<br>Run `25/2/2` TV2 Off<br>Run `26/0/2` TV5 Off<br>Run `26/2/2` TV6 Off<br>Run `27/0/2` TV7 Off<br>Run `27/2/2` TV8 Off |
-| `28/2/2` | TVs On/Off | Turns every TV off if any is on, or every TV on if they're all off | If any TV is on:<br>&nbsp;&nbsp;Run `28/2/1` All TVs Off<br>Otherwise:<br>&nbsp;&nbsp;Run `28/2/0` All TVs On |
-| `28/2/3` | TVs Resend | Sends every TV its state again, so the TVs agree with Companion. The startup trigger runs it | Run `25/0/0` TV1 Send<br>Run `25/2/0` TV2 Send<br>Run `26/0/0` TV5 Send<br>Run `26/2/0` TV6 Send<br>Run `27/0/0` TV7 Send<br>Run `27/2/0` TV8 Send |
+| `27/2/0` | All TVs On | Turns on every TV that's off, each showing its default. TVs already on keep what they show | If the Lobby Main TV is off:<br>&nbsp;&nbsp;Run `25/0/1` TV1 On<br>If the Lobby Side TV is off:<br>&nbsp;&nbsp;Run `25/2/1` TV2 On<br>If the Kitchen TV is off:<br>&nbsp;&nbsp;Run `26/0/1` TV5 On<br>If the Meeting Room TV is off:<br>&nbsp;&nbsp;Run `26/2/1` TV6 On |
+| `27/2/1` | All TVs Off | Turns every TV off, including any Companion already thinks is off | Run `25/0/2` TV1 Off<br>Run `25/2/2` TV2 Off<br>Run `26/0/2` TV5 Off<br>Run `26/2/2` TV6 Off |
+| `27/2/2` | TVs On/Off | Turns every TV off if any is on, or every TV on if they're all off | If any TV is on:<br>&nbsp;&nbsp;Run `27/2/1` All TVs Off<br>Otherwise:<br>&nbsp;&nbsp;Run `27/2/0` All TVs On |
+| `27/2/3` | TVs Resend | Sends every TV its state again, so the TVs agree with Companion. The startup trigger runs it | Run `25/0/0` TV1 Send<br>Run `25/2/0` TV2 Send<br>Run `26/0/0` TV5 Send<br>Run `26/2/0` TV6 Send |
 
 ## Triggers
 
@@ -595,7 +568,7 @@ The three schedule triggers import turned off. Set their times and turn them on 
 
 ## Custom variables
 
-All of these keep their value through a restart, except `lt_saved`, `wing_poll`, `turn_n`, `turn_held`, `turn_ms`, `turn_key`.
+All of these keep their value through a restart, except `lt_saved`, `close_hint`, `close_hint_ms`, `closed_up`, `wing_poll`, `turn_n`, `turn_held`, `turn_ms`, `turn_key`.
 
 | Variable | Holds | Starts as |
 | --- | --- | --- |
@@ -660,12 +633,13 @@ All of these keep their value through a restart, except `lt_saved`, `wing_poll`,
 | `audio_power` | 1 while the audio system is on, 0 while it is off, 2 while the Wing boots and 3 while the amplifiers come on | 0 |
 | `audio_on_ms` | When Turn Audio On last turned on pod 1, from unixNow(), in ms | 0 |
 | `last_press` | When a key or dial was last pressed on any station, from unixNow(), in ms | 0 |
+| `close_hint` | 1 for 10 seconds after a tap on Lights Off, while Home shows how to close up | 0 |
+| `close_hint_ms` | When Lights Off was last tapped, from unixNow(), in ms | 0 |
+| `closed_up` | 1 for 2 seconds after a hold on Lights Off closed everything up, shown on the key | 0 |
 | `tv1_src` | What the Lobby Main TV shows, or Off | Off |
 | `tv2_src` | What the Lobby Side TV shows, or Off | Off |
 | `tv5_src` | What the Kitchen TV shows, or Off | Off |
 | `tv6_src` | What the Meeting Room TV shows, or Off | Off |
-| `tv7_src` | What the Stage Right TV shows, or Off | Off |
-| `tv8_src` | What the Stage Left TV shows, or Off | Off |
 | `atem_stream` | ATEM source number the TVs get for Stream, such as 10010 for M/E 1 Program | 10010 |
 | `atem_announcements` | ATEM source number the TVs get for Announcements, such as 10010 for M/E 1 Program | 20 |
 | `atem_custom` | ATEM source number the TVs get for Custom, such as 10010 for M/E 1 Program | 19 |
@@ -692,9 +666,9 @@ All of these keep their value through a restart, except `lt_saved`, `wing_poll`,
 - **Rename an area or a zone.** Change the key's label. Its strip title lives in the third dial's panel on that page.
 - **Add a station.** Add the surface in Companion, give it its own surface group starting on page 1, and untick the pages it shouldn't use. Nothing in the pages changes.
 - **Use a different power switch.** Edit `21/3/0` Power On, `21/3/6` Power Ready, `21/3/1` Power Off and the startup trigger. Every key that powers the system goes through those blocks.
-- **Change what a TV shows when it comes on.** Edit its On block, the second on its first row on pages 25 to 27, to run another Show block on its second row.
+- **Change what a TV shows when it comes on.** Edit its On block, the second on its first row on pages 25, 26, to run another Show block on its second row.
 - **Change where Stream, Announcements, Custom or SDI come from.** Set `atem_stream`, `atem_announcements`, `atem_custom` or `atem_sdi` to another ATEM source number on Companion's Variables page. Every TV follows.
-- **Feed a TV from another ATEM output.** Edit the two ATEM actions in its Send block, the first on its first row on pages 25 to 27.
+- **Feed a TV from another ATEM output.** Edit the two ATEM actions in its Send block, the first on its first row on pages 25, 26.
 - **Move a TV to another address.** Change the host of its `tv` connection, and the TV sheet.
 - **Use other TVs.** Replace the `tv` connections, and the TV actions in each Send block. Every key, the schedule and the startup trigger already go through the Send blocks.
 

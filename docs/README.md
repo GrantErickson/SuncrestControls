@@ -16,7 +16,7 @@ The design is proposed, not final, until the bench tests in [Testing](09-testing
 | [Audio setup](06-audio-setup.md) | Wing Rack zones, sources, mics and protection | Technical team |
 | [Companion setup](07-companion-setup.md) | Install, import, surfaces, iPad Mode and schedule | Technical team |
 | [Stream Deck pages](14-stream-deck-pages.md) | Every page and key, with what runs behind it | Technical team |
-| [TVs](15-tvs.md) | The ten TVs on the Page, the six installed first, their defaults, and what connecting them needs | Technical team |
+| [TVs](15-tvs.md) | The lobby's eight TVs from the Page, the four installed first, their defaults, and what connecting them needs | Technical team |
 | [USB slideshow on a Sony](16-sony-usb-control.md) | Every way to control a Sony TV, and whether a key can start its USB slideshow | Technical team |
 | [Screen flow proposals](17-screen-flow-proposals.md) | Changes to the deck's page flow, waiting for Grant's approval, none built yet | Grant |
 | [Door stations](08-door-stations.md) | Deck choice, mounting, height and covers | Installers |
